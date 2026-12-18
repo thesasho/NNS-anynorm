@@ -1,4 +1,4 @@
-% Compile from this directory with latexmk -pdf solutions-balanced.tex.
+% Compile from this directory with latexmk -pdf nns-log.tex.
 \documentclass{article}
 \usepackage[utf8]{inputenc}
 \usepackage[margin=1in]{geometry}
@@ -6,23 +6,18 @@
 \usepackage[noend]{algpseudocode}
 \usepackage{algorithm}
 \usepackage{thmtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \hypersetup{pdftitle={Near Neighbor Search in General Normed Spaces via Odd Maps and Balanced Partitions},
   pdfsubject={Average distortion embeddings and efficient search trees}}
 \newcommand{\metric}{\mathcal{M}}
 \renewcommand{\dist}{\operatorname{d}}
 \newcommand{\lip}[1]{\|#1\|_{\mathrm{Lip}}}
-\renewcommand{\tilde}{\widetilde}
 \newcommand{\av}{\mathop{\mathbb E}\nolimits_i\,}
 \newcommand{\pairs}{\mathop{\mathbb E}\nolimits_{i,k}\,}
-\newcommand{\sch}[2]{\|#1\|_{C_{#2}}}
-\newcommand{\hs}[1]{\|#1\|_{C_2}}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
-\newcommand{\sym}{\mathbb S^d}
-\newcommand{\rad}{\tilde M_{p,2}}
 \newcommand{\eu}[1]{\lVert #1\rVert_2}
 \newcommand{\nrm}[1]{\|#1\|}
-\newcommand{\spow}[2]{\phi_{#1}(#2)}
-\DeclareMathOperator{\tr}{tr}
 \DeclareMathOperator*{\argmin}{arg\,min}
 \newcommand{\pos}[1]{(#1)_+}
 \newcommand{\vmap}{\mathcal V}
@@ -46,8 +41,6 @@ in any \(d\)-dimensional normed space with an efficiently computable norm.
 For \(n\) data points and \(0<\varepsilon\le1\), the approximation factor is
 \(O(\log(2d)/\varepsilon^2)\), preprocessing time and space are
 \(n^{1+\varepsilon}\poly(d)\), and query time is \(n^\varepsilon\poly(d)\).
-For Schatten-\(p\) norms on \(d\times d\) matrices, \(2\le p\le\infty\),
-the approximation improves to \(O(\min\{p,\log(2d)\}/\varepsilon)\).
 
 The geometric ingredient is an odd, \(\frac12\)-H\"older map from the
 unit sphere of the norm to a Euclidean unit sphere, with H\"older
@@ -63,11 +56,9 @@ probability whenever the data are dispersed. We sample a candidate
 ball and a candidate split in the same trial. This avoids testing all
 possible centers and gives trees of depth \(O(\log(2n))\).
 
-We also resolve two embedding problems of Kush, Nikolov, and Tang.
 One block of a radially extended map gives a constructive average John
-theorem with target dimension \(d\). For the Schatten problem, a
-data matrix itself can serve as the shift of the Mazur map giving
-a factor-two median guarantee with zero additive error.
+theorem with target dimension \(d\), resolving Problem~2 of Kush,
+Nikolov, and Tang.
 \end{abstract}
 \medskip
 \setcounter{tocdepth}{1}
@@ -89,8 +80,8 @@ with \(\dm(x^*,q)\le r\) for some \(x^*\in P\), we can return a point
 \(x\in P\) with \(\dm(x,q)\le cr\) with probability at least \(2/3\).
 \end{definition}
 
-\subsection{Near neighbor search results}
-In the next two theorems \(0<\varepsilon\le1\) and the success probability
+\subsection{Near neighbor search}
+In the following theorem \(0<\varepsilon\le1\) and the success probability
 is for each fixed query, over the randomness of the preprocessing.
 We count the time to evaluate distances and to compute the branch taken
 by a query. We assume polynomial-bit inputs and polynomial-time norm
@@ -122,26 +113,6 @@ accesses. Their subsequent work~\cite{daher} gave algorithms with
 polynomial preprocessing and polynomial space. The construction with nearly
 linear dependence on \(n\) in the space bound has exponential dependence on
 \(d\) in preprocessing.
-
-A second application concerns the Schatten norms. For a real \(d\times d\)
-matrix \(A\), let \(\sch A p\) be the \(\ell_p\) norm of its singular values.
-In particular \(\hs A\) is the Hilbert--Schmidt norm, and \(\sch A\infty\)
-is the operator norm.
-
-\begin{theorem}[Schatten norms]\label{thm:matrixnns}
-For \(2\le p\le\infty\), there is a randomized \((c,r)\)-NNS data structure
-for \(n\) real \(d\times d\) matrices in the Schatten-\(p\) norm with
-\[
- c\lesssim\frac{\min\{p,\log(2d)\}}{\varepsilon}
-\]
-and the same preprocessing, space, and query bounds as in Theorem~\ref{thm:nns}.
-\end{theorem}
-
-Kush, Nikolov, and Tang~\cite[Theorem~4]{KNT21} already obtained the
-\(O(p/\varepsilon)\) approximation with preprocessing time
-\(\poly(n)2^{\poly(d)}\). In our search tree the only shifts
-of the Mazur map are randomly sampled data matrices. The logarithmic cap
-comes from comparing large Schatten exponents with \(\lceil\log_2 d\rceil\).
 
 \subsection{Odd maps and average distortion}\label{sec:behind}
 An embedding used for search must control the images of close pairs
@@ -257,44 +228,6 @@ The expander Poincar\'e inequality bounds the mean squared image distance by
 \(O(L^2)\). Applying~\eqref{eq:def} with \(q=2\) gives
 \(D=\Omega(\sqrt{\log d})\).
 
-\paragraph{Schatten norms.}
-For \(A\) in the space \(\sym\) of symmetric matrices we have
-\(\sch A p=(\tr|A|^p)^{1/p}\), where \(|A|=(A^2)^{1/2}\).
-For \(2\le p<\infty\), the radially extended Mazur map is
-\[
- \rad(A)=\sch A p^{\,1-p/2} A|A|^{p/2-1}\quad(A\ne0),
- \qquad \rad(0)=0 .
-\]
-The origin is a \((C,\varepsilon)\)-approximate median of \(Y_1,\ldots,Y_n\) if
-\[
- \av\|Y_i\|\le C\min_Z\av\|Y_i-Z\|+\varepsilon .
-\]
-
-\begin{theorem}[A shift of the Mazur map]\label{thm:one}
-Given \(P=\{X_1,\ldots,X_n\}\subset\sym\) and \(2\le p<\infty\), one can
-find in polynomial time a shift \(T\in P\) such that the points
-\(Y_i=\rad(T-X_i)\) have the origin as a \((2,0)\)-approximate median, i.e.,
-\begin{equation}\label{eq:median}
- \av\hs{Y_i}\le2\min_{Z\in\sym}\av\hs{Y_i-Z}.
-\end{equation}
-The map \(A\mapsto\rad(T-A)/(2p)\) from \(C_p\) to \(C_2\) on \(\sym\)
-is \(1\)-Lipschitz and has both average and quadratic average distortion
-\(O(p)\) on \(P\).
-\end{theorem}
-
-This answers the median alternative in Problem~1 of~\cite{KNT21} with
-zero additive error.
-
-Kush, Nikolov, and Tang~\cite[Sections~5.2--5.3]{KNT21} use coordinate-wise
-medians for \(\ell_p^d\). For Schatten norms with \(1\le p\le2\), the relevant
-map is the unnormalized Mazur map, which is a gradient of a convex function.
-For \(p>2\), radial normalization introduces a factor depending on the whole
-matrix. Their proof of Theorem~35 uses a topological degree argument to obtain
-a shift and a search over a discretization to find one. We prove
-the stronger restriction \(T\in P\) by an inequality for antisymmetric
-arrays of Hilbert vectors. The search algorithm can use the Mazur map
-directly, without computing a median.
-
 \subsection{From odd maps to balanced search trees}
 We use the ball and hash nodes of Kush, Nikolov, and Tang (KNT)~\cite{KNT21}.
 Andoni and Cheikhi~\cite{AC21} also related quadratic average embeddings
@@ -302,8 +235,7 @@ to search trees. In our construction an odd sphere map with H\"older
 exponent \(\theta\) and constant \(D\) gives approximation
 \(O((D/\varepsilon)^{1/\theta})\) for \(\theta\in\{1/2,1\}\).
 Inserting \(\theta=1/2\) and \(D=O(\sqrt{\log(2d)})\) proves the
-general-norm approximation. For Schatten norms we have \(\theta=1\)
-and \(D=O(p)\).
+approximation bound in Theorem~\ref{thm:nns}.
 
 At a node, choose a random data point \(z\). If a ball about \(z\)
 contains half the data, keep \(z\) as a possible answer and remove the
@@ -316,7 +248,7 @@ in expectation. Every child has size at most a
 fixed fraction of its parent's size, and a query visits one child.
 
 Section~\ref{sec:general} constructs the sphere map and the general-norm
-embedding. Section~\ref{sec:schatten} treats Schatten norms.
+embedding.
 Section~\ref{sec:nns} derives the search bounds and compares them with
 the KNT reduction. We first use exact arithmetic and rounded coordinates.
 Sections~\ref{sec:model} and~\ref{sec:computing} give the change of
@@ -326,8 +258,8 @@ coordinates, finite-precision algorithms, and worst-case running times.
 \section{Odd Maps for General Norms}\label{sec:general}
 
 \subsection{How a random center gives separation}\label{sec:anchor}
-The following elementary fact is common to both embeddings and to
-the partition algorithm. All expectations and probabilities over a set
+We use the following elementary fact both to construct the embedding
+and to partition the data. All expectations and probabilities over a set
 use independent uniform samples, with replacement.
 
 \begin{lemma}[Random anchor]\label{lem:anchor}
@@ -447,10 +379,61 @@ Moreau envelope~\cite{Moreau65}, and
  \qquad G_t(v)=\frac{v-w}{\sqrt t}=\sqrt t\,\nabla M_t(v).
 \end{equation}
 The gradient formula is~\cite[Eq.~(3.2)]{PB14}. The endpoints of the
-exact flow and the single step can differ. The two estimates in
+exact flow and the single step can differ, as Figure~\ref{fig:flow-prox}
+illustrates. The two estimates in
 Lemma~\ref{lem:flow} hold for the step as well, with an improved
 constant in the first estimate. Each step starts at the original input
 and can be computed independently.
+
+\begin{figure}[tbp]
+\centering
+% For v=(9/5,4/5), the flow is (9z/5,4z^9/5), with
+% t = 9 int_z^1 sqrt((3/5)^2+(4s^8/5)^2) ds.
+% The proximal endpoint is (v_1/(1+a/9),v_2/(1+a)) with a=t/||w_t||.
+\begin{tikzpicture}[x=3.12cm,y=3.12cm,>=Stealth,
+    every node/.style={font=\small,inner sep=2pt},
+    contour/.style={draw=black!26,line width=.45pt},
+    pathline/.style={line width=1.2pt,line cap=round},
+    marklabel/.style={fill=white,inner sep=1.3pt}]
+  \definecolor{flowblue}{RGB}{26,86,143}
+  \definecolor{stepred}{RGB}{166,62,22}
+  \foreach \dx in {0,2.48}{
+    \begin{scope}[shift={(\dx,0)}]
+      \begin{scope}
+        \clip (-.08,-.27) rectangle (2.13,1.03);
+        \foreach \c in {.166929,.36,.584057,.80,1}
+          \draw[contour] (0,0) ellipse [x radius={3*\c},y radius=\c];
+      \end{scope}
+      \fill (0,0) circle[radius=1.25pt] node[left] {\(0\)};
+      \node[above right] at (1.8,.8) {\(v\)};
+    \end{scope}
+  }
+  \node at (1.03,1.18) {\textbf{Gradient flow}};
+  \draw[flowblue,pathline,->,shorten >=3pt]
+    plot[domain=1:.855577,samples=24,variable=\z] ({1.8*\z},{.8*\z^9});
+  \draw[flowblue,pathline,->,shorten >=3pt]
+    plot[domain=.855577:.303643,samples=44,variable=\z] ({1.8*\z},{.8*\z^9});
+  \fill[flowblue] (1.540038,.196527) circle[radius=2pt]
+    node[right=3pt,marklabel] {\(u_v(1)\)};
+  \fill[flowblue] (.546557,.000018) circle[radius=2pt]
+    node[below=4pt,marklabel] {\(u_v(4)\)};
+  \begin{scope}[shift={(2.48,0)}]
+    \node at (1.03,1.18) {\textbf{One proximal step from \(v\)}};
+    \foreach \x/\y in {1.512300/.294968,.491470/.032048}{
+      \draw[stepred,pathline,->,shorten >=3pt] (1.8,.8) -- (\x,\y);
+      \fill[stepred] (\x,\y) ++(-2pt,-2pt) rectangle ++(4pt,4pt);
+    }
+    \node[right=3pt,marklabel,text=stepred] at (1.512300,.294968) {\(w_1\)};
+    \node[below=4pt,marklabel,text=stepred] at (.491470,.032048) {\(w_4\)};
+  \end{scope}
+  \foreach \dx in {0,2.48}
+    \fill ({1.8+\dx},.8) circle[radius=1.9pt];
+\end{tikzpicture}
+\caption{For \(\nrm{x}=\sqrt{x_1^2/9+x_2^2}\) the flow from \(v=(9/5,4/5)\)
+crosses the gray level sets orthogonally. Each step from \(v\) to
+\(w_t=\prox_{t\nrm{\cdot}}(v)\) is normal to the level set at \(w_t\).}
+\label{fig:flow-prox}
+\end{figure}
 
 The change of variables \(w=v-\sqrt t\,y\) gives a convenient
 description of both quantities. Define
@@ -531,6 +514,48 @@ In John position \(\mathcal U_K=S_X\). Taking
 Theorem~\ref{thm:sphere}. The extension to the ball will allow us to
 cut by a hyperplane even when a query coincides with its anchor.
 
+\begin{samepage}
+  \paragraph{Connection with real interpolation.}
+  A related construction was used by van Handel in his study of
+  real interpolation and generic chaining. 
+For the unit ball of \(X\) with Euclidean distance, van Handel's
+interpolation functional~\cite[Section~5.3]{vH18b}
+with \(r=1\) and \(q=2\) is
+\[
+ K(s,v)=\inf_y\{\nrm y+s^2\eu{v-y}^2\}=M_t(v),
+ \qquad s=(2t)^{-1/2}.
+\]
+If \(\pi_s(v)\) is the minimizer, then
+\(G_t(v)=\sqrt{2}\,s(v-\pi_s(v))\).
+
+The normalization of these vectors has a continuous interpretation.
+As in the proof of~\cite[Proposition~2.3]{vH18a}, fix \(v\) and view
+\(K(\sqrt a,v)\) as an infimum of affine functions of \(a>0\).
+It is concave and hence locally absolutely continuous. Wherever the
+derivative exists it equals the slope \(\eu{v-\pi_{\sqrt a}(v)}^2\) of the minimizing affine function.
+Putting \(a=1/(2t)\) gives
+\[
+ -t\,\frac{d}{dt}M_t(v)=\tfrac12\eu{G_t(v)}^2
+ \qquad\text{for almost every }t>0.
+\]
+By the endpoint bounds above, \(M_t(v)\to\nrm v\) as \(t\downarrow0\)
+and \(M_t(v)\to0\) as \(t\to\infty\). Integrating gives
+\[
+ \nrm v=\frac12\int_0^\infty \eu{G_t(v)}^2\,\frac{dt}{t}.
+\]
+This explains the geometric sampling in~\eqref{eq:F}. The measure
+\(dt/t=d\log t\) gives equal weight to each interval \([t_j/4,t_j]\).
+For \(v\in\mathcal U_K\), these intervals together contribute
+\(M_{1/4}(v)-M_{t_J}(v)\ge3/4\) of the unit norm.
+
+On \(S_X\), the bound \(\sum_j\eu{G_{t_j}(v)}^2\lesssim1\) is
+van Handel's interpolation estimate~\cite[Lemma~5.9]{vH18b} with
+\(\alpha=1\) and the dyadic scales reversed.
+We retain the error vectors as coordinates. Testing \(\pi_s(v)\) at
+\(2s\) gives \(M_{t/4}(v)-M_t(v)\le\tfrac32\eu{G_t(v)}^2\),
+yielding the lower bound~\eqref{eq:energy} for the proximal map.\par
+\end{samepage}
+
 \paragraph{Why use oddness?}
 The proximal construction can send well-separated inputs to nearby
 points. In \(\ell_\infty^d\), \(d\ge2\), take \(x=(1,\ldots,1,0)\)
@@ -578,142 +603,18 @@ exhaustive search needs \(O(n^2L)\) block evaluations.
 Appendix~\ref{sec:fastmap} gives a second selection method using moving
 centers. Neither selection procedure is needed at nodes of a search tree.
 
-
-\section{Schatten Norms and a Data Point as Center}\label{sec:schatten}
-
-For Schatten norms we already have an odd map that preserves lengths.
-We first verify its continuity and then show why a data point suffices
-as a shift even for the median condition of Problem~1.
-
-\subsection{The noncommutative Mazur map}
-On \(\sym\) write \(\phi_b(A)\) for application of
-\(\phi_b(t)=\sign(t)|t|^b\) to the eigenvalues, with \(\phi_b(0)=0\).
-Thus \(\rad(A)=\sch A p^{\,1-p/2}\phi_{p/2}(A)\) at a nonzero input.
-This map is odd and \(\hs{\rad(A)}=\sch A p\). Its restriction to
-the unit sphere takes values in the Hilbert--Schmidt unit sphere.
-Ricard~\cite{R15} established continuity estimates for the noncommutative
-Mazur maps. We include a direct proof of the upper bound needed here to make
-the dependence on \(p\) explicit in the symmetric matrix setting.
-
-\begin{lemma}\label{lem:lip}
-For \(A,B\in\sym\), \(\hs{\rad(A)-\rad(B)}\le 2p\sch{A-B}p\).
-\end{lemma}
-\begin{proof}
-The assertion is immediate for \(p=2\) or a zero input. Suppose \(p>2\),
-put \(b=p/2\), \(E=A-B\), and assume \(r=\sch A p\ge s=\sch B p>0\).
-Let \(a_j,b_k\) be the eigenvalues of \(A,B\) in orthonormal
-eigenbases \(e_j,f_k\), respectively. Write
-\(w_{jk}=|\ip{e_j}{f_k}|^2\). Expanding the squared norm in the
-two bases and using the scalar mean value theorem gives
-\begin{align*}
- \hs{\phi_b(A)-\phi_b(B)}^2
- &\le b^2\sum_{j,k}w_{jk}(|a_j|^{p-2}+|b_k|^{p-2})(a_j-b_k)^2\\
- &= b^2\tr\big((|A|^{p-2}+|B|^{p-2})E^2\big)
- \le b^2(r^{p-2}+s^{p-2})\sch E p^2.
-\end{align*}
-The equality uses \(\ip{e_j}{E f_k}=(a_j-b_k)\ip{e_j}{f_k}\).
-The last step is trace H\"older with exponents \(p/(p-2)\) and \(p/2\).
-Multiplying the resulting norm bound by \(r^{1-b}\) gives at most
-\(\sqrt2 b\sch E p\). The remaining term from changing the normalization is
-\[
- (s^{1-b}-r^{1-b})\hs{\phi_b(B)}
-   =(s^{1-b}-r^{1-b})s^b
-   \le (b-1)(r-s)\le(b-1)\sch E p.
-\]
-Adding the two estimates proves the lemma.
-\end{proof}
-
-For independent uniform data matrices \(X,Y,Z\), Lemma~\ref{lem:anchor}
-immediately implies
-\[
- \E\hs{\rad(X-Z)-\rad(Y-Z)}^2\ge\E\sch{X-Y}p^2.
-\]
-Thus a data anchor suffices for quadratic average distortion \(2p\).
-In a search tree we will simply draw the anchor. To solve the median
-problem we next prove a first-moment inequality.
-
-\subsection{The median of a row of an antisymmetric array}
-\begin{lemma}\label{lem:median}
-Let \(u_{ij}=-u_{ji}\) be a finite \(n\times n\) array of real Hilbert
-vectors. Put \(R_i=\E_j\eu{u_{ij}}\) and \(C_i=\min_m\E_j\eu{u_{ij}-m}\).
-Then
-\[
- \E_i C_i\ge\frac{n+1}{2n+1}\E_i R_i .
-\]
-In particular some \(i\) has \(2C_i-R_i\ge \E_kR_k/(2n+1)\).
-\end{lemma}
-\begin{proof}
-Let \(m_i\) be a median of row \(i\), chosen in its convex hull by
-orthogonal projection onto that convex set. Put
-\(R=\E_i R_i,\ C=\E_i C_i,\ b=\E_i\eu{m_i}\).
-We use the inequality
-\begin{equation}\label{eq:reflection}
- \E_{i,j}\eu{m_i-m_j}\le\E_{i,j}\eu{m_i+m_j}.
-\end{equation}
-Here is a short proof. For independent identically distributed bounded
-scalars \(U,V\),
-\[
- \E[|U+V|-|U-V|]
- =2\int_0^\infty\big(\Pr[U>t]-\Pr[U<-t]\big)^2\,dt\ge0 .
-\]
-Indeed the integrand before taking expectations comes from
-\(2\sign(UV)\min\{|U|,|V|\}\). Apply this to the projections of
-\(m_i,m_j\) onto any fixed direction, then average over a standard
-Gaussian vector in their common finite-dimensional span. The expected
-absolute projection is proportional to length, proving~\eqref{eq:reflection}.
-
-For \(i\ne j\), use antisymmetry to write
-\[
- 2u_{ij}=(u_{ij}-m_i)-(u_{ji}-m_j)+m_i-m_j .
-\]
-Average the triangle inequality over ordered pairs, omitting the
-diagonal where the two residual lengths would contribute \(2b/n\).
-Also \(\eu{m_i+m_j}\le\eu{m_i-u_{ij}}+\eu{m_j-u_{ji}}\).
-Consequently
-\[
- 2R\le 2C-2b/n+\E_{i,j}\eu{m_i-m_j}
- \le 2C-2b/n+\E_{i,j}\eu{m_i+m_j}\le4C-2b/n.
-\]
-Since \(b\ge R-C\), rearranging gives the lemma.
-\end{proof}
-
-Apply Lemma~\ref{lem:median} to \(u_{ij}=\rad(X_i-X_j)\). Choose a
-row with \(2C_i-R_i\ge0\) and set \(T=X_i\). This is precisely
-\eqref{eq:median} for \(Y_k=\rad(T-X_k)\).
-The positive margin in the lemma will allow us to select this row
-using approximate values in Section~\ref{sec:matrixbits}.
-Put \(r_i=\sch{T-X_i}p=\hs{Y_i}\).
-Taking \(Z=Y_k\) in~\eqref{eq:median} and averaging over \(k\) now gives
-\[
- \pairs\hs{Y_i-Y_k}\ge\tfrac12\av\sch{T-X_i}p
-            \ge\tfrac14\pairs\sch{X_i-X_k}p .
-\]
-For the second moment, write \(\bar Y=\av Y_i\) and
-\(V=\av\hs{Y_i-\bar Y}^2\). Taking \(Z=\bar Y\) in~\eqref{eq:median} gives
-\(\hs{\bar Y}\le\av r_i\le2\sqrt V\). Thus
-\(\av r_i^2=V+\hs{\bar Y}^2\le5V\), and
-\[
- \pairs\sch{X_i-X_k}p^2
- \le4\av r_i^2\le20V=10\pairs\hs{Y_i-Y_k}^2.
-\]
-Dividing the map by \(2p\) and using Lemma~\ref{lem:lip} gives the
-normalization of Theorem~\ref{thm:one}, with \(D=8p\) valid for both
-moments. Only the shift \(T\) needs to be stored in addition to \(p\).
-
-
 \section{Balanced Partitions and Near Neighbor Search}\label{sec:nns}
 
-The two constructions have a common geometric property. On the sphere
-we have an odd map \(\varphi:S_X\to S_{\ell_2^k}\) satisfying
+We state the reduction for an odd map
+\(\varphi:S_X\to S_{\ell_2^k}\) satisfying
 \begin{equation}\label{eq:assumption}
  \eu{\varphi(u)-\varphi(v)}\le D\nrm{u-v}^{\theta},
  \qquad \theta\in\{1/2,1\},\quad D\ge1.
 \end{equation}
-The general-norm map has \(\theta=1/2\) and \(D=4\sqrt L\).
-The Schatten map has \(\theta=1\) and \(D=2p\).
+The map in Section~\ref{sec:sphproof} has \(\theta=1/2\) and \(D=4\sqrt L\).
 We first compare with the general framework of~\cite{KNT21}.
-The direct construction in Section~\ref{sec:direct} needs only bounded
-extensions of these maps and a single random anchor at a time.
+The direct construction in Section~\ref{sec:direct} needs only a bounded
+extension of the sphere map and a single random anchor at a time.
 
 \subsection{What follows from the reduction of Kush, Nikolov, and Tang}
 Use the metric \(\dm(x,y)=\nrm{x-y}^{\theta}\), and write \(D_1\) for a bound on first-moment average distortion. Theorem~5
@@ -763,17 +664,15 @@ fraction of the weak first moment before Lipschitz rescaling.
 All choices can be made by enumerating anchors and pairs in exact arithmetic.
 
 Thus the generic theorem gives \(O(D(1+\log D)/\varepsilon)\) in
-\(\dm\). In the original norm this amounts to approximation
+\(\dm\). For the half-snowflake, squaring this factor gives approximation
 \[
  O\!\left(\frac{\log(2d)\log^2(2+\log d)}{\varepsilon^2}\right)
- \quad\text{for general norms},\qquad
- O\!\left(\frac{p(1+\log p)}{\varepsilon}\right)
- \quad\text{for finite Schatten exponents}.
 \]
+in the original norm.
 Using Lemma~10 and the proof of Lemma~16
 of~\cite{KNT21} with the weak estimate gives \(O(D/\varepsilon)\)
 in \(\dm\), or \(O((D/\varepsilon)^{1/\theta})\) in the norm. This
-already gives both approximation factors. The overhead in that route
+already gives the approximation in Theorem~\ref{thm:nns}. The overhead
 can depend on \(\Delta/r^\theta\). We give a construction with no such
 dependence and no enumeration of pairs or anchors at a node.
 
@@ -796,8 +695,8 @@ map below, computing a distance and processing \(k\) coordinates, and
  O(n^\varepsilon\log(2n)U).
  \end{array}
 \]
-For the two applications we give worst-case bit bounds in
-Section~\ref{sec:computing}.
+For the map of Section~\ref{sec:sphproof} we give worst-case bit bounds
+in Section~\ref{sec:computing}.
 \end{theorem}
 
 To prove the theorem we need a family of odd maps \(B_R:X\to\ell_2^k\)
@@ -820,18 +719,12 @@ It is \(2/R\)-Lipschitz in the input norm. Indeed if
 Composing \(C_R\) with the homogeneous extension \(B\) above proves
 \eqref{eq:unit}--\eqref{eq:close}.
 
-For our two constructions we can use the following explicit formulas.
-They also fix the constants needed later.
+For the map \(\Phi\) of~\eqref{eq:phi}, we use
 \begin{equation}\label{eq:searchmaps}
-\begin{array}{c|ccc}
- & B_R(v)&\theta&H\\ \hline
- \text{General norms}&\Phi(C_R(v))&1/2&  6\sqrt L\\
- \text{Schatten norms}&\rad(C_R(v))&1&4p
-\end{array}
+ B_R(v)=\Phi(C_R(v)),\qquad \theta=1/2,\qquad H=6\sqrt L .
 \end{equation}
-Here \(\Phi\) is given by~\eqref{eq:phi}, and matrix entries are
-identified with Euclidean coordinates. In the first row the length
-conclusion for \(\nrm v\ge R\) requires only that
+The bound on \(H\) follows from~\eqref{eq:modulus} and the Lipschitz
+bound for \(C_R\). The length conclusion for \(\nrm v\ge R\) requires only that
 \(\eu v\le K\nrm v\). The upper bound~\eqref{eq:close} holds for every
 pair, including directions for which the reverse norm inequality is
 unavailable.
@@ -1008,27 +901,12 @@ constant. At any depth the sets being processed are disjoint. Thus
 one tree costs \(O(n\log(2n)U)\) expected time, uses \(O(nW)\)
 space and takes \(O(\log(2n)U)\) worst-case time to query.
 
-\subsection{Applications}\label{sec:apply}
+\subsection{Application to general norms}\label{sec:apply}
 For general norms in John position,~\eqref{eq:searchmaps} gives
 \(R/r=O(L/\varepsilon^2)=O(\log(2d)/\varepsilon^2)\). In exact
 coordinates a hash stores an anchor, \(dL\) signs and a threshold.
 Thus the trees take \(O(n^{1+\varepsilon}d\log(2d))\) words if
 the data are already in John position and a word holds a real number.
-For symmetric matrices, \(\theta=1\) gives \(R/r=O(p/\varepsilon)\).
-For arbitrary real matrices use the symmetric dilation
-\[
- \mathcal D(X)=\begin{pmatrix}0&X\\X^\top&0\end{pmatrix}.
-\]
-Put \(p_0=\max\{2,\lceil\log_2 d\rceil\}\) and \(s=\min\{p,p_0\}\),
-including \(s=p_0\) for \(p=\infty\). Each singular value occurs twice
-in the dilation. Since \(\sch X p\le\sch X s\le2\sch X p\),
-\[
- \sch{X-Y}p\le\sch{\mathcal D(X)-\mathcal D(Y)}s
- =2^{1/s}\sch{X-Y}s\le4\sch{X-Y}p .
-\]
-Searching the dilated points at radius \(4r\) gives approximation
-\(O(\min\{p,\log(2d)\}/\varepsilon)\) for the original matrices.
-
 The changes of coordinates and finite precision in the next sections
 preserve these bounds up to absolute factors.
 
@@ -1040,9 +918,7 @@ and specify the precision needed by the algorithms. The coordinates of
 data and queries, \(r>0\), and \(0<\varepsilon\le1\) are rationals with
 \(\poly(d)\) bits. We count bit operations and space in bits, with random
 access to the stored data structure. Since \(P\) is a set of distinct
-encoded points, \(\log n\le\poly(d)\). A finite \(p\ge2\) is a fixed
-polynomial-time computable real or a rational given in binary with
-\(\poly(d)\) bits.
+encoded points, \(\log n\le\poly(d)\).
 
 \paragraph{How the general norm is given.}
 Both preprocessing and queries use a deterministic value oracle for \(\|\cdot\|\). Given
@@ -1167,7 +1043,7 @@ This is why the basis is built from a second, independent point.
 Building it from \(z\) would make the map depend on the very anchor
 over which the cyclic identity averages. The bound in~\eqref{eq:close}
 holds for every basis produced by the algorithm. This completes the
-change of coordinates for the tree. The Schatten algorithm works directly in matrix coordinates.
+change of coordinates for the tree.
 
 \section{Finite Precision and Running Times}\label{sec:computing}
 The maps in the proofs are defined on the entire space. An evaluation
@@ -1263,107 +1139,10 @@ variance identity. The total cost is \(n^2\poly(d)\).
 The stored map needs just the basis, anchor, and scale. This proves
 the polynomial-time assertion of Theorem~\ref{thm:two}.
 
-
-\subsection{Evaluating the Mazur map and choosing the shift}\label{sec:matrixbits}
-The search algorithm needs only \(p=O(\log(2d))\) after the reduction
-in Section~\ref{sec:apply}. For the embedding theorem we give the
-implementation also for large finite \(p\) specified in binary.
-
-\paragraph{Norm values.}
-For a rational symmetric matrix we approximate the eigenvalues by
-bisection, counting the inertia of rational shifts by symmetric
-elimination. Exact counts, including zero pivots, can be obtained by
-congruence with one- or two-dimensional pivot blocks. Intermediate
-entries are ratios of minors and have polynomial bit length.
-Euclidean error \(u\) in the vector of eigenvalues changes its
-\(\ell_s\) norm by at most \(u\) for \(s\ge2\).
-Given the approximate eigenvalues \(\lambda_j\), put
-\(a=\max_j|\lambda_j|\). Return zero if \(a=0\) and otherwise compute
-\[
- a\left(\sum_j|\lambda_j/a|^s\right)^{1/s}.
-\]
-The sum is in \([1,d]\). For \(0<x\le1\), use
-\(x^s=\exp(s\log x)\), evaluating \(\log x\) with
-\(O(\log s)\) extra bits and discarding terms below the required
-absolute accuracy. Range reduction for the logarithm and exponential
-gives time polynomial in the input length, \(\log s\), and the number
-of requested bits. The same procedure works for fixed polynomial-time
-computable exponents.
-
-\paragraph{Matrix values.}
-We can avoid computing eigenvectors and large unnormalized powers.
-For \(A\ne0\), set \(s=1+p/2\) and \(h_s(A)=\sch A s^2/2\).
-In the Hilbert--Schmidt inner product the gradient formula for
-unitarily invariant functions~\cite[Theorem~3.1]{Lewis95} gives
-\[
- \nabla h_s(A)=\sch A s^{2-s}\phi_{s-1}(A),\qquad
- \rad(A)=\sch A p\,\frac{\nabla h_s(A)}{\hs{\nabla h_s(A)}}.
-\]
-The second equality follows from the direction and length of the two
-sides. The gradient vanishes at zero.
-
-We record a smoothness bound to justify computing this gradient by
-finite differences. Let \(a=\sch A s\ge b=\sch B s>0\). The function
-\(\phi_{s-1}\) is \((s-1)a^{s-2}\)-Lipschitz on \([-a,a]\).
-Expanding in the two eigenbases as in Lemma~\ref{lem:lip} shows
-\(\hs{\phi_{s-1}(A)-\phi_{s-1}(B)}
-\le(s-1)a^{s-2}\hs{A-B}\). Since
-\(\hs{\phi_{s-1}(B)}\le b^{s-1}\), we obtain
-\begin{align*}
- \hs{\nabla h_s(A)-\nabla h_s(B)}
- &\le(s-1)\hs{A-B}+(b^{2-s}-a^{2-s})b^{s-1}\\
- &\le(s-1)\hs{A-B}+(s-2)(a-b)\le2s\hs{A-B}.
-\end{align*}
-For \(b=0\) use \(\hs{\nabla h_s(A)}\le a\).
-
-Divide a nonzero input by its largest absolute entry. For the scaled
-matrix \(A\), \(1\le\sch A s\le\hs A\le d\), and Euler's identity
-\(\ip{\nabla h_s(A)}A=\sch A s^2\) gives
-\(\hs{\nabla h_s(A)}\ge1/d\).
-Use forward differences in the symmetric coordinate directions,
-dividing off-diagonal derivatives by two. A step \(t\) and function
-value error \(\nu\) give entrywise error \(O(st+\nu/t)\), by the
-smoothness bound. To obtain Hilbert--Schmidt error \(\delta\), take
-\(t\) a sufficiently small constant times \(\delta/(sd)\) and
-\(\nu\) a sufficiently small constant times \(t\delta/d\).
-The lower bound on the gradient norm permits stable normalization.
-Multiplying by the Schatten norm and undoing the initial scaling
-costs at most polynomially many extra bits. This proves polynomial
-evaluation time even for binary \(p\).
-
-\paragraph{The median test.}
-For the standalone shift problem translate by \(X_1\) and divide
-by the largest absolute entry among the differences \(X_i-X_1\).
-If all differences vanish, return \(X_1\). The rescaling preserves
-the desired median inequality. In these coordinates all images
-\(u_{ij}\) of Section~\ref{sec:schatten} have length at most \(2d\),
-and \(\E_i R_i\ge1/n\) since two inputs differ by one in some entry.
-Thus some score \(2C_i-R_i\) is at least \(1/(n(2n+1))\).
-
-Compute every score to additive error \(\tau=1/(4n(2n+1))\) and
-choose the largest computed score. Its true value is positive.
-For example, evaluate all row vectors to error \(\tau/16\).
-This changes both the mean length and the minimum median cost by
-at most \(\tau/16\). Minimize the mean Euclidean distance to these
-approximations to additive error \(\tau/8\) using
-Lemma~\ref{lem:oracle}. The objective is \(1\)-Lipschitz and bounded
-by \(3d^2+2d+1\) on the box \([-3d,3d]^{d^2}\), which contains the
-convex hull. The box is in the space of all entries, and projection
-onto the hull gives a symmetric minimizer when the approximations
-are symmetric. Round the final mean lengths to error \(\tau/16\).
-This suffices for the stated tolerance. Returning the corresponding
-original data matrix proves Theorem~\ref{thm:one}. Testing all rows
-takes \(n^2\poly(d)\) time and is used only for this theorem.
-
-
 \subsection{Implementing the search tree}\label{sec:bits}
 We give the changes to Algorithm~\ref{alg:tree}. Use rational upper
 bounds within a factor of two for \(H\) in~\eqref{eq:searchmaps}.
 Thus \(R\) in~\eqref{eq:params} is rational with polynomial bit length.
-For the Schatten application all parameters here refer to the dilated
-instance with the capped exponent from Section~\ref{sec:apply}.
-The minimum of two computable reals can be evaluated to any required
-accuracy using \(\min\{a,b\}=(a+b-|a-b|)/2\).
 
 \paragraph{Distance tests.}
 Estimate distances to additive error \(r/4\). In preprocessing include a
@@ -1388,8 +1167,8 @@ and \(\eta>\xi/2\). For \(a=\max\{R,\nrm v\}\) and any estimate
 \]
 We can obtain such an estimate by taking the maximum with \(R\)
 after estimating the norm. For instance an error at most
-\(R(\eta/(4H))^{1/\theta}\) suffices by~\eqref{eq:modulus} or
-Lemma~\ref{lem:lip}. Evaluate the resulting map to error \(\eta/4\)
+\(R(\eta/(4H))^2\) suffices by~\eqref{eq:modulus}.
+Evaluate the resulting map to error \(\eta/4\)
 as above. Project onto the Euclidean unit ball and round each
 coordinate toward zero on a common grid of mesh \(2^{-b}\), with
 \(\sqrt k\,2^{-b}\le\eta/4\). Projection is nonexpanding and this
@@ -1446,7 +1225,7 @@ The expected preprocessing time omits the factor \(\log(2/\varepsilon)\).
 Both logarithms are polynomial in \(d\) under the encoding assumptions
 in Section~\ref{sec:model}. The space bound is \(n^{1+\varepsilon}\poly(d)\)
 bits. Together with the distance guarantee, this proves
-Theorems~\ref{thm:nns} and~\ref{thm:matrixnns}.
+Theorem~\ref{thm:nns}.
 
 \appendix
 \section{The Average Embedding in Linear Time for Fixed Dimension}
