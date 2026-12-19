@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M11 are complete. M12 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M12 are complete. M13 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -29,7 +29,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M09 | Scan, norm buffer, distance and normalization | M07, M08 |
 | [x] | M10 | Objective, stencil and one gradient attempt | M09 |
 | [x] | M11 | Retries, iteration, projection and cut evaluation | M10 |
-| [ ] | M12 | Shared retained-index representation and Query path | M11 |
+| [x] | M12 | Shared retained-index representation and Query path | M11 |
 | [ ] | M13 | Complete compiled Query and its machine theorem | M12 |
 | [ ] | M14 | Stable ID filtering and split selection | M11, M12 |
 | [ ] | M15 | Sampling and capped node construction | M14 |
@@ -243,6 +243,8 @@ Use the fixed-stride [`Placed` and `Indexed`](NormANN/Placed.lean) representatio
 Implement one iterative path function. Prove its invariant against [`Setup.search`](NormANN/Tree.lean) with remaining tree depth as a decreasing measure. Distance and cut evaluation use the shared M09 and M11 routines.
 
 **Exit test.** Cover failure, singleton hit and miss, accepted and rejected center, and each cut direction. Prove that no absent child is read. A path follows at most one child per node. Reads stay within their regions and writes stay outside the retained prefix.
+
+**Completed.** [Path](NormANN/Source/Algorithm/Path.lean) adds 28 Query-only lines. Totals are 367 shared, 367 Build, 395 Query and 395 combined. [Records](NormANN/Source/Proof/Records.lean) preserves the existing `Asm.Placed` and `Asm.Indexed` relations on `Codec.raw`. [path_run](NormANN/Source/Proof/Path.lean) follows one child, returns `Setup.search` encoded as zero or ID plus one and charges at most one numerical call per visited record. Its stack peak is 224 words regardless of depth. [Tests](NormANN/Source/Tests/Path.lean) cover all seven branch outcomes, with adjacent and absolute children returning different IDs. Public budgets are unchanged.
 
 ### M13 · Certify Query independently of Build
 

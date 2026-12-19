@@ -1,4 +1,4 @@
-import NormANN.Source.Algorithm.Solver
+import NormANN.Source.Algorithm.Path
 import NormANN.Source.Compiler.Report
 
 namespace NormANN.Source
@@ -7,7 +7,7 @@ namespace NormANN.Source
     modules here as the two entry points are migrated. -/
 def sharedSource := Algorithm.solver
 def buildSource := sharedSource
-def querySource := sharedSource
+def querySource := Algorithm.path
 
 def sourceReport (showSource : Bool) : IO Unit := do
   let r ← IO.ofExcept (Report.collect sharedSource buildSource querySource)
