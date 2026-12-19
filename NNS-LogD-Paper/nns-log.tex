@@ -17,7 +17,7 @@
 \renewcommand{\dist}{\operatorname{d}}
 \newcommand{\lip}[1]{\|#1\|_{\mathrm{Lip}}}
 \newcommand{\av}{\mathop{\mathbb E}\nolimits_i\,}
-\newcommand{\pairs}{\mathop{\mathbb E}\nolimits_{i,k}\,}
+\newcommand{\pairs}{\mathop{\mathbb E}\nolimits_{x,y}\,}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 \newcommand{\eu}[1]{\lVert #1\rVert_2}
 \newcommand{\nrm}[1]{\|#1\|}
@@ -67,7 +67,7 @@ norm at \(O(\log(2d))\) times. An efficient implementation of the flow
 uses a single proximal step from the initial point at each time
 step. Oddness is used as a weak version of invertibility: an
 elementary argument shows that a lower bound on the norms of images
-under the map implies a lower bound average pairwise distant after
+under the map implies a lower bound on the average pairwise distance after
 translation by a random data point.
 A random affine hyperplane then gives a balanced split with constant
 probability whenever the dataset points are well-dispersed. %We sample
@@ -91,10 +91,17 @@ needs access to a routine for evaluating the norm on arbitrary vectors.
 It can use the same routine to build the data structure and to answer
 queries.
 
-Indyk and Motwani~\cite[Definition~3]{IM98} formulated the fixed-radius
-version of approximate nearest neighbor search as \emph{approximate point
-location in equal balls}. They require a negative answer if every data
-point is farther than \(cr\) from the query. We follow the randomized
+Indyk and Motwani~\cite[Definition~3]{IM98} formulated the
+fixed-radius version of approximate nearest neighbor search as
+\emph{approximate point location in equal balls}, and showed how to
+reduce the general approximate nearest neighbor search problem to the
+fixed-radius one. Independently, Kushilevitz, Ostrovsky, and
+Rabani~\cite{KOR98} solved the fixed-radius problem on the Hamming
+cube and used binary search over the radius to find an approximate
+nearest
+neighbor. %Both formulations require a negative answer if every data
+% point is farther than \(cr\) from the query.
+We follow the randomized
 promise formulation in the survey of Andoni, Indyk, and
 Razenshteyn~\cite[Definition~1.2]{AIR19}, which gives a guarantee only
 for queries within distance \(r\) of the data set.
@@ -114,9 +121,8 @@ by a query. We assume polynomial-bit inputs and polynomial-time norm
 evaluation to requested precision. Section~\ref{sec:model} spells out the
 model, including the norm oracle. Search requires no lower bound on
 nonzero distances between input points.
-%Numbered results of~\cite{KNT21} refer to the full version.
 
-\begin{theorem}[General norms]\label{thm:nns}
+\begin{theorem}\label{thm:nns}
 Let \(X=(\R^d,\|\cdot\|)\) be a normed space. For every \(n\)-point
 set \(P\subset X\) and \(r>0\) there is a randomized data structure for
 \((c,r)\)-NNS in \(X\) with
@@ -138,18 +144,18 @@ Razenshteyn~\cite{AR15}, we treat dense clusters separately and
 apply hashing to the remaining points.
 
 Andoni, Naor, Nikolov, Razenshteyn, and Waingarten~\cite{spectral}
-used nonlinear spectral gaps to construct data-dependent hash
-functions. For general norms they obtained approximation
+used a nonlinear spectral gap bound of Naor~\cite[Theorem~6]{Naor17}
+to construct data-dependent hash functions. For general norms they
+obtained approximation
 \(O((\log d)/\varepsilon^2)\) in the cell-probe model, with
 \(n^{1+\varepsilon}\poly(d)\) space and \(n^\varepsilon\poly(d)\)
-probes. The probe bound does not account for the computation between
-memory accesses, so their result does not give an efficient algorithm
-in a standard model of computation. Their subsequent work~\cite{daher}
-gave algorithms with \(d^{o(1)}\) approximation for fixed
-\(\varepsilon\). One of their constructions has polynomial
-preprocessing and polynomial space. Another construction, which has
-nearly linear dependence on \(n\) in the space bound, has exponential
-dependence on \(d\) for the preprocessing time.
+probes. This bound leaves the computation between probes unrestricted.
+Their subsequent work~\cite{daher} gave two algorithms with \(d^{o(1)}\)
+approximation for fixed \(\varepsilon\). One uses polynomial preprocessing
+time and space. The other uses nearly linear space in \(n\) and requires
+preprocessing time exponential in \(d\). For fixed \(0<\varepsilon<1\),
+Theorem~\ref{thm:nns} answers their question about time-efficient
+\(O(\log d)\)-approximate search~\cite[Section~1.6 of the full version]{spectral}.
 
 \subsection{Odd maps and average distortion}\label{sec:behind}
 An embedding used for search must control the images of close pairs
@@ -173,7 +179,7 @@ The identity \(\varphi(-u)=-\varphi(u)\) separates antipodal directions
 exactly. It also yields a more useful statement about general pairs.
 For any odd Hilbert-valued \(B\) and independent uniform points \(x,y,z\)
 from a data set, we have
-\begin{equation}\label{eq:anchor-intro}
+\begin{equation}\label{eq:center-intro}
  \E\eu{B(x-z)-B(y-z)}^2\ge\E\eu{B(x-z)}^2 .
 \end{equation}
 This is the role of oddness in the proof. It lets us infer average separation from lengths alone.
@@ -186,22 +192,22 @@ both directions. Here we use only a forward estimate and oddness.
 Rabinovich~\cite{Rab08} studied embeddings of finite metrics into the line
 with small average distortion in connection with the uniform sparsest cut
 problem. We use Naor's definition~\cite{Naor21} with the uniform measure
-on the data set, as in~\cite[Definition~2]{KNT21}. The indices \(i\) and
-\(k\) are independent and uniform on \(\{1,\ldots,n\}\), so the average
-includes the diagonal pairs.
+on the data set, as in~\cite[Definition~2]{KNT21}.
 
 \begin{definition}\label{def:avg}
 Let \(P=\{x_1,\ldots,x_n\}\) be a subset of a metric space
-\((\metric,\dist_\metric)\). A Lipschitz map \(f:\metric\to Y\) into a normed
+\((\metric,\dm)\). Draw \(x,y\) independently and uniformly from \(P\),
+so the average includes diagonal pairs.
+For \(q>0\) and \(D\ge1\), a Lipschitz map \(f:\metric\to Y\) into a normed
 space \(Y\) has \emph{\(q\)-average distortion} at most \(D\) with respect
 to \(P\) if
 \begin{equation}\label{eq:def}
-  \pairs \|f(x_i)-f(x_k)\|_Y^q
-  \ \ge\ \frac{\lip{f}^{q}}{D^q}\pairs \dist_\metric(x_i,x_k)^q,
+  \pairs \|f(x)-f(y)\|_Y^q
+  \ \ge\ \frac{\lip{f}^{q}}{D^q}\pairs \dm(x,y)^q,
   \qquad
-  \lip{f}=\sup_{x\ne y\in\metric}\frac{\|f(x)-f(y)\|_Y}{\dist_\metric(x,y)}.
+  \lip{f}=\sup_{u\ne v\in\metric}\frac{\|f(u)-f(v)\|_Y}{\dm(u,v)}.
 \end{equation}
-We require positive separation when the data contain two distinct points.
+If \(|P|\ge2\), we also require \(f\) to be nonconstant on \(P\).
 For \(q=1\) we say \emph{average distortion}, and for \(q=2\) we say
 \emph{quadratic average distortion}.
 \end{definition}
@@ -209,26 +215,30 @@ For \(q=1\) we say \emph{average distortion}, and for \(q=2\) we say
 The map may depend on \(P\), but its Lipschitz bound must hold on all
 of \(\metric\), since a query may lie outside \(P\). For \(q=2\) and
 a Hilbert space target, the left-hand side of~\eqref{eq:def} is twice
-the variance of \(f(x_i)\). We use this identity to select a single
+the variance of \(f(x)\). We use this identity to select a single
 block of the embedding in Section~\ref{sec:oneblock}. When \(\metric=P\)
 and \(Y=\R\), the maximum of this variance over \(1\)-Lipschitz maps
 is the \emph{spread constant}
 of Alon, Boppana, and Spencer~\cite{ABS98}.
 
-\paragraph{General norms.}
-Write \(X^{1/2}\) for the half-snowflake of \(X\), with distance
-\(\sqrt{\nrm{x-y}}\). On extending \(\varphi\) by
-\(B(v)=\sqrt{\nrm v}\,\varphi(v/\nrm v)\) for \(v\ne0\), we have
-\(\eu{B(v)}^2=\nrm v\). Equation~\eqref{eq:anchor-intro} already
-gives a quadratic average embedding into \(\ell_2^k\). The construction
-below also gives a smaller target.
+\paragraph{The average John theorem.}
+Write \(X^{1/2}\) for the \(1/2\)-snowflake of \(X\), with distance
+\(\sqrt{\nrm{x-y}}\). Kush et al.~\cite[Theorem~27]{KNT21} obtained average
+distortion embeddings by translating the radial extension of a
+bi-H\"older homeomorphism between spheres. Here we set \(B(0)=0\) and
+\(B(v)=\sqrt{\nrm v}\,\varphi(v/\nrm v)\) for \(v\ne0\).
+Since \(B\) is odd and \(\eu{B(v)}^2=\nrm v\),~\eqref{eq:center-intro}
+and the Lipschitz estimate in Section~\ref{sec:kush} give an embedding
+\(x\mapsto B(x-z)\) of \(X^{1/2}\) into \(\ell_2^k\) with quadratic
+average distortion \(O(\sqrt{\log(2d)})\) for some \(z\in P\).
+We can also reduce the target dimension.
 
 \begin{theorem}[Constructive average John theorem]\label{thm:two}
 Given an \(n\)-point set \(P\subset X\), one can deterministically construct
 a \(1\)-Lipschitz map \(f:X^{1/2}\to\ell_2^d\) satisfying
 \begin{equation}\label{eq:john}
- \pairs\|f(x_i)-f(x_k)\|_2^2
- \ \gtrsim\ \frac{1}{\log(2d)}\pairs\|x_i-x_k\|.
+ \pairs\|f(x)-f(y)\|_2^2
+ \ \gtrsim\ \frac{1}{\log(2d)}\pairs\|x-y\|.
 \end{equation}
 The map has a \(\poly(d)\)-bit description and can be evaluated to
 error \(2^{-b}\) in \(\poly(d,b)\) time. For this computational claim we assume a positive data diameter is at least
@@ -236,20 +246,22 @@ error \(2^{-b}\) in \(\poly(d,b)\) time. For this computational claim we assume 
 Appendix~\ref{sec:fastmap}.
 \end{theorem}
 
-This solves Problem~2 of~\cite{KNT21} in the model of Section~\ref{sec:model}.
-The map in Theorem~\ref{thm:sphere} is obtained by normalizing a
-concatenation of \(O(\log(2d))\) vectors in \(\R^d\). Applying
-\eqref{eq:anchor-intro} before normalization lets us retain a single
-block and a single anchor. The search algorithm uses the full
-concatenation to get balanced partitions.
+Naor~\cite[p.~2 of the preprint]{Naor21} called for a more constructive
+proof of his average John theorem. Theorem~\ref{thm:two} gives one for
+finite data sets and solves Problem~2 of~\cite{KNT21} in the model of
+Section~\ref{sec:model}.
+%The map in Theorem~\ref{thm:sphere} is obtained by normalizing a
+%concatenation of \(O(\log(2d))\) vectors in \(\R^d\). Applying
+%\eqref{eq:center-intro} before normalization lets us retain a single
+%block and a single center. The search algorithm uses the full concatenation to get balanced partitions.
 
-Naor~\cite{N14a} related average distortion embeddings to comparison inequalities
-for nonlinear spectral gaps. In the Hilbertian case, the connection can be seen
-in one direction by applying the usual Poincar\'e inequality to the images of
-the points. Each edge length in the image is bounded by the Lipschitz condition,
-and the average squared distance is bounded from below by~\eqref{eq:def}.
-The converse uses duality and can establish the existence of a suitable map
-without giving an efficient procedure for evaluating it on new points.
+Average distortion embeddings yield comparison inequalities for nonlinear
+spectral gaps. For a Hilbert target, apply the Poincar\'e inequality to
+the images of the points, bounding edge lengths by the Lipschitz condition
+and the mean squared distance from below by~\eqref{eq:def}.
+Naor~\cite[Theorem~1.3]{N14a} proved the converse by duality for maps on
+the finite set. His extension to maps on the entire space uses compactness
+\cite[Theorem~22]{Naor21}.
 
 This method leads to a metric analogue of John's theorem~\cite{J48}. John's
 theorem gives a linear embedding of a \(d\)-dimensional normed space into
@@ -258,10 +270,10 @@ theorem~\cite[Theorem~1]{Naor21} gives quadratic average distortion
 \(O(\sqrt{\log(2d)})\) for the metric \(\dist(x,y)=\sqrt{\|x-y\|}\), with a
 Hilbert space as target. The theorem applies to Borel probability measures.
 Naor's proof uses complex interpolation and spectral gap comparison.
-Eskenazis~\cite{Eskenazis22} gives a proof of the relevant spectral gap bound
-that avoids complex interpolation. The passage to an embedding in both
-arguments is existential. Here we address the finite data set problem, including
-the target dimension and the cost of subsequent evaluations.
+Naor~\cite[Remark~31]{Naor21} also sketched a proof avoiding complex
+interpolation. Eskenazis~\cite[Section~4]{Eskenazis22} gives the details
+of this spectral gap argument. Both proofs yield the embedding by duality
+and leave open how to evaluate it efficiently on new points.
 
 \paragraph{Naor's expander lower bound.}
 Naor~\cite[Section~1, Lemma~49 and Remark~51]{Naor21} proved that the order
@@ -273,23 +285,25 @@ vertices with graph distance \(\dist_G\). The map
 \(\ell_\infty^d\). Its mean graph distance is \(\Omega(\log d)\), since every
 ball of radius \(c\log d\) contains fewer than half the vertices for a
 sufficiently small constant \(c>0\). For an \(L\)-Lipschitz Hilbert-valued map
-on the half-snowflake, squared distances across edges are at most \(L^2\).
+on the \(1/2\)-snowflake, squared distances across edges are at most \(L^2\).
 The expander Poincar\'e inequality bounds the mean squared image distance by
 \(O(L^2)\). Applying~\eqref{eq:def} with \(q=2\) gives
 \(D=\Omega(\sqrt{\log d})\).
 
 \subsection{From odd maps to balanced search trees}
-We use the ball and hash nodes of Kush, Nikolov, and Tang (KNT)~\cite{KNT21}.
-Andoni and Cheikhi~\cite{AC21} also related quadratic average embeddings
-to search trees. In our construction an odd sphere map with H\"older
-exponent \(\theta\) and constant \(D\) gives approximation
-\(O((D/\varepsilon)^{1/\theta})\) for \(\theta\in\{1/2,1\}\).
-Inserting \(\theta=1/2\) and \(D=O(\sqrt{\log(2d)})\) proves the
-approximation bound in Theorem~\ref{thm:nns}.
+Andoni et al.~\cite[Section~4]{spectral} used ball nodes and balanced
+binary cuts. We follow Kush et al.~\cite[Lemma~10]{KNT21}, who generalized
+cut nodes to hash nodes. Andoni and Cheikhi~\cite{AC21} independently
+derived search trees from embeddings with quadratic average distortion.
+In our construction
+an odd \(\frac12\)-H\"older sphere map with constant \(D\) gives approximation
+\(O(D^2/\varepsilon^2)\). Taking \(D=O(\sqrt{\log(2d)})\) from
+Theorem~\ref{thm:sphere} gives the approximation in Theorem~\ref{thm:nns}.
 
-At a node, choose a random data point \(z\). If a ball about \(z\)
-contains half the data, keep \(z\) as a possible answer and remove the
-ball. Otherwise translate by \(z\), apply a bounded extension of the
+Fix \(R\) as in~\eqref{eq:params}. At each node, draw a uniform point
+\(z\) from the data at that node. If the ball \(B(z,R)\) contains at
+least half these points, keep \(z\) as a possible answer and remove the
+points in the ball. Otherwise translate by \(z\), apply a bounded extension of the
 sphere map, and cut by a random affine hyperplane. Reject the trial if
 the cut is unbalanced. We prove a constant lower bound on the probability
 of accepting \emph{either} kind of node. Testing every center at a node with \(s\) points would take
@@ -300,7 +314,7 @@ fixed fraction of its parent's size, and a query visits one child.
 Section~\ref{sec:general} constructs the sphere map and the general-norm
 embedding.
 Section~\ref{sec:nns} derives the search bounds and compares them with
-the KNT reduction. We first use exact arithmetic and rounded coordinates.
+the reduction in~\cite{KNT21}. We first use exact arithmetic and rounded coordinates.
 Sections~\ref{sec:model} and~\ref{sec:computing} give the change of
 coordinates, finite-precision algorithms, and worst-case running times.
 
@@ -312,16 +326,16 @@ results.
 
 \section{Odd Maps for General Norms}\label{sec:general}
 
-\subsection{How a random center gives separation}\label{sec:anchor}
+\subsection{How a random center gives separation}\label{sec:center}
 We use the following elementary fact both to construct the embedding
 and to partition the data. All expectations and probabilities over a set
 use independent uniform samples, with replacement.
 
-\begin{lemma}[Random anchor]\label{lem:anchor}
+\begin{lemma}[Random center]\label{lem:center}
 Let \(B\) be an odd map from a vector space to a Hilbert space.
 For \(x,y,z\) sampled from \(P\), put \(U=B(x-z)\) and
 \(V=B(x-z)-B(y-z)\). Then
-\begin{equation}\label{eq:anchor}
+\begin{equation}\label{eq:center}
  \E\eu V^2\ge\E\eu U^2,\qquad
  \Pr[\eu V\ge 2t/3]\ge\tfrac13\Pr[\eu U\ge t]\quad(t>0).
 \end{equation}
@@ -338,13 +352,12 @@ one of the three sums has length at least \(2t/3\), since
 \(2u=(u+v)+(w+u)-(v+w)\). Use the union bound and cyclic symmetry.
 \end{proof}
 
-For instance, if \(\eu{B(v)}=\nrm v^\theta\), the first inequality
-gives a translation preserving the mean squared distance in the
-metric \(\nrm{x-y}^\theta\). The second gives a translation preserving
-a constant fraction of the pairs separated at a given scale, up to a
-constant change in scale. The translations may differ. The point is
-that the algorithm can sample the translation and test the resulting
-partition directly.
+If \(\eu{B(v)}^2=\nrm v\), the first inequality gives a center \(z\in P\)
+for which the mean squared distance under \(x\mapsto B(x-z)\) is at
+least \(\E_{x,y}\nrm{x-y}\). For each \(t>0\), the second gives a center
+for which the fraction of pairs at image distance at least \(2t/3\) is
+at least \(\tfrac13\Pr_{x,y}[\nrm{x-y}\ge t^2]\). The centers may differ.
+The algorithm can sample a center and test the resulting partition directly.
 
 \subsection{Sampling the gradient flow of a norm}
 Choose coordinates in which
@@ -567,7 +580,7 @@ length exactly one on \(\mathcal U_K\). Since projection is nonexpanding,
 In John position \(\mathcal U_K=S_X\). Taking
 \(\varphi=\Phi|_{S_X}\) proves the geometric assertion of
 Theorem~\ref{thm:sphere}. The extension to the ball will allow us to
-cut by a hyperplane even when a query coincides with its anchor.
+cut by a hyperplane even when a query coincides with the center \(z\).
 
 \begin{samepage}
   \paragraph{Connection with real interpolation.}
@@ -598,7 +611,9 @@ and \(M_t(v)\to0\) as \(t\to\infty\). Integrating gives
 \[
  \nrm v=\frac12\int_0^\infty \eu{G_t(v)}^2\,\frac{dt}{t}.
 \]
-This explains the geometric sampling in~\eqref{eq:F}. The measure
+This is the infinite-time limit of the identity obtained by De Giorgi's
+interpolation argument~\cite[Theorem~3.1.4, (3.1.12)]{AGS05}. It explains the geometric
+sampling in~\eqref{eq:F}. The measure
 \(dt/t=d\log t\) gives equal weight to each interval \([t_j/4,t_j]\).
 For \(v\in\mathcal U_K\), these intervals together contribute
 \(M_{1/4}(v)-M_{t_J}(v)\ge3/4\) of the unit norm.
@@ -623,19 +638,22 @@ For larger \(t\), nonexpansiveness of the proximal operator
 \(\eu{G_t(x)-G_t(y)}\le 2\eu{x-y}/\sqrt t=1/\sqrt t\).
 Summing the squares over the remaining geometric sequence yields
 \(\eu{\Phi(x)-\Phi(y)}=O(1/\sqrt d)\), although
-\(\|x-y\|_\infty=1/2\). Lemma~\ref{lem:anchor} bypasses the need to
+\(\|x-y\|_\infty=1/2\). Lemma~\ref{lem:center} bypasses the need to
 separate every such pair.
 
 \subsection{Keeping one block for average distortion}\label{sec:oneblock}
 Use the proximal construction and let \(P\) have at least two points.
 For this proof it suffices that every nonzero data difference \(v\)
-satisfy \(v/\nrm{v}\in\mathcal U_K\). Define the homogeneous maps
+satisfy \(v/\nrm{v}\in\mathcal U_K\). Define the maps
 \begin{equation}\label{eq:block}
  h_j(v)=\sqrt{\nrm{v}}\,G_{t_j}\big(v/\nrm{v}\big)\quad(v\ne0),
  \qquad h_j(0)=0 .
 \end{equation}
-They are odd. To verify their global modulus, let \(a=\nrm{v}\ge b=\nrm{w}>0\)
-and \(\delta=\nrm{v-w}\). The triangle inequality gives
+These maps are odd and positively homogeneous of degree \(1/2\).
+We adapt the radial extension argument
+in~\cite[proof of Lemma~22]{KNT21} to the bounded maps \(G_{t_j}\).
+Let \(a=\nrm{v}\ge b=\nrm{w}>0\) and \(\delta=\nrm{v-w}\).
+The triangle inequality gives
 \(b \nrm{v/a-w/b}\le2\delta\). Testing zero in~\eqref{eq:scaled} gives
 \(\eu{G_t(x)}\le\sqrt2\) on \(\nrm{x}=1\). By~\eqref{eq:holder},
 \[
@@ -644,7 +662,7 @@ and \(\delta=\nrm{v-w}\). The triangle inequality gives
  \le (2+\sqrt2)\sqrt\delta .
 \]
 The zero case follows from the same length bound.
-Let \(\mu=\E \nrm{x-y}\). By Lemma~\ref{lem:anchor} and~\eqref{eq:energy},
+Let \(\mu=\pairs\nrm{x-y}\). By Lemma~\ref{lem:center} and~\eqref{eq:energy},
 \begin{equation}\label{eq:score}
  \E_z\sum_{j=0}^J\E_{x,y}\eu{h_j(x-z)-h_j(y-z)}^2
  \ge\E_{x,z}\sum_{j=0}^J\eu{h_j(x-z)}^2\ge3\mu/8 .
@@ -661,21 +679,25 @@ centers. Neither selection procedure is needed at nodes of a search tree.
 \section{Balanced Partitions and Near Neighbor Search}\label{sec:nns}
 
 We state the reduction for an odd map
-\(\varphi:S_X\to S_{\ell_2^k}\) satisfying
+\(\varphi:S_X\to S_{\ell_2^k}\) satisfying, for some \(D\ge1\),
 \begin{equation}\label{eq:assumption}
- \eu{\varphi(u)-\varphi(v)}\le D\nrm{u-v}^{\theta},
- \qquad \theta\in\{1/2,1\},\quad D\ge1.
+ \eu{\varphi(u)-\varphi(v)}\le D\sqrt{\nrm{u-v}},
+ \qquad u,v\in S_X.
 \end{equation}
-The map in Section~\ref{sec:sphproof} has \(\theta=1/2\) and \(D=4\sqrt L\).
+In John position, the map of Section~\ref{sec:sphproof} satisfies
+\eqref{eq:assumption} with \(D=4\sqrt L\).
 We first compare with the general framework of~\cite{KNT21}.
 The direct construction in Section~\ref{sec:direct} needs only a bounded
-extension of the sphere map and a single random anchor at a time.
+extension of the sphere map and a single random center at a time.
 
-\subsection{What follows from the reduction of Kush, Nikolov, and Tang}
-Use the metric \(\dm(x,y)=\nrm{x-y}^{\theta}\), and write \(D_1\) for a bound on first-moment average distortion. Theorem~5
-of Kush, Nikolov, and Tang~\cite{KNT21} gives
+\subsection{What follows from the reduction of Kush et al.}\label{sec:kush}
+Let \(\metric=X^{1/2}\) be the \(1/2\)-snowflake of \(X\), with distance
+\(\dm(x,y)=\sqrt{\nrm{x-y}}\). A \((c',\sqrt r)\)-NNS data structure
+for \(X^{1/2}\) solves \(((c')^2,r)\)-NNS in \(X\).
+For first-moment average distortion at most \(D_1\) in \(X^{1/2}\),
+Theorem~5 of~\cite{KNT21} gives
 \[
- c\lesssim\frac{D_1(1+\log D_1)}{\varepsilon}.
+ c'\lesssim\frac{D_1(1+\log D_1)}{\varepsilon}.
 \]
 The theorem is stated for an \(\ell_1\) target. The same approximation
 for Euclidean targets follows from their Theorem~17 and Lemmas~16 and~10.
@@ -686,52 +708,52 @@ If maps on subsets can be built in time \(T\) and stored and evaluated in
  \text{Preprocessing time}&\text{Space}&\text{Query time}\\[2pt]
  \poly(n\ell d)\,T& n^{1+\varepsilon} \ell\poly(d)&n^\varepsilon \ell\poly(d),
  \end{array}
- \qquad \ell=\lceil\log_{1/b} n\rceil,\quad 1-b\gtrsim r^\theta/\Delta ,
+ \qquad \ell=\lceil\log_{1/b} n\rceil,\quad 1-b\gtrsim \sqrt r/\Delta .
 \]
-where \(\Delta\ge r^\theta\) bounds the data diameter in \(\dm\).
-These bounds use the computational assumptions of~\cite{KNT21}.
+Here \(\Delta\ge\sqrt r\) bounds the data diameter in \(\dm\), and
+\(b\in[1/2,1)\) bounds the fraction of a node's points in any one
+child~\cite[Lemma~10]{KNT21}. These bounds use the computational
+assumptions of~\cite{KNT21}.
 
 Here we can obtain both ordinary and weak average distortion \(O(D)\)
 directly. Extend \(\varphi\) by \(B(0)=0\) and
-\(B(v)=\nrm v^\theta\varphi(v/\nrm v)\) for \(v\ne0\).
-For \(a=\nrm v\ge b=\nrm w>0\), the argument of
-Section~\ref{sec:oneblock} gives
+\(B(v)=\sqrt{\nrm v}\,\varphi(v/\nrm v)\) for \(v\ne0\).
+For \(a=\nrm v\ge a'=\nrm w>0\), the forward H\"older estimate
+in~\cite[Eq.~(9)]{KNT21}\footnote{All references to Kush et al.\ use
+the numbering of the full version (\href{https://arxiv.org/pdf/2105.04712}{arXiv:2105.04712}).}
+with \(p=\omega=1/2\) gives
 \[
- \eu{B(v)-B(w)}\le a^\theta-b^\theta+
- D\big(b\nrm{v/a-w/b}\big)^\theta
- \le (1+2^\theta D)\nrm{v-w}^\theta .
+ \eu{B(v)-B(w)}\le \sqrt a-\sqrt{a'}+
+ D\sqrt{a'\nrm{v/a-w/a'}}
+ \le (1+\sqrt{2}\,D)\sqrt{\nrm{v-w}} .
 \]
-The bound holds also at zero. By Lemma~\ref{lem:anchor},
+The bound holds also at zero. By Lemma~\ref{lem:center},
 \[
  \Pr_{x,y,z}\!\left[\eu{B(x-z)-B(y-z)}\ge 2t/3\right]
  \ge \tfrac13\Pr_{x,y}[\dm(x,y)\ge t] .
 \]
-Integrating over \(t\) and choosing a good anchor gives the claimed
-first-moment result. In particular, for the half-snowflake we get
+Integrating over \(t\) and choosing a good center gives the claimed
+first-moment result. The map of Theorem~\ref{thm:sphere} thus gives
 \(O(\sqrt{\log(2d)})\) average distortion in \(O(d\log(2d))\)
-coordinates. After (105) in~\cite{Naor21}, Naor obtained \(O(\log d)\)
-for this first moment and asked about \(O(\sqrt{\log d})\).
-The argument above gives this bound for finite sets.
+coordinates.
+
 For weak average distortion~\cite[Definition~6]{KNT21},
-choose \(t\) maximizing \(t\Pr[\dm(x,y)\ge t]\), then choose an anchor
+choose \(t\) maximizing \(t\Pr[\dm(x,y)\ge t]\), then choose a center
 giving the displayed tail bound at this \(t\). This preserves a constant
 fraction of the weak first moment before Lipschitz rescaling.
-All choices can be made by enumerating anchors and pairs in exact arithmetic.
+All choices can be made by enumerating centers and pairs in exact arithmetic.
 
 Thus the generic theorem gives \(O(D(1+\log D)/\varepsilon)\) in
-\(\dm\). For the half-snowflake, squaring this factor gives approximation
+\(\dm\). For \(D=O(\sqrt{\log(2d)})\), squaring this factor gives approximation
 \[
  O\!\left(\frac{\log(2d)\log^2(2+\log d)}{\varepsilon^2}\right)
 \]
 in the original norm.  Using Lemma~10 and the proof of Lemma~16
 of~\cite{KNT21} with the weak average distortion estimate gives
-\(O(D/\varepsilon)\) in \(\dm\), or \(O((D/\varepsilon)^{1/\theta})\)
-in the norm. This already gives the approximation in
-Theorem~\ref{thm:nns}. %The overhead can depend on
-                       %\(\Delta/r^\theta\). We give a construction
-                       %with no such dependence and no enumeration of pairs or anchors at a node.
-Below we give a direct construction which is simpler than the one
-in~\cite{KNT21}, and gives slightly better parameters. 
+\(O(D/\varepsilon)\) in \(\dm\), or \(O(D^2/\varepsilon^2)\) in the norm.
+This already gives the approximation in Theorem~\ref{thm:nns}.
+The direct construction below achieves the same approximation with
+tree depth \(O(\log(2n))\) independent of \(\Delta/\sqrt r\).
 
 \subsection{From a sphere map to a bounded map}\label{sec:direct}
 
@@ -739,7 +761,7 @@ in~\cite{KNT21}, and gives slightly better parameters.
 Assume~\eqref{eq:assumption}. For \(0<\varepsilon\le1\) and \(r>0\)
 there is a randomized \((c,r)\)-NNS data structure with
 \[
- c=O\big((D/\varepsilon)^{1/\theta}\big),\qquad
+ c=O(D^2/\varepsilon^2),\qquad
  O(n^\varepsilon)\ \text{trees of depth } O(\log(2n)).
 \]
 In exact arithmetic, if \(U\) bounds the cost of evaluating the bounded
@@ -761,24 +783,25 @@ such that
 \begin{align}
  \eu{B_R(v)}&\le1,\qquad
  \eu{B_R(v)}=1\quad\text{if }\nrm v\ge R,\label{eq:unit}\\
- \eu{B_R(v)-B_R(w)}&\le H(\nrm{v-w}/R)^\theta,\qquad H=O(D).
+ \eu{B_R(v)-B_R(w)}&\le H\sqrt{\nrm{v-w}/R},\qquad H=O(D).
  \label{eq:close}
 \end{align}
 Simply normalizing \(v=x-z\) to norm one could separate two arbitrarily
-close points on opposite sides of \(z\). We therefore use the projection
-along rays onto the unit ball,
+close points on opposite sides of \(z\). We therefore scale \(v\) by
+\(1/R\) and project \(v/R\) radially onto the unit ball,
 \[
  C_R(v)=\frac{v}{\max\{R,\nrm v\}} .
 \]
 It is \(2/R\)-Lipschitz in the input norm. Indeed if
 \(a=\max\{R,\nrm v\}\ge b=\max\{R,\nrm w\}\), then
 \(\nrm{v/a-w/b}\le(\nrm{v-w}+a-b)/a\).
-Composing \(C_R\) with the homogeneous extension \(B\) above proves
-\eqref{eq:unit}--\eqref{eq:close}.
+Thus one choice satisfying~\eqref{eq:unit}--\eqref{eq:close} is
+\(B_R=B\circ C_R\), with \(H=\sqrt{2}+2D\).
 
-For the map \(\Phi\) of~\eqref{eq:phi}, we use
+For our construction, the map \(\Phi\) of~\eqref{eq:phi} gives the
+alternative choice
 \begin{equation}\label{eq:searchmaps}
- B_R(v)=\Phi(C_R(v)),\qquad \theta=1/2,\qquad H=6\sqrt L .
+ B_R(v)=\Phi(C_R(v)),\qquad H=6\sqrt L .
 \end{equation}
 The bound on \(H\) follows from~\eqref{eq:modulus} and the Lipschitz
 bound for \(C_R\). The length conclusion for \(\nrm v\ge R\) requires only that
@@ -789,7 +812,7 @@ unavailable.
 \subsection{A random affine hyperplane}\label{sec:hyperplane}
 A random translation will give us average squared separation.
 A hyperplane turns this separation into a binary partition. We use a
-random offset because the images lie in a ball and the anchor maps
+random offset because the images lie in a ball and the center \(z\) maps
 to zero. A normal vector with independent random signs will make the
 cut easy to implement. For general results on random hyperplanes
 with uniform offsets, see Dirksen and Mendelson~\cite{DM21}.
@@ -822,10 +845,11 @@ At a node containing \(S\subseteq P\), a split is \emph{balanced}
 if each part has at least \(\beta |S|\) points. Fix
 \begin{equation}\label{eq:params}
  \beta=2^{-13},\qquad a_0=2^{-12},\qquad
- \xi=\varepsilon\beta a_0,\qquad R=r(H/\xi)^{1/\theta}.
+ \xi=\varepsilon\beta a_0,\qquad R=r(H/\xi)^2.
 \end{equation}
 We may round \(H\) up by a constant factor. Write \(B(z,R)\) for
-the closed ball in the input norm and put \(c=1+R/r\).
+the closed ball in the input norm and put
+\(c=1+R/r=1+(H/\xi)^2=O(D^2/\varepsilon^2)\).
 
 A trial draws a uniform \(z\in S\). If \(|B(z,R)\cap S|\ge|S|/2\),
 accept a ball node. Otherwise draw the hyperplane of Lemma~\ref{lem:cut}
@@ -834,7 +858,7 @@ and split by the bit
  \chi(x)=\ind_{\{\ip{\sigma}{B_R(x-z)}>t\}} .
 \end{equation}
 Accept this hash node if the split is balanced. On rejection repeat
-the entire trial with fresh randomness, including a new anchor.
+the entire trial with fresh randomness, including a new center.
 
 \begin{lemma}\label{lem:accept}
 A trial is accepted with probability at least \(a_0\).
@@ -848,7 +872,7 @@ This gives a proposed split for every \(z\), and a balanced proposal
 always implies acceptance of the trial. If the probability of a ball
 node is at least \(1/2\), the acceptance claim follows. Otherwise
 independent uniform \(x,z\in S\) satisfy \(\Pr[\nrm{x-z}>R]\ge1/4\).
-By~\eqref{eq:unit} and Lemma~\ref{lem:anchor}, for independent
+By~\eqref{eq:unit} and Lemma~\ref{lem:center}, for independent
 uniform \(x,y,z\in S\) we get
 \begin{equation}\label{eq:splitsep}
  \E\eu{B_R(x-z)-B_R(y-z)}^2\ge\E\eu{B_R(x-z)}^2\ge1/4 .
@@ -868,7 +892,7 @@ An unbalanced split has \(2t_1(1-t_1)\le2\beta=1/4096\), so the
 probability of balance is at least \(1/4096=a_0\).
 
 For the second assertion,~\eqref{eq:close} gives image distance at
-most \(H(r/R)^\theta=\xi\) for the near pair, for every anchor.
+most \(H\sqrt{r/R}=\xi\) for the near pair, for every center.
 Even a bound \(3\xi\) gives separation probability at most \(3\xi/16\)
 before conditioning. The event that a trial accepts a separating
 hash is contained in this separation event. Divide by the probability
@@ -877,10 +901,11 @@ for the first accepted trial by \(3\xi/(16a_0)\le\varepsilon\beta/4\).
 \end{proof}
 
 The order of conditioning matters. Conditioning on failure of the
-ball test would change the distribution of \(z\) in Lemma~\ref{lem:anchor}.
-The joint test lets us use independent uniform points, and costs one
-scan of \(S\) per trial. In particular, we never search through all
-candidate balls to certify that no ball contains half the data.
+ball test would change the distribution of \(z\) in Lemma~\ref{lem:center}.
+The joint test lets us use independent uniform points and requires
+only a constant number of scans of \(S\) per trial. In particular, we
+never have to check every center to rule out a ball containing at
+least half the points.
 
 \begin{algorithm}[t]
 \caption{A balanced search tree. Build the root on \(P\) with the parameters in~\eqref{eq:params}.}
@@ -958,14 +983,16 @@ constant. At any depth the sets being processed are disjoint. Thus
 one tree costs \(O(n\log(2n)U)\) expected time, uses \(O(nW)\)
 space and takes \(O(\log(2n)U)\) worst-case time to query.
 
-\subsection{Application to general norms}\label{sec:apply}
-For general norms in John position,~\eqref{eq:searchmaps} gives
+%\subsection{Application to general norms}\label{sec:apply}
+For norms in John position,~\eqref{eq:searchmaps} and~\eqref{eq:params} give
 \(R/r=O(L/\varepsilon^2)=O(\log(2d)/\varepsilon^2)\). In exact
-coordinates a hash stores an anchor, \(dL\) signs and a threshold.
+coordinates a hash stores a center, \(dL\) signs and a threshold.
 Thus the trees take \(O(n^{1+\varepsilon}d\log(2d))\) words if
 the data are already in John position and a word holds a real number.
-The changes of coordinates and finite precision in the next sections
-preserve these bounds up to absolute factors.
+The change of coordinates and finite precision in
+Sections~\ref{sec:model} and~\ref{sec:computing} preserve the approximation
+factor up to an absolute constant. Including the storage for the
+changes of basis, the data structure uses \(n^{1+\varepsilon}\poly(d)\) bits.
 
 
 \section{Norm Access and Choice of Coordinates}\label{sec:model}
@@ -978,8 +1005,11 @@ access to the stored data structure. Since \(P\) is a set of distinct
 encoded points, \(\log n\le\poly(d)\).
 
 \paragraph{How the general norm is given.}
-Both preprocessing and queries use a deterministic value oracle for \(\|\cdot\|\). Given
-any rational \(v\in\R^d\) and \(b\ge1\), it returns a rational
+Andoni et al.~\cite[Section~2.1 of the full version]{daher} assume a
+norm oracle and a rounded unit ball. Here we round a finite list of
+directions using approximate norm values. Both preprocessing and queries
+use a deterministic value oracle for \(\|\cdot\|\). Given any rational
+\(v\in\R^d\) and \(b\ge1\), it returns a rational
 approximation to \(\nrm v\) of additive error at most \(2^{-b}\)
 in time polynomial in \(d,b\), and the encoding length of \(v\).
 We count this time. The oracle is shared by all nodes. If supplied
@@ -995,18 +1025,18 @@ No common lower bound on all nonzero distances is needed.
 
 Here is how to find a scale for the embedding. When \(n\ge2\), the
 largest distance to \(x_1\) is at least half the diameter. Enclose each
-of these distances in a dyadic interval by evaluating the norm with
-successively smaller errors. Stop when the largest upper endpoint is
+of these distances in a dyadic interval by evaluating
+the norm with successively smaller errors. Stop when the largest upper endpoint is
 at most twice the largest lower endpoint, which must be positive.
 This takes polynomially many scans. Relabel a point attaining the
 largest lower endpoint as \(x_2\) and use its upper endpoint \(b_{12}\).
 Thus \(\nrm{x_1-x_2}\le b_{12}\le2\nrm{x_1-x_2}\), and
 \begin{equation}\label{eq:scale}
- \mu=\pairs\nrm{x_i-x_k}\ge\frac{\nrm{x_1-x_2}}n
+ \mu=\pairs\nrm{x-y}\ge\frac{\nrm{x_1-x_2}}n
  \ge\mu_0=\frac{b_{12}}{2n}.
 \end{equation}
 The first inequality follows by summing the triangle inequality for
-\(x_1,x_k,x_2\) over \(k\).
+\(x_1,x,x_2\) over \(x\in P\).
 
 \subsection{Rounding a finite list of directions}\label{sec:rounding}
 We now show how to implement the geometric assumptions
@@ -1090,14 +1120,14 @@ On this event,
 since \(\nrm{x-z}>R\ge r\). Thus \(C_R(x-z)\in\mathcal U_K\) and the image has length one.
 
 Conditional on \(a\), our coordinates and our odd map are fixed and
-\(x,y,z\) are still independent and uniform. Apply Lemma~\ref{lem:anchor}
+\(x,y,z\) are still independent and uniform. Apply Lemma~\ref{lem:center}
 conditionally, then average over \(a\), to get
 \begin{equation}\label{eq:roundedsep}
  \E\eu{B_R(x-z)-B_R(y-z)}^2
  \ge \E\eu{B_R(x-z)}^2\ge1/12 .
 \end{equation}
 This is why the basis is built from a second, independent point.
-Building it from \(z\) would make the map depend on the very anchor
+Building it from \(z\) would make the map depend on the very center
 over which the cyclic identity averages. The bound in~\eqref{eq:close}
 holds for every basis produced by the algorithm. This completes the
 change of coordinates for the tree.
@@ -1110,34 +1140,34 @@ decision requires. In particular the separation argument uses oddness
 only for the exact map.
 
 \subsection{Minimization from approximate values}
-We record the consequence of the weak optimization theorem of Gr\"otschel,
-Lov\'asz, and Schrijver~\cite[Chapter~4]{GLS93} that we use. All complexity
-bounds below count the bit lengths of rational parameters.
+We use the Yudin--Nemirovski theorem~\cite{YN76} in the form given by
+Gr\"otschel, Lov\'asz, and Schrijver~\cite[Corollary~4.3.12]{GLS93}.
+All complexity bounds below count the bit lengths of rational parameters.
 
 \begin{lemma}\label{lem:oracle}
-Let \(G:[-B,B]^k\to[0,U]\) be convex and \(L\)-Lipschitz in Euclidean norm,
+Let \(G:[-B,B]^m\to[0,U]\) be convex and \(L\)-Lipschitz in Euclidean norm,
 where \(B>0\) and \(U,L\ge1\) are known rational bounds. Suppose that at
 rational arguments we can evaluate \(G\) to error \(2^{-b}\) in time
 polynomial in the argument length, \(b\), and the input size.
 For \(0<\epsilon<1\) we can deterministically find a rational point of the
 box with value at most \(\min G+\epsilon\) in time polynomial in the input
-size, \(k\), and \(\log(1/\epsilon)\).
-The number of oracle calls and their bit lengths are polynomial in \(k\),
+size, \(m\), and \(\log(1/\epsilon)\).
+The number of oracle calls and their bit lengths are polynomial in \(m\),
 the bit lengths of \(B,U,L\), and \(\log(1/\epsilon)\).
 \end{lemma}
 \begin{proof}
 Use the convex body
 \[
- \mathcal C=\{(y,w):y\in[-B,B]^k,\quad G(y)\le w\le U+2\}.
+ \mathcal C=\{(y,w):y\in[-B,B]^m,\quad G(y)\le w\le U+2\}.
 \]
 It contains a ball of radius \(r=\min\{B,1\}/2\) about \((0,U+1)\) and
-is contained in a ball of radius \(kB+U+2\) about zero. Weak membership
+is contained in a ball of radius \(mB+U+2\) about zero. Weak membership
 follows by checking the box and the upper cap exactly and evaluating \(G\)
 to half the requested tolerance. An ambiguous comparison is within tolerance
 of the graph vertically.
 
 Minimize \(w\) by the reduction from weak optimization to weak membership
-for a convex body with known inner and outer balls~\cite[Sections~4.2--4.4]{GLS93}.
+for a convex body with known inner and outer balls.
 For clarity, put \(\lambda=\epsilon/(4(U+2))\) and take the weak tolerance
 \(\xi\le\min\{\lambda r/2,\epsilon/(8(1+L))\}\). Moving an optimum a fraction
 \(\lambda\) of the way toward \((0,U+1)\) increases the cost by at most
@@ -1167,9 +1197,10 @@ approximations with per-block error \(\delta/\sqrt L\) costs only
 and a square root to the requested accuracy. This proves the evaluation
 claim of Theorem~\ref{thm:sphere}.
 
-\paragraph{Evaluating a homogeneous block.}
-In~\eqref{eq:block} we must allow \(v=x-z\) of very small norm,
-even for encoded \(x\). We have
+\paragraph{Evaluating a block.}
+The map \(h_j\) in~\eqref{eq:block} is positively homogeneous of degree
+\(1/2\). Even for encoded \(x\), the norm of \(v=x-z\) can be very
+small. We have
 \(\eu{h_j(v)}\le\sqrt{2\nrm v}\). For desired error \(0<\delta<1\),
 first estimate \(\nrm v\) to error \(\delta^2/64\).
 If the estimate is at most \(\delta^2/16\), return zero.
@@ -1184,7 +1215,7 @@ by \(2^{\poly(d)}\poly(1/\delta)\). In particular, if
 Together with~\eqref{eq:holder} this permits evaluation to error
 \(\delta\) with \(\poly(d,\log(1/\delta))\) bits and operations.
 
-\paragraph{Choosing a block and an anchor.}
+\paragraph{Choosing a block and a center.}
 Take \(n\ge2\) and use \(\mu_0\) from~\eqref{eq:scale}. Evaluate the candidates in~\eqref{eq:score}
 to Euclidean error \(\eta\le\sqrt{\mu_0/L}/100\) on the data.
 The root mean squared separation of each changes by at most \(2\eta\).
@@ -1193,7 +1224,7 @@ squared separation at least
 \(\sqrt{\mu/(3L)}-4\eta\ge\sqrt{\mu/(8L)}\).
 Using common dyadic grids, compute the squared separations via the
 variance identity. The total cost is \(n^2\poly(d)\).
-The stored map needs just the basis, anchor, and scale. This proves
+The stored map needs just the basis, center, and scale. This proves
 the polynomial-time assertion of Theorem~\ref{thm:two}.
 
 \subsection{Implementing the search tree}\label{sec:bits}
@@ -1235,8 +1266,9 @@ All these operations use \(\poly(d)\) bits and time.
 
 \paragraph{Sampling a cut.}
 Use independent random signs and draw the threshold uniformly from
-\(2^{-b}\mathbb Z\cap[-8,8)\). The two scalar products lie on this
-grid before clipping to the interval. With the strict inequality
+\(2^{-b}\mathbb Z\cap[-8,8)\). Both scalar products lie on the lattice
+\(2^{-b}\mathbb Z\), but may fall outside \([-8,8]\). Clipping them to
+\([-8,8]\) leaves them on the same lattice. With the strict inequality
 in~\eqref{eq:bit}, the disagreement interval is closed on the left
 and open on the right. Its probability is exactly its length divided
 by \(16\), so Lemma~\ref{lem:cut} still applies.
@@ -1267,7 +1299,7 @@ of Section~\ref{sec:analysis} with the same number of trees.
 
 \paragraph{Total cost.}
 A trial uses \(s\poly(d)\) bit operations, including the change of
-basis from Section~\ref{sec:star}. At a hash node we store the anchor,
+basis from Section~\ref{sec:star}. At a hash node we store the center,
 the basis when needed, the signs and the threshold. A node requires
 \(\poly(d)\) bits, including pointers, and takes \(\poly(d)\) time
 to query. Failure leaves terminate disjoint subsets, so there are still
@@ -1293,8 +1325,9 @@ Moving the center by the mean displacement at each scale lets us bound
 the decrease of the Moreau envelope by the \emph{variance} of that displacement.
 
 \subsection{Centering and scaling the data}
-Suppose \(n\ge2\), put \(D_P=\pairs\nrm{x_i-x_k}\), and use \(\tau=\mu_0/128\)
-from~\eqref{eq:scale}. Thus \(\tau\le D_P/128\).
+Suppose \(n\ge2\). Let \(x,y\) be independent uniform points of \(P\)
+and \(i\) a uniform index in \(\{1,\ldots,n\}\). Put \(D_P=\pairs\nrm{x-y}\)
+and take \(\tau=\mu_0/128\) from~\eqref{eq:scale}. Thus \(\tau\le D_P/128\).
 Compute a dyadic approximation \(a\) to the mean \(\bar x=\av x_i\)
 with \(\nrm{a-\bar x}\le\tau\). To do this, approximate the input
 coordinates and the final mean on a common grid, with total error
@@ -1314,26 +1347,26 @@ upper bounds \(b_i\). In the resulting coordinates
 \(z(x)=(x-a)/R\) and \(z_i=z(x_i)\). Thus
 \begin{equation}\label{eq:appnorm}
  \av\eu{z_i}\le K=4d^2,\qquad
- \tfrac12\le\pairs\nrm{z_i-z_k}=D_P/R\le2 .
+ \tfrac12\le\pairs\nrm{z(x)-z(y)}=D_P/R\le2 .
 \end{equation}
 For a map \(g\), write \(\bar g=\av g(z_i)\) and
 \[
- \vmap(g)=\pairs\eu{g(z_i)-g(z_k)}^2=2\av\eu{g(z_i)-\bar g}^2 .
+ \vmap(g)=\pairs\eu{g(z(x))-g(z(y))}^2=2\av\eu{g(z_i)-\bar g}^2 .
 \]
 
 \subsection{Choosing the centers}
 Let \(\lambda_j=4^j/4\), and let \(m\) be the least index with
-\(\lambda_m\ge8K^2\). Start with \(t_m=0\). For \(j=m,m-1,\ldots,1\),
+\(\lambda_m\ge8K^2\). Start with \(c_m=0\). For \(j=m,m-1,\ldots,1\),
 form the map \(g_j\) and update the center by
 \begin{equation}\label{eq:update}
- g_j(u)=G_{\lambda_j}(u-t_j),\qquad
+ g_j(u)=G_{\lambda_j}(u-c_j),\qquad
  Y_i=g_j(z_i),\qquad \bar Y=\av Y_i,\qquad
- t_{j-1}=t_j+\sqrt{\lambda_j}\,\bar Y.
+ c_{j-1}=c_j+\sqrt{\lambda_j}\,\bar Y.
 \end{equation}
 
 
 \begin{lemma}\label{lem:telescoping}
-Let \(A_j=\av\env{\lambda_j}(z_i-t_j)\). Then
+Let \(A_j=\av\env{\lambda_j}(z_i-c_j)\). Then
 \begin{equation}\label{eq:tel}
  A_0-A_m\le\tfrac34\sum_{j=1}^m\vmap(g_j).
 \end{equation}
@@ -1343,8 +1376,8 @@ At the finer scale \(\lambda_{j-1}=\lambda_j/4\), use
 \(2(Y_i-\bar Y)\) as the trial point in~\eqref{eq:scaled}. The argument
 of the norm stays exactly the same, since
 \[
- z_i-t_{j-1}-2\sqrt{\lambda_{j-1}}(Y_i-\bar Y)
- =z_i-t_j-\sqrt{\lambda_j}Y_i.
+ z_i-c_{j-1}-2\sqrt{\lambda_{j-1}}(Y_i-\bar Y)
+ =z_i-c_j-\sqrt{\lambda_j}Y_i.
 \]
 Only the quadratic term changes. Consequently
 \begin{align*}
@@ -1358,37 +1391,37 @@ Summing over \(j\) proves the claim.
 
 \paragraph{The endpoints.}
 As in Section~\ref{sec:sphproof}, \(\env{\lambda}(v)\ge\nrm v-\lambda/2\).
-The triangle inequality at \(t_0\) gives
+The triangle inequality at \(c_0\) gives
 \begin{equation}\label{eq:fine}
- A_0\ge\tfrac12\pairs \nrm{z_i-z_k}-\lambda_0/2\ge\tfrac18.
+ A_0\ge\tfrac12\pairs \nrm{z(x)-z(y)}-\lambda_0/2\ge\tfrac18.
 \end{equation}
 
 At the coarsest scale, \(\env{\lambda_m}(u)\le\eu u^2/(2\lambda_m)\).
 We control only the first moment of \(\eu{z_i}\), so use one more map
-\(b(u)=\sqrt{\env{\lambda_m}(u)}\,e_1\).
-By~\eqref{eq:envelope}, \(\eu{b(u)-b(v)}^2\le \nrm{u-v}\).
-Since \(t_m=0\), the variance identity and~\eqref{eq:appnorm} give
+\(g_0(u)=\sqrt{\env{\lambda_m}(u)}\,e_1\).
+By~\eqref{eq:envelope}, \(\eu{g_0(u)-g_0(v)}^2\le \nrm{u-v}\).
+Since \(c_m=0\), the variance identity and~\eqref{eq:appnorm} give
 \begin{equation}\label{eq:coarse}
- A_m=\av\eu{b(z_i)}^2=\tfrac12\vmap(b)+\eu{\av b(z_i)}^2
- \le\tfrac12\vmap(b)+\frac{K^2}{2\lambda_m}
- \le\tfrac12\vmap(b)+\tfrac1{16}.
+ A_m=\av\eu{g_0(z_i)}^2=\tfrac12\vmap(g_0)+\eu{\av g_0(z_i)}^2
+ \le\tfrac12\vmap(g_0)+\frac{K^2}{2\lambda_m}
+ \le\tfrac12\vmap(g_0)+\tfrac1{16}.
 \end{equation}
-Thus \(b\) has large variance whenever \(A_m\) is large. Combining~\eqref{eq:tel}, \eqref{eq:fine}, and~\eqref{eq:coarse} yields
+Thus \(g_0\) has large variance whenever \(A_m\) is large. Combining~\eqref{eq:tel}, \eqref{eq:fine}, and~\eqref{eq:coarse} yields
 \[
- \tfrac12\vmap(b)+\tfrac34\sum_{j=1}^m\vmap(g_j)\ge\tfrac1{16}.
+ \tfrac12\vmap(g_0)+\tfrac34\sum_{j=1}^m\vmap(g_j)\ge\tfrac1{16}.
 \]
 Thus \(\max_g\vmap(g)\ge1/(16M)\) over the \(M=m+1=O(\log(2d))\)
 candidates. Choose any \(g\) with \(\vmap(g)\ge1/(64M)\) and return
 \begin{equation}\label{eq:output}
  f(x)=\sqrt{R/2}\,g(z(x)).
 \end{equation}
-By~\eqref{eq:holder} and the bound for \(b\),
+By~\eqref{eq:holder} and the bound for \(g_0\),
 \(\eu{f(x)-f(y)}^2\le R \nrm{z(x)-z(y)}=\nrm{x-y}\).
 The mean squared separation is at least \(R/(128M)\ge D_P/(256M)\).
 This proves~\eqref{eq:john} with target dimension \(d\).
 
 \subsection{Implementation}
-Use Section~\ref{sec:genbits} for all proximal maps. To compute \(b\)
+Use Section~\ref{sec:genbits} for all proximal maps. To compute \(g_0\)
 to error \(u\), minimize and evaluate the same objective to total
 error \(u^2/4\), clip at zero and take the square root to error \(u/2\).
 
@@ -1403,7 +1436,7 @@ center by at most \(\delta\). The bound~\eqref{eq:envelope} implies
 \]
 for the maps at the actual stored centers. There is no need to approximate
 the sequence of exact centers. Also
-\(\eu{t_j}\le\sum_{i=1}^m(\lambda_i+\delta)=O(K^2)\).
+\(\eu{c_j}\le\sum_{i=1}^m(\lambda_i+\delta)=O(K^2)\).
 
 \paragraph{Selecting and evaluating the map.}
 The total loss in~\eqref{eq:tel} is at most \(m\delta\le1/128\).
