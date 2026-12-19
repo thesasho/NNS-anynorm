@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M04 are complete. M05 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M05 are complete. M06 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -22,7 +22,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M02 | Shared source modules and a source line report | M01 |
 | [x] | M03 | Checked stack calls, frame bounds and a verified arithmetic example | M02 |
 | [x] | M04 | Source contracts for memory, randomness and the norm oracle | M03 |
-| [ ] | M05 | Verified port-aware compiler and ordinary stack call to `norm` | M04 |
+| [x] | M05 | Verified port-aware compiler and ordinary stack call to `norm` | M04 |
 | [ ] | M06 | Parameter computation in the source language | M03 |
 | [ ] | M07 | Public entry adapters, bootstrapping and memory partition | M05, M06 |
 | [ ] | M08 | Wide arithmetic, coordinate decoding and signed division | M03, M04 |
@@ -172,6 +172,8 @@ Import the specific modules through [`NormANN.lean`](NormANN.lean). The upstream
 4. Expose a theorem analogous to `Contract.compiled` for port-aware programs. Check both normal and exhaustion exits. Derive `Runs` for successful invocations from the exact charged run, including the final halt.
 
 **Exit test.** Transfer the M04 example to an actual linked array. Verify the norm pointer, negative reply, restored stack, one shared marked PC, two dynamic requests and an ordinary final halt. Include a caller that makes another ordinary call after the oracle. Reject swapped port and halt metadata.
+
+**Completed.** [Program.linked](NormANN/Source/Compiler/PortLink.lean) proves the location of every ordinary body and the unique norm port. [stub_returns](NormANN/Source/Compiler/PortStub.lean) verifies all 12 instructions. [simulation](NormANN/Source/Compiler/PortSimulation.lean) and [Contract.compiled](NormANN/Source/Compiler/PortTransfer.lean) track every stack prefix, ordered requests, memory permissions and charged termination. [Oracle.machine](NormANN/Source/Tests/PortMachine.lean) proves the two replies and final result for arbitrary dirty memory. Concrete replays take 134 instructions with 16 stack words and 84 with 15, exhausting on the subsequent ordinary call. The swapped port fails the linkage predicate. Source counts remain six shared lines and zero private lines. No public resource constants changed.
 
 ### M06 · Move parameter setup into the algorithm
 
