@@ -18,7 +18,7 @@ open Lean in
 run_cmd do
   let common := [``propext, ``Quot.sound]
   for name in [``buildProgram, ``queryProgram, ``Source.buildSource, ``Source.querySource,
-      ``Source.Tests.Frontend.compiled, ``Source.Tests.Calls.image] do
+      ``Source.Tests.Frontend.compiled, ``Source.Tests.Calls.image, ``Source.Tests.Oracle.program] do
     for ax in ← collectAxioms name do
       unless common.contains ax do
         throwError "{name} uses an unexpected axiom {ax}"

@@ -1,11 +1,11 @@
-import NormANN.Source.Algorithm.Wide
+import NormANN.Source.Algorithm.Oracle
 import NormANN.Source.Compiler.Report
 
 namespace NormANN.Source
 
 /-- Both images start with the common numerical library. Append private
     modules here as the two entry points are migrated. -/
-def sharedSource := Algorithm.wide
+def sharedSource := Algorithm.oracle
 def buildSource := sharedSource
 def querySource := sharedSource
 

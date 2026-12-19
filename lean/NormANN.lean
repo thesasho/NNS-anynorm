@@ -57,3 +57,4 @@ import NormANN.Source.Tests.Frontend
 import NormANN.Source.Tests.Modules
 import NormANN.Source.Tests.Carry
 import NormANN.Source.Tests.Calls
+import NormANN.Source.Tests.Oracle

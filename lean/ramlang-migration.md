@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M03 are complete. M04 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M04 are complete. M05 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -21,7 +21,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M01 | Vendor and audit the missing frontend and proof tools | M00 |
 | [x] | M02 | Shared source modules and a source line report | M01 |
 | [x] | M03 | Checked stack calls, frame bounds and a verified arithmetic example | M02 |
-| [ ] | M04 | Source contracts for memory, randomness and the norm oracle | M03 |
+| [x] | M04 | Source contracts for memory, randomness and the norm oracle | M03 |
 | [ ] | M05 | Verified port-aware compiler and ordinary stack call to `norm` | M04 |
 | [ ] | M06 | Parameter computation in the source language | M03 |
 | [ ] | M07 | Public entry adapters, bootstrapping and memory partition | M05, M06 |
@@ -161,6 +161,8 @@ Import the specific modules through [`NormANN.lean`](NormANN.lean). The upstream
 - Lift the primitive, sequencing, branch, loop, early-return and call rules, including cost and peak bounds. Prove compatibility with ordinary RamLang evaluation for routines that issue no requests. Adapt proof automation to reuse callee contracts.
 
 **Exit test.** Prove a caller fills a buffer, calls `norm` twice with an intervening change, and receives the correct two replies in order. The proof records two requests and preserves a caller local. Show that an out-of-bounds or stack-overlapping buffer cannot satisfy the rule.
+
+**Completed.** The [external declaration](NormANN/Source/Algorithm/Oracle.lean) adds one shared line, bringing the total to six shared and zero private lines. [Port.link](NormANN/Source/Compiler/External.lean) checks the function table and rejects recursive graphs. An external signature alone cannot pass the ordinary compiler. [Valid.portOK](NormANN/Source/Compiler/Request.lean) proves the physical buffer condition. [Eval.ofPlain and Eval.toPlain](NormANN/Source/Compiler/PortEval.lean) connect ordinary and oracle-aware evaluations. [Contracts](NormANN/Source/Compiler/PortContract.lean) and [call automation](NormANN/Source/Compiler/PortSteps.lean) account for time, stack and ordered effects. [Oracle.example_contract](NormANN/Source/Tests/Oracle.lean) checks two writes, two replies and a further stack call. The source bound of 114 body instructions reserves 12 for each external body. M05 must justify that cost in the linked machine. Public resource constants are unchanged.
 
 ### M05 · Compile the norm function and prove transfer
 

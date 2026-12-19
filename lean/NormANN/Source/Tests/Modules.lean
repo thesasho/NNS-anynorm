@@ -5,7 +5,7 @@ namespace NormANN.Source.Tests.Modules
 open RamLang
 
 -- A forward call within this extension and a call into the common table.
-def build : Bundle := ram_module Constructor after sharedSource {
+def build : Bundle := ram_module Constructor after Algorithm.wide {
   fn build(x) {
     return twice(x);
   }
@@ -16,7 +16,7 @@ def build : Bundle := ram_module Constructor after sharedSource {
   }
 }
 
-def query : Bundle := ram_module Lookup after sharedSource {
+def query : Bundle := ram_module Lookup after Algorithm.wide {
   fn lookup(x) {
     /- Ignore this multiline comment, including /- a nested comment -/
        and a brace }. -/
@@ -32,7 +32,7 @@ def query : Bundle := ram_module Lookup after sharedSource {
 def bp := build.link "build"
 def qp := query.link "lookup"
 
-theorem shared_lookup (i : Nat) (f : RamLang.Function) (h : sharedSource.functions[i]? = some f) :
+theorem shared_lookup (i : Nat) (f : RamLang.Function) (h : Algorithm.wide.functions[i]? = some f) :
     bp.functions[i]? = some f ∧ qp.functions[i]? = some f := by
   constructor <;> apply Bundle.lookup_extend h
 
@@ -44,8 +44,8 @@ example : ∃ c, Compiler.compile bp = .ok c := by exact ⟨_, rfl⟩
 example : ∃ c, Compiler.compile qp = .ok c := by exact ⟨_, rfl⟩
 
 -- Five shared lines, seven construction lines and six query lines.
-#guard (Report.collect sharedSource build query).toOption.map Report.totals == some (12, 11, 18)
-#guard (Report.collect build sharedSource query).toOption.isNone
+#guard (Report.collect Algorithm.wide build query).toOption.map Report.totals == some (12, 11, 18)
+#guard (Report.collect build Algorithm.wide query).toOption.isNone
 #guard (RamLang.check (build.program "missing")).toOption.isNone
 
 /-- error: unknown function 'twice' -/
@@ -54,10 +54,10 @@ example : ∃ c, Compiler.compile qp = .ok c := by exact ⟨_, rfl⟩
 
 /-- error: duplicate function 'carry' -/
 #guard_msgs in
-#check ram_module Bad after sharedSource { fn carry(x) { return x; } }
+#check ram_module Bad after Algorithm.wide { fn carry(x) { return x; } }
 
 /-- error: function 'carry' expects 3 arguments, got 2 -/
 #guard_msgs in
-#check ram_module Bad after sharedSource { fn use_helper(x) { return carry(x, 1); } }
+#check ram_module Bad after Algorithm.wide { fn use_helper(x) { return carry(x, 1); } }
 
 end NormANN.Source.Tests.Modules

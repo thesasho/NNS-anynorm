@@ -55,7 +55,7 @@ open Lean Elab Term
 
 /-- Read the signature list by reduction. No evaluation of user code or
     runtime reference to the elaborator is needed to link a bundle. -/
-private partial def readSignatures (e : Expr) : MetaM (List (String × Nat)) := do
+partial def readSignatures (e : Expr) : MetaM (List (String × Nat)) := do
   let e ← Meta.whnf e
   if e.isAppOf ``List.nil then return []
   unless e.isAppOfArity ``List.cons 3 do throwError "expected a concrete RamLang module"
@@ -75,7 +75,7 @@ private partial def tokenLines (file : FileMap) (stx : Syntax) : List Nat :=
   | .missing => []
   | _ => stx.getPos?.toList.map fun p => (file.toPosition p).line
 
-private def listing (group name : String) (stx : Syntax) : TermElabM Listing := do
+def listing (group name : String) (stx : Syntax) : TermElabM Listing := do
   let file ← getFileMap
   let some start := stx.getPos? | throwErrorAt stx "missing source start"
   let some stop := stx.getTailPos? | throwErrorAt stx "missing source end"

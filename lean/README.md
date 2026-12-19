@@ -11,7 +11,7 @@ The formalization covers the **unit-radius, word-RAM version** of the [general-n
 
 ## Follow the RamLang migration
 
-The [shared numerical routines](NormANN/Source/Algorithm/Wide.lean) are written in a C-like language. Each module extends a checked function table. Calls to helpers use stack frames. [The module tests](NormANN/Source/Tests/Modules.lean) show how Build and Query can share a single handwritten definition. The public theorems still use the original assembled programs during the migration.
+The [shared numerical routines](NormANN/Source/Algorithm/Wide.lean) are written in a C-like language. Each module extends a checked function table. Calls to helpers use stack frames. [The module tests](NormANN/Source/Tests/Modules.lean) show how Build and Query can share a single handwritten definition. [The stack example](NormANN/Source/Tests/Carry.lean) proves a machine result and a stack-exhaustion case. [The oracle example](NormANN/Source/Tests/Oracle.lean) proves a source contract with two ordered requests. Its [external declaration](NormANN/Source/Algorithm/Oracle.lean) requires a port-aware compiler. The public theorems still use the original assembled programs during the migration.
 
 After bootstrapping, run `./lean/source-report.sh` for the source line counts or `./lean/source-report.sh --list` for the definitions too. The report covers the migrated portion only. Lean collects the lines that contain tokens inside each function, including its header and closing brace. It counts shared functions once in the combined total. Comments, tests, proof code and the compiler are excluded.
 
