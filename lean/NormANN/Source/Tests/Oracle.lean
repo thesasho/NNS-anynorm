@@ -4,7 +4,7 @@ import NormANN.Source.Compiler.PortSteps
 namespace NormANN.Source.Tests.Oracle
 open WordRam RamLang Port
 
-def routines : Bundle := ram_module Probe after sharedSource {
+def routines : Bundle := ram_module Probe after Algorithm.oracle {
   fn probe(ptr, x, y, saved) {
     store(ptr, x);
     let first = norm(ptr);

@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M05 are complete. M06 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M06 are complete. M07 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -23,7 +23,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M03 | Checked stack calls, frame bounds and a verified arithmetic example | M02 |
 | [x] | M04 | Source contracts for memory, randomness and the norm oracle | M03 |
 | [x] | M05 | Verified port-aware compiler and ordinary stack call to `norm` | M04 |
-| [ ] | M06 | Parameter computation in the source language | M03 |
+| [x] | M06 | Parameter computation in the source language | M03 |
 | [ ] | M07 | Public entry adapters, bootstrapping and memory partition | M05, M06 |
 | [ ] | M08 | Wide arithmetic, coordinate decoding and signed division | M03, M04 |
 | [ ] | M09 | Scan, norm buffer, distance and normalization | M07, M08 |
@@ -180,6 +180,8 @@ Import the specific modules through [`NormANN.lean`](NormANN.lean). The upstream
 Implement the shared sizing helpers and parameter initialization in the DSL. Cover ceiling logs, powers, division for the copy count, levels, digits, height, trial cap, sample size, tree size, retained length and radius. Use [Generator](NormANN/Generator.lean) for equations and range facts. Keep parameter arithmetic visible in the source.
 
 **Exit test.** Prove `retained_size(ctx) = K` and the initialized parameter record agrees with the mathematical definitions. Bound startup work by `O(1 + ceil(log₂ n) + d k)` including function traffic. Test `n = d = 1`, powers of two and adjacent sizes. No loop may run once per word bit when `w` can be arbitrarily large.
+
+**Completed.** [Sizing](NormANN/Source/Algorithm/Sizing.lean) adds 46 shared lines, for 52 shared lines and zero private lines. [Counters](NormANN/Source/Proof/Counters.lean) proves exact instruction counts for the three helpers. [Sizing.contract](NormANN/Source/Proof/Sizing.lean) proves the returned length, all nine writes and work at most `1024 (ceil(log₂ n) + d k + 1)` inside the entry. [Context](NormANN/Source/Proof/Context.lean) proves the initialized record, framing and permissions. [Parameters.machine](NormANN/Source/Tests/Sizing.lean) includes the wrapper, costing 14 more instructions with 65 stack words. Replays check all 14 slots for unit inputs and at powers of two and their neighbors. Public resource constants are unchanged.
 
 ### M07 · Bootstrap a stack from the public machine interface
 
