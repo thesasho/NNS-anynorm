@@ -10,12 +10,12 @@ structure Context (d w : Nat) where
   k : Nat
   l : Limits
 
-/-- Exact output state, with upper bounds on time, additional stack and
+/-- Exact output state, with upper bounds on time and additional stack, and an exact count of
     requests. An existential log keeps long loops and helper proofs small. -/
 def Run (c : Context d w) (free : Nat) (s : Stmt) (l : Locals w) (m : DataMemory w)
     (flow : Flow w) (t : DataMemory w) (time peak : Nat) (calls : Nat := 0) : Prop :=
   ∃ xs i j, Eval c.p c.e free s l m flow t xs i j ∧ Safe c.e c.k c.l xs ∧
-    i ≤ time ∧ j ≤ peak ∧ (requests xs).length ≤ calls
+    i ≤ time ∧ j ≤ peak ∧ (requests xs).length = calls
 
 def slots (f : RamLang.Function) (args : List (Word w)) : Locals w :=
   args.map some ++ List.replicate f.locals.length none
@@ -33,17 +33,17 @@ variable {c : Context d w} {free i j n r h q id dst : Nat} {l u : Locals w}
 
 theorem contract (run : Run c free a l m flow t i j n) :
     Contract c.p c.e free a l m
-      (fun g out xs => g = flow ∧ out = t ∧ Safe c.e c.k c.l xs ∧ (requests xs).length ≤ n) i j := by
+      (fun g out xs => g = flow ∧ out = t ∧ Safe c.e c.k c.l xs ∧ (requests xs).length = n) i j := by
   obtain ⟨_,_,_,ev,safe,time,peak,count⟩ := run
   exact Contract.ofEval ev ⟨rfl,rfl,safe,count⟩ time peak
 
-theorem weaken (run : Run c free a l m flow t i j n) (ht : i ≤ r) (hp : j ≤ h) (hc : n ≤ q) :
+theorem weaken (run : Run c free a l m flow t i j n) (ht : i ≤ r) (hp : j ≤ h) (hc : n = q) :
     Run c free a l m flow t r h q := by
   obtain ⟨_,_,_,ev,safe,time,peak,count⟩ := run
   exact ⟨_,_,_,ev,safe,time.trans ht,peak.trans hp,count.trans hc⟩
 
 theorem pure (ev : Eval c.p c.e free a l m flow t [] i j) : Run c free a l m flow t i j :=
-  ⟨_,_,_,ev,by simp [Safe,accesses,Compiler.Separated],le_rfl,le_rfl,le_rfl⟩
+  ⟨_,_,_,ev,by simp [Safe,accesses,Compiler.Separated],le_rfl,le_rfl,rfl⟩
 
 theorem seq (first : Run c free a l m (.next u) t i j n) (second : Run c free b u t flow z r h q) :
     Run c free (.seq a b) l m flow z (i+r) (max j h) (n+q) := by
@@ -93,7 +93,7 @@ theorem read {addr : Atom} (ha : addr.eval l = .ok x) (hx : Readable c x)
     (hv : m x = v) (hu : writeLocal l dst v = .ok u) :
     Run c free (.primitive (.load dst addr)) l m (.next u) m
       (Compiler.primitive (.load dst addr)).length 0 := by
-  refine ⟨_,_,_,Eval.read ha hv hu,?_,le_rfl,le_rfl,le_rfl⟩
+  refine ⟨_,_,_,Eval.read ha hv hu,?_,le_rfl,le_rfl,rfl⟩
   obtain ⟨hi,sep⟩ := hx
   simp [Safe,accesses,Compiler.Separated,ABI.applicationEvent,Permitted,hi]
   unfold Region.Contains at sep
@@ -103,7 +103,7 @@ theorem write {addr val : Atom} (ha : addr.eval l = .ok x) (hx : Writable c x)
     (hy : val.eval l = .ok y) (hv : y = v) :
     Run c free (.primitive (.store addr val)) l m (.next l) (update m x v)
       (Compiler.primitive (.store addr val)).length 0 := by
-  refine ⟨_,_,_,Eval.storeValue ha hy hv,?_,le_rfl,le_rfl,le_rfl⟩
+  refine ⟨_,_,_,Eval.storeValue ha hy hv,?_,le_rfl,le_rfl,rfl⟩
   obtain ⟨⟨hi,sep⟩,lo⟩ := hx
   simp [Safe,accesses,Compiler.Separated,ABI.applicationEvent,Permitted,hi,lo]
   unfold Region.Contains at sep

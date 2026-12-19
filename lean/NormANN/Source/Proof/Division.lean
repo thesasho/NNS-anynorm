@@ -81,7 +81,7 @@ private theorem rounds_run (lib : Library c.p) (hw : 5 < modulus w) (room : 33 �
       exact congrArg Except.ok (bne_iff_ne.mpr
         ((word_eq_iff_of_lt hn (by omega)).not.mpr (by omega)))
     exact (Run.more test round tail).weaken
-      (by change 5+720+(725*n+5) ≤ 725*(n+1)+5; omega) le_rfl le_rfl
+      (by change 5+720+(725*n+5) ≤ 725*(n+1)+5; omega) le_rfl rfl
 
 theorem div_run (lib : Library c.p) (hw : 5 < modulus w) (room : 33 ≤ free)
     (ha : View c m x a) (hb : View c m y b) (h : bits+2 ≤ w) :

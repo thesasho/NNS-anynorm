@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M08 are complete. M09 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M09 are complete. M10 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -26,7 +26,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M06 | Parameter computation in the source language | M03 |
 | [x] | M07 | Public entry adapters, bootstrapping and memory partition | M05, M06 |
 | [x] | M08 | Wide arithmetic, coordinate decoding and signed division | M03, M04 |
-| [ ] | M09 | Scan, norm buffer, distance and normalization | M07, M08 |
+| [x] | M09 | Scan, norm buffer, distance and normalization | M07, M08 |
 | [ ] | M10 | Objective, stencil and one gradient attempt | M09 |
 | [ ] | M11 | Retries, iteration, projection and cut evaluation | M10 |
 | [ ] | M12 | Shared retained-index representation and Query path | M11 |
@@ -212,6 +212,8 @@ Use five consecutive words for a wide value and a pointer for each input or outp
 Implement `scan`, `fill_grid`, `measure`, `check` and `normalize`. In each scan iteration, compute a coordinate difference once, take its absolute value, then conditionally update the maximum. Write exactly `d` grid words and use the shared stack function `norm`. Share the preparation between distance and normalization.
 
 **Exit test.** Prove agreement with [`Wide.test` and `Wide.normal`](NormANN/WordDistance.lean) and the grid validity lemmas. Each invocation of `check` or `normalize` uses one norm request and `O(d (u+1))` executed work. Check identical points, negative coordinates, equality at the threshold and both multipliers 3 and 5. Produce a compiled distance example with an admissible oracle and a dirty scratch area.
+
+**Completed.** [Distance](NormANN/Source/Algorithm/Distance.lean) adds 53 shared lines, bringing the total to 179 with no private lines. [scan_run](NormANN/Source/Proof/Scan.lean) folds the coordinate maxima. [fill_run](NormANN/Source/Proof/Fill.lean) constructs the complete signed buffer. [check_correct and normalize_correct](NormANN/Source/Proof/Distance.lean) use the grid validity theorem, preserve live RAM and prove exactly one request and at most `36000*d*(u+1)` instructions per body. The linked stack peaks are 119 and 117 words. [Replay tests](NormANN/Source/Tests/Distance.lean) exercise equality, signs, both multipliers and dirty RAM with a proved accurate oracle. The public budgets are unchanged.
 
 ### M10 · Verify the objective and stencil
 
