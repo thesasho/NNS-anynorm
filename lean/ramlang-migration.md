@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M10 are complete. M11 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M11 are complete. M12 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -28,7 +28,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M08 | Wide arithmetic, coordinate decoding and signed division | M03, M04 |
 | [x] | M09 | Scan, norm buffer, distance and normalization | M07, M08 |
 | [x] | M10 | Objective, stencil and one gradient attempt | M09 |
-| [ ] | M11 | Retries, iteration, projection and cut evaluation | M10 |
+| [x] | M11 | Retries, iteration, projection and cut evaluation | M10 |
 | [ ] | M12 | Shared retained-index representation and Query path | M11 |
 | [ ] | M13 | Complete compiled Query and its machine theorem | M12 |
 | [ ] | M14 | Stable ID filtering and split selection | M11, M12 |
@@ -227,12 +227,14 @@ Implement the objective buffer, squared terms and reply conversion. Use one `eva
 
 Complete these steps in order, retaining a separate proof for each loop.
 
-- [ ] Retry until the first success or `20u` attempts. Show that the next iteration uses its assigned draw block even after early success.
-- [ ] Initialize the vectors, accumulate iterates, project updates and enforce the box invariant. Prove the iteration bound and abort behavior against [WordRun](NormANN/WordRun.lean).
-- [ ] Iterate over scales, implement midpoint rounding and parity, and return the fallback result when required. Use [WordColor](NormANN/WordColor.lean) and `Sched.batch_eq`. Read seeds from ordinary memory so the same procedure works during Query.
-- [ ] Derive a polynomial bound for one call to `paint` from the source contracts. Include work for vector updates, branches, calls and loads even on unsuccessful paths.
+- [x] Retry until the first success or `20u` attempts. Show that the next iteration uses its assigned draw block even after early success.
+- [x] Initialize the vectors, accumulate iterates, project updates and enforce the box invariant. Prove the iteration bound and abort behavior against [WordRun](NormANN/WordRun.lean).
+- [x] Iterate over scales, implement midpoint rounding and parity, and return the fallback result when required. Use [WordColor](NormANN/WordColor.lean) and `Sched.batch_eq`. Read seeds from ordinary memory so the same procedure works during Query.
+- [x] Derive a polynomial bound for one call to `paint` from the source contracts. Include work for vector updates, branches, calls and loads even on unsuccessful paths.
 
 **Exit test.** Prove equality to `Setup.paint` for every stored seed, including tie and abort cases. Bound norm requests by `1 + (2d+1) · levels(d) · iterations · retries` using the actual tuning definitions. Establish that all numerical routines use zero random reads and preserve the index and their live inputs.
+
+**Completed.** [Solver](NormANN/Source/Algorithm/Solver.lean) adds 118 shared lines, for 367 combined. [retry_run](NormANN/Source/Proof/Retry.lean), [advance_run](NormANN/Source/Proof/Advance.lean) and [solve_run](NormANN/Source/Proof/Solve.lean) cover the actual stored draws, projection, accumulated iterates and abort. [scales_run](NormANN/Source/Proof/Scales.lean) tracks both parities and the successful scales. [paint_run](NormANN/Source/Proof/Paint.lean) returns exactly the setup bit for every sample. [paint_stored, check_stored and numerical_time](NormANN/Source/Proof/Numerical.lean) enforce zero random access and bound work by `base d k ^ 21` and requests by `1+(2*d+1)*levels d*((2^u)^14)*(20*u)`. [Replays](NormANN/Source/Tests/Solver.lean) use reduced parameters, test ties, abort and early acceptance and check the 204-word peak. The public budgets are unchanged.
 
 ### M12 · Verify one path through a placed tree
 
