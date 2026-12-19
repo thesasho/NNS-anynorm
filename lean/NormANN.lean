@@ -55,3 +55,5 @@ import RamLang.Logic.Loop
 import RamLang.Logic.Reprogram
 import NormANN.Source.Tests.Frontend
 import NormANN.Source.Tests.Modules
+import NormANN.Source.Tests.Carry
+import NormANN.Source.Tests.Calls
