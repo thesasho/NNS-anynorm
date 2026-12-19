@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M06 are complete. M07 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M07 are complete. M08 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -24,7 +24,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M04 | Source contracts for memory, randomness and the norm oracle | M03 |
 | [x] | M05 | Verified port-aware compiler and ordinary stack call to `norm` | M04 |
 | [x] | M06 | Parameter computation in the source language | M03 |
-| [ ] | M07 | Public entry adapters, bootstrapping and memory partition | M05, M06 |
+| [x] | M07 | Public entry adapters, bootstrapping and memory partition | M05, M06 |
 | [ ] | M08 | Wide arithmetic, coordinate decoding and signed division | M03, M04 |
 | [ ] | M09 | Scan, norm buffer, distance and normalization | M07, M08 |
 | [ ] | M10 | Objective, stencil and one gradient attempt | M09 |
@@ -192,6 +192,8 @@ Keep [`Shape.start`](NormANN/Spec.lean). The six incoming words are `n,d,k,B,w,k
 - **Both.** Starting at `K+18n` for Build or `K+4d` for Query, separate the three `d`-word vectors, the `d`-word norm buffer, the context, fixed wide scratch and the permanent stack. Prove disjointness and bounds using [Arena](NormANN/Arena.lean). Show that the live reservations fit even at minimum legal parameters. Prove representability of all addresses, frame sizes, links and code locations. After the source entry returns, move its result to `r0` and halt.
 
 **Exit test.** Run a small stack-based entry under both public initial states with arbitrary dirty scratch. Prove input preservation, exact capacity sufficiency, return register and charged adapter costs. Parameterize this proof by the compiled frame bounds so M13 and M17 can instantiate it.
+
+**Completed.** [Adapter.machine](NormANN/Source/Proof/Public.lean) certifies the six-register public entry and return to `r0`. [Bootstrap](NormANN/Source/Proof/Bootstrap.lean) proves input preservation and relocates all 14 Build context words after the 65-word sizing stack is released. [Layout](NormANN/Source/Proof/Layout.lean) places four vectors, the context, 242 scratch words and up to 65536 stack words inside the same budget. [Launch](NormANN/Source/Compiler/Launch.lean) charges the complete checked invocation and prologue at arbitrary adapter PCs. Total adapter allowances are `111 + Sizing.work s` for Build and 33 for Query, including the final halt. [Adapter.probe](NormANN/Source/Tests/Adapter.lean) proves both public starts with five permanent stack words and replays both one-word-short failures. Algorithm lines remain 52 shared and zero private. No public resource constants changed.
 
 ### M08 · Implement wide operations through stack helpers
 

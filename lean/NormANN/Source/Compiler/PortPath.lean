@@ -118,16 +118,18 @@ theorem unmarked {a : Option (Access w)} (h : WordRam.Step p.code e.ρ s t a) :
 
 variable {l : Limits} {k : Nat}
 
-/-- A halted certificate is an exact execution. Both stack and application
-    traffic are checked, including stores to previously dirty frames. -/
-theorem exec (h : Path p e top true n s t trace xs)
+/-- A continuing certificate prepends its exact time and request count
+    to an arbitrary continuation, even one using another stack region. -/
+theorem run (h : Path p e top b n s t trace xs)
     (hw : e.words = l.words) (lo : k ≤ e.stack.base) (hi : e.stack.base + e.stack.size ≤ e.words)
-    (safe : ∀ a ∈ accesses xs, Permitted l k (some a)) :
-    Exec p e.oracle e.ρ e.bits k l s t n (requests xs).length := by
-  generalize hb : true = flag at h
+    (safe : ∀ a ∈ accesses xs, Permitted l k (some a)) {c : Nat}
+    (rest : if b then t = u ∧ m = 0 ∧ c = 0 else Exec p e.oracle e.ρ e.bits k l t u m c) :
+    Exec p e.oracle e.ρ e.bits k l s u (m+n) (c+(requests xs).length) := by
   induction h with
-  | done => contradiction
-  | halt _ stop => exact .halt stop
+  | done => exact rest
+  | halt _ stop =>
+    obtain ⟨rfl,rfl,rfl⟩ := (if_pos rfl).mp rest
+    exact .halt stop
   | @next s t a flag n u log xs step bound tail ih =>
     rw [accesses_append,accesses_ordinary,List.forall_mem_append] at safe
     have hu := unmarked (p := p) (e := e) step
@@ -141,12 +143,21 @@ theorem exec (h : Path p e top true n s t trace xs)
           all_goals simp only [Permitted]; omega
     have ht : tick p e.oracle e.ρ s = .next t a := by rw [tick,if_neg (by simp [hu])]; exact step
     simpa only [requests_append,requests_ordinary,List.nil_append,hu,Bool.false_eq_true,
-      if_false,Nat.add_zero] using Exec.next ht hm (by simp [hu]) (ih safe.2 hb)
+      if_false,Nat.add_zero,Nat.add_succ] using Exec.next ht hm (by simp [hu]) (ih safe.2 rest)
   | norm marked valid _ _ ih =>
     have ht := Exec.next (p := p) (oracle := e.oracle) (ρ := e.ρ)
       (event := none) (s := _) (by rw [tick,if_pos marked]; rfl) (by trivial)
-      (fun _ => hw ▸ valid) (ih safe hb)
-    simpa only [marked,if_true,requests,List.filterMap_cons,List.length_cons] using ht
+      (fun _ => hw ▸ valid) (ih safe rest)
+    simpa only [marked,if_true,requests,List.filterMap_cons,List.length_cons,Nat.add_succ] using ht
+
+/-- A halted certificate is an exact execution. Both stack and application
+    traffic are checked, including stores to previously dirty frames. -/
+theorem exec (h : Path p e top true n s t trace xs)
+    (hw : e.words = l.words) (lo : k ≤ e.stack.base) (hi : e.stack.base + e.stack.size ≤ e.words)
+    (safe : ∀ a ∈ accesses xs, Permitted l k (some a)) :
+    Exec p e.oracle e.ρ e.bits k l s t n (requests xs).length := by
+  simpa only [Nat.zero_add] using h.run hw lo hi safe
+    (u := t) (m := 0) (c := 0) (by simp)
 
 end Path
 end NormANN.Source.Port

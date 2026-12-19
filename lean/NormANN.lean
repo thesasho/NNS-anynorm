@@ -60,3 +60,4 @@ import NormANN.Source.Tests.Calls
 import NormANN.Source.Tests.Oracle
 import NormANN.Source.Tests.PortMachine
 import NormANN.Source.Tests.Sizing
+import NormANN.Source.Tests.Adapter
