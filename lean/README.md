@@ -7,6 +7,7 @@ The formalization covers the **unit-radius, word-RAM version** of the [general-n
 * [Mathematical statements and assumptions](mathematical-statements.md) gives the three main theorems and numbered definitions in prose and formulas.
 * [Lean statement reference](theorem-statement.md) pairs the quantifiers, input assumptions and guarantees with the corresponding declarations.
 * [Program definitions](program-definitions.md) follows Build and Query from their entry points down to the instruction arrays.
+* [Migration to C-like RamLang programs](ramlang-migration.md) tracks the planned source proofs, stack calls, resource bounds and checks for replacing the current programs.
 
 ## Verify the formalization
 
@@ -23,6 +24,25 @@ A successful run ends with `NormANN build and audit passed.` The checks include
 1. Building [NormANN](NormANN.lean) with warnings treated as errors, including unfinished proofs using `sorry` or `admit`.
 2. Checking that every local library file is imported. The [audit](Audit.lean) checks the transitive axioms of every declaration, including the vendored libraries. It allows only `propext`, `Classical.choice` and `Quot.sound`. The two program definitions must also be independent of `Classical.choice`.
 3. Assembling Build and Query, checking for 7,441,672 and 4,913,880 instructions respectively, and verifying that each ends in a halt outside the norm port.
+
+## Read the word-RAM assembly
+
+Run `./lean/extract.sh` to generate `lean/Build.asm` and `lean/Query.asm`. These files list every instruction of [`Asm.buildProgram`](NormANN/BuildCode.lean#L8) and [`Asm.queryProgram`](NormANN/QueryCode.lean#L9). Each file starts at PC 0. A jump to PC `t` goes to **line `t + 1`**. The comments beginning with `#` mark loop heads. Run `grep -n '#' lean/Query.asm` from the repository root to see the query loops without opening the entire file.
+
+| Instruction | Effect |
+|---|---|
+| `mov dst, x` | Copy a register or decimal immediate to `dst`. |
+| `add`, `sub`, `mul`, `mod`, `shr` with operands `dst, x, y` | Compute on unsigned $w$-bit words. Arithmetic wraps modulo $2^w$. The shift is logical right and `mod` is remainder. |
+| `load dst, [a]`, `store [a], x` | Read or write ordinary memory at word address `a`. |
+| `rload dst, [a]` | Read word `a` of the fixed random image. Only Build uses this instruction. |
+| `beq x, y, t`, `blt x, y, t`, `ble x, y, t` | Jump to absolute PC `t` if $x=y$, $x<y$, or $x\le y$, respectively. Otherwise advance one instruction. |
+| `jmp t` | Jump to absolute PC `t`. |
+| `norm` | Read $d$ consecutive signed words starting at the address in `r0`, put the signed oracle reply in `r0`, and advance one instruction. This is the [norm port](NormANN/Spec.lean#L58-L64). |
+| `halt` | Stop with the result in `r0`. |
+
+Both programs start with `r0..r4` holding $n,d,k,B,w$ and `r6..r15` zeroed. Build starts with `r5 = 0` and the [encoded dataset](NormANN/Spec.lean#L97-L103) at address zero. It returns the length of the retained prefix in words. Preserve that prefix, put its length in `r5`, and load the query at that address. Query returns a one-based point ID or zero for failure. Both runs use the same norm oracle.
+
+Run `./lean/extract.sh --check` to verify a fresh export against [the committed SHA-256 checksums](assembly.sha256) and compare any local listings byte for byte. The extractor prints the instruction arrays and uses `isPort` to distinguish each `norm` from the final `halt`. The Lean proofs apply to the arrays. The text export is checked separately.
 
 ## What the theorem guarantees
 
