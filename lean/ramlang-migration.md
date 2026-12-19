@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M07 are complete. M08 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M08 are complete. M09 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -25,7 +25,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M05 | Verified port-aware compiler and ordinary stack call to `norm` | M04 |
 | [x] | M06 | Parameter computation in the source language | M03 |
 | [x] | M07 | Public entry adapters, bootstrapping and memory partition | M05, M06 |
-| [ ] | M08 | Wide arithmetic, coordinate decoding and signed division | M03, M04 |
+| [x] | M08 | Wide arithmetic, coordinate decoding and signed division | M03, M04 |
 | [ ] | M09 | Scan, norm buffer, distance and normalization | M07, M08 |
 | [ ] | M10 | Objective, stencil and one gradient attempt | M09 |
 | [ ] | M11 | Retries, iteration, projection and cut evaluation | M10 |
@@ -204,6 +204,8 @@ Use five consecutive words for a wide value and a pointer for each input or outp
 3. Implement signed floor division by bisection against [Quotient](NormANN/Quotient.lean). Prepare invariant operands once per coordinate. Call the comparison helper through the stack in every round.
 
 **Exit test.** Prove exact results and framing for every supported input, including odd widths, `B = w`, the endpoint `2^(2w)`, ties and negative nonintegral quotients. Prove `32u + 2` bisection rounds with a fixed simultaneous stack bound. Check permitted in-place cases and disjoint output cases.
+
+**Completed.** [Arithmetic](NormANN/Source/Algorithm/Arithmetic.lean) adds 74 shared lines for 126 shared and zero private. [Slices](NormANN/Source/Proof/Slices.lean) proves framing and the in-place rule. [Linear](NormANN/Source/Proof/Linear.lean), [Decode](NormANN/Source/Proof/Decode.lean), [Compare](NormANN/Source/Proof/Compare.lean) and [Select](NormANN/Source/Proof/Select.lean) prove the fixed-width results. [floor_run](NormANN/Source/Proof/Division.lean) proves signed floor division in `32u+2` rounds and at most `100+725 (32u+2)` body instructions. Division needs 45 simultaneous stack words and input decoding needs 46. [Replays](NormANN/Source/Tests/Arithmetic.lean) cover in-place and disjoint operands, odd and even widths, signed endpoints, full-width precision, ties and negative fractions. Public resource constants are unchanged.
 
 ### M09 · Verify the first complete numerical operation
 
