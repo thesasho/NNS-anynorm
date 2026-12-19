@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M09 are complete. M10 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M10 are complete. M11 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -27,7 +27,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M07 | Public entry adapters, bootstrapping and memory partition | M05, M06 |
 | [x] | M08 | Wide arithmetic, coordinate decoding and signed division | M03, M04 |
 | [x] | M09 | Scan, norm buffer, distance and normalization | M07, M08 |
-| [ ] | M10 | Objective, stencil and one gradient attempt | M09 |
+| [x] | M10 | Objective, stencil and one gradient attempt | M09 |
 | [ ] | M11 | Retries, iteration, projection and cut evaluation | M10 |
 | [ ] | M12 | Shared retained-index representation and Query path | M11 |
 | [ ] | M13 | Complete compiled Query and its machine theorem | M12 |
@@ -220,6 +220,8 @@ Implement `scan`, `fill_grid`, `measure`, `check` and `normalize`. In each scan 
 Implement the objective buffer, squared terms and reply conversion. Use one `evaluate_at` function for the center and both neighbors. Pass the perturbation axis and offset explicitly. Compute the center once and keep the forward slope needed on acceptance. Avoid a separate vector copy per neighboring evaluation.
 
 **Exit test.** Match [WordObjective](NormANN/WordObjective.lean), [WordTrial](NormANN/WordTrial.lean) and [Schedule](NormANN/Schedule.lean). Prove each actual buffer is valid. One objective uses one norm request. An attempt uses at most `1 + 2d`. Test acceptance, rejection and both boundary directions, including the first and last axes.
+
+**Completed.** [Objective](NormANN/Source/Algorithm/Objective.lean) adds 70 shared lines for a total of 249, with no private lines. [eval_run](NormANN/Source/Proof/Evaluate.lean) evaluates one perturbed objective with a single grid pass and one valid request. [valid_stencil](NormANN/Source/Proof/Gaps.lean) derives all buffer obligations from the box invariant. [attempt_correct](NormANN/Source/Proof/Attempt.lean) agrees with the cached schedule, word attempt and integer step, charging `1 + 2*d` requests and at most 145 stack words including the attempt frame. [Two-axis tests](NormANN/Source/Tests/Objective.lean) cover acceptance, rejection, stored high bits and forward and backward perturbations. Public budgets are unchanged.
 
 ### M11 · Compose the numerical solver and cut
 

@@ -63,3 +63,4 @@ import NormANN.Source.Tests.Sizing
 import NormANN.Source.Tests.Adapter
 import NormANN.Source.Tests.Arithmetic
 import NormANN.Source.Tests.Distance
+import NormANN.Source.Tests.Objective

@@ -1,11 +1,11 @@
-import NormANN.Source.Algorithm.Distance
+import NormANN.Source.Algorithm.Objective
 import NormANN.Source.Compiler.Report
 
 namespace NormANN.Source
 
 /-- Both images start with the common numerical library. Append private
     modules here as the two entry points are migrated. -/
-def sharedSource := Algorithm.distance
+def sharedSource := Algorithm.objective
 def buildSource := sharedSource
 def querySource := sharedSource
 
