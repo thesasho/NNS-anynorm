@@ -47,3 +47,10 @@ import NormANN.BuildForest
 import NormANN.BuildCode
 import NormANN.Finish
 import NormANN.BitSpace
+import RamLang.Compiler.EntryRegisters
+import RamLang.Compiler.ExternalEntry
+import RamLang.Compiler.Metadata
+import RamLang.Logic.EarlyReturn
+import RamLang.Logic.Loop
+import RamLang.Logic.Reprogram
+import NormANN.Source.Tests.Frontend

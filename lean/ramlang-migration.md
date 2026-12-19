@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00 is complete. M01 is the first implementation task. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00 and M01 are complete. M02 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -18,7 +18,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | Done | ID | Deliverable | Requires |
 |---|---|---|---|
 | [x] | M00 | Record the baseline and verify RamLang compatibility | — |
-| [ ] | M01 | Vendor and audit the missing frontend and proof tools | M00 |
+| [x] | M01 | Vendor and audit the missing frontend and proof tools | M00 |
 | [ ] | M02 | Shared source modules and a source line report | M01 |
 | [ ] | M03 | Checked stack calls, frame bounds and a verified arithmetic example | M02 |
 | [ ] | M04 | Source contracts for memory, randomness and the norm oracle | M03 |
@@ -130,6 +130,8 @@ Use the same `verifiable_algorithms` revision as the current vendor tree, `8001c
 Import the specific modules through [`NormANN.lean`](NormANN.lean). The upstream umbrella also imports unrelated examples and the alternative backend. Keep the existing `lakefile.toml` vendor roots. Include the M00 example in `Source/Tests/`.
 
 **Exit test.** The example elaborates and `Compiler.compile exampleProgram = .ok compiled` is proved. Check rejection of an uninitialized local, duplicate declaration, bad arity and missing return. Build with the sibling checkout absent from the search path.
+
+**Completed.** All ten sources above are vendored unchanged at the recorded revision. [Frontend.lean](NormANN/Source/Tests/Frontend.lean) proves `Frontend.compiles` and `Frontend.frames`, checks both executions and checks the four diagnostics during the ordinary build. The example uses the standard stack compiler. The algorithm line count starts at M02. No resource constants changed.
 
 ### M02 · Share functions and count the source
 
