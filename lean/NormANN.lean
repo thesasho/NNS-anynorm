@@ -54,3 +54,4 @@ import RamLang.Logic.EarlyReturn
 import RamLang.Logic.Loop
 import RamLang.Logic.Reprogram
 import NormANN.Source.Tests.Frontend
+import NormANN.Source.Tests.Modules

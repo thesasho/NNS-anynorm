@@ -9,6 +9,12 @@ The formalization covers the **unit-radius, word-RAM version** of the [general-n
 * [Program definitions](program-definitions.md) follows Build and Query from their entry points down to the instruction arrays.
 * [Migration to C-like RamLang programs](ramlang-migration.md) tracks the planned source proofs, stack calls, resource bounds and checks for replacing the current programs.
 
+## Follow the RamLang migration
+
+The [shared numerical routines](NormANN/Source/Algorithm/Wide.lean) are written in a C-like language. Each module extends a checked function table. Calls to helpers use stack frames. [The module tests](NormANN/Source/Tests/Modules.lean) show how Build and Query can share a single handwritten definition. The public theorems still use the original assembled programs during the migration.
+
+After bootstrapping, run `./lean/source-report.sh` for the source line counts or `./lean/source-report.sh --list` for the definitions too. The report covers the migrated portion only. Lean collects the lines that contain tokens inside each function, including its header and closing brace. It counts shared functions once in the combined total. Comments, tests, proof code and the compiler are excluded.
+
 ## Verify the formalization
 
 From the repository root, run

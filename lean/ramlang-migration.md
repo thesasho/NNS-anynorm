@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00 and M01 are complete. M02 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M02 are complete. M03 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -19,7 +19,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 |---|---|---|---|
 | [x] | M00 | Record the baseline and verify RamLang compatibility | — |
 | [x] | M01 | Vendor and audit the missing frontend and proof tools | M00 |
-| [ ] | M02 | Shared source modules and a source line report | M01 |
+| [x] | M02 | Shared source modules and a source line report | M01 |
 | [ ] | M03 | Checked stack calls, frame bounds and a verified arithmetic example | M02 |
 | [ ] | M04 | Source contracts for memory, randomness and the norm oracle | M03 |
 | [ ] | M05 | Verified port-aware compiler and ordinary stack call to `norm` | M04 |
@@ -140,6 +140,8 @@ Import the specific modules through [`NormANN.lean`](NormANN.lean). The upstream
 3. Add `lean/source-report.sh`. Read the same DSL definitions used by compilation, produce a readable listing and the line report above. Test blank lines, comments, nested blocks and a shared helper included by both entries.
 
 **Exit test.** Two small programs use one handwritten helper and different entry functions. Both compile. The report counts the helper once in the combined total. A bad cross-module reference fails with its source name.
+
+**Completed.** [Modules](NormANN/Source/Compiler/Modules.lean) defines `ram_module`, `Bundle.lookup_extend` and checked entry selection via `Bundle.link`. [Tests](NormANN/Source/Tests/Modules.lean) cover sharing, line counts and invalid modules. The [report](source-report.sh) counts the first five shared algorithm lines in [Wide](NormANN/Source/Algorithm/Wide.lean), with zero private lines. The test entry functions are excluded. No resource constants changed.
 
 ### M03 · Verify ordinary stack calls and the carry example
 
