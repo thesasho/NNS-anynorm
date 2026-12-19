@@ -1,6 +1,8 @@
 % Compile from this directory with latexmk -pdf nns-log.tex.
 \documentclass{article}
+\usepackage[T5,OT1]{fontenc}
 \usepackage[utf8]{inputenc}
+\DeclareUnicodeCharacter{1EC5}{{\fontencoding{T5}\selectfont\~\ecircumflex}} % Nguyễn
 \usepackage[margin=1in]{geometry}
 \usepackage{macros}
 \usepackage[noend]{algpseudocode}
@@ -9,6 +11,7 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
 \hypersetup{pdftitle={Near Neighbor Search in General Normed Spaces via Odd Maps and Balanced Partitions},
+  pdfauthor={Aleksandar Nikolov, Ilya Razenshteyn, Erik Waingarten, Tal Wagner},
   pdfsubject={Average distortion embeddings and efficient search trees}}
 \newcommand{\metric}{\mathcal{M}}
 \renewcommand{\dist}{\operatorname{d}}
@@ -31,7 +34,22 @@
 
 \title{Near Neighbor Search in General Normed Spaces\\
 via Odd Maps and Balanced Partitions}
-\author{}
+\newcommand{\authoremail}[1]{{\small\ttfamily\hypersetup{urlcolor=black}\href{mailto:#1}{#1}}}
+\author{%
+  {\normalsize\itshape communicated by}\\[.7em]
+  \begin{tabular}[t]{@{}c@{\hspace{1.5em}}c@{}}
+    \makebox[.43\textwidth]{Aleksandar Nikolov} &
+    \makebox[.43\textwidth]{Ilya Razenshteyn}\\
+    \normalsize University of Toronto &
+    \authoremail{ilya.razenshteyn@gmail.com}\\[-.1em]
+    \authoremail{anikolov@cs.toronto.edu} & \\[.85em]
+    Erik Waingarten & Tal Wagner\\
+    \normalsize University of Pennsylvania &
+    \normalsize Tel Aviv University and Amazon Web Services\\[-.1em]
+    \authoremail{ewaingar@seas.upenn.edu} &
+    \authoremail{talwag@tauex.tau.ac.il}
+  \end{tabular}%
+}
 \date{}
 \begin{document}
 \maketitle
@@ -42,23 +60,24 @@ For \(n\) data points and \(0<\varepsilon\le1\), the approximation factor is
 \(O(\log(2d)/\varepsilon^2)\), preprocessing time and space are
 \(n^{1+\varepsilon}\poly(d)\), and query time is \(n^\varepsilon\poly(d)\).
 
-The geometric ingredient is an odd, \(\frac12\)-H\"older map from the
-unit sphere of the norm to a Euclidean unit sphere, with H\"older
-constant \(O(\sqrt{\log(2d)})\). We construct such a map by sampling
-displacements along the Euclidean subgradient flow of the norm at
-\(O(\log(2d))\) times. The algorithm uses a single proximal step
-from the initial point at each time. Oddness turns a lower bound on
-image lengths into average separation after translation by a random
-data point.
-
+The main geometric tool we use is an odd, \(\frac12\)-H\"older map
+from the unit sphere of the norm to a Euclidean unit sphere, with
+H\"older constant \(O(\sqrt{\log(2d)})\). We construct such a map by
+sampling displacements along the Euclidean subgradient flow of the
+norm at \(O(\log(2d))\) times. An efficient implementation of the flow
+uses a single proximal step from the initial point at each time
+step. Oddness is used as a weak version of invertibility: an
+elementary argument shows that a lower bound on the norms of images
+under the map implies a lower bound average pairwise distant after
+translation by a random data point.
 A random affine hyperplane then gives a balanced split with constant
-probability whenever the data are dispersed. We sample a candidate
-ball and a candidate split in the same trial. This avoids testing all
-possible centers and gives trees of depth \(O(\log(2n))\).
+probability whenever the dataset points are well-dispersed. %We sample
+                                %a candidate ball and a candidate
+                                %split in the same trial. This avoids
+                                %testing all possible centers and gives trees of depth \(O(\log(2n))\).
 
-One block of a radially extended map gives a constructive average John
-theorem with target dimension \(d\), resolving Problem~2 of Kush,
-Nikolov, and Tang.
+We also show that the same map can be used to give a constructive
+version of Naor's average John theorem with target dimension \(d\).
 \end{abstract}
 \medskip
 \setcounter{tocdepth}{1}
@@ -73,11 +92,19 @@ needs access to a routine for evaluating the norm on arbitrary vectors.
 It can use the same routine to build the data structure and to answer
 queries.
 
-\begin{definition}[\((c,r)\)-near neighbor search, cf.~{\cite{KNT21}}]
-Given a set \(P\) of \(n\) points in a metric space \((\metric,\dm)\)
-and a radius \(r>0\), preprocess \(P\) so that for each query \(q\in\metric\)
-with \(\dm(x^*,q)\le r\) for some \(x^*\in P\), we can return a point
-\(x\in P\) with \(\dm(x,q)\le cr\) with probability at least \(2/3\).
+Indyk and Motwani~\cite[Definition~3]{IM98} formulated the fixed-radius
+version of approximate nearest neighbor search as \emph{approximate point
+location in equal balls}. They require a negative answer if every data
+point is farther than \(cr\) from the query. We follow the randomized
+promise formulation in the survey of Andoni, Indyk, and
+Razenshteyn~\cite[Definition~1.2]{AIR19}, which gives a guarantee only
+for queries within distance \(r\) of the data set.
+
+\begin{definition}[\((c,r)\)-near neighbor search]
+Fix \(c\ge 1\) and \(r>0\). Given a set \(P\) of \(n\) points in a metric space
+\((\metric,\dm)\), preprocess \(P\) so that for each query \(q\in\metric\)
+with \(\dm(x^*,q)\le r\) for some \(x^*\in P\), the data structure returns,
+with probability at least \(2/3\), a point \(x\in P\) with \(\dm(x,q)\le cr\).
 \end{definition}
 
 \subsection{Near neighbor search}
@@ -88,7 +115,7 @@ by a query. We assume polynomial-bit inputs and polynomial-time norm
 evaluation to requested precision. Section~\ref{sec:model} spells out the
 model, including the norm oracle. Search requires no lower bound on
 nonzero distances between input points.
-Numbered results of~\cite{KNT21} refer to the full version.
+%Numbered results of~\cite{KNT21} refer to the full version.
 
 \begin{theorem}[General norms]\label{thm:nns}
 Let \(X=(\R^d,\|\cdot\|)\) be a normed space. For every \(n\)-point
@@ -103,16 +130,27 @@ set \(P\subset X\) and \(r>0\) there is a randomized data structure for
 \]
 \end{theorem}
 
-Andoni, Naor, Nikolov, Razenshteyn, and Waingarten~\cite{spectral} used nonlinear
-spectral gaps to construct data-dependent hash functions. For general norms
-they obtained approximation \(O((\log d)/\varepsilon^2)\) in the cell-probe
-model, with \(n^{1+\varepsilon}\poly(d)\) space and \(n^\varepsilon\poly(d)\)
-probes. The probe bound does not account for the computation between memory
-accesses. Their subsequent work~\cite{daher} gave algorithms with
-\(d^{o(1)}\) approximation for fixed \(\varepsilon\). One construction has
-polynomial preprocessing and polynomial space. The construction with nearly
-linear dependence on \(n\) in the space bound has exponential dependence on
-\(d\) in preprocessing.
+In locality-sensitive hashing, introduced by Indyk and Motwani~\cite{IM98},
+the distribution over hash functions is independent of the data set.
+In Euclidean space, allowing this distribution to depend on the data
+improves the tradeoff between space and query time~\cite{AINR14,AR15}.
+As in the Euclidean search algorithm of Andoni and
+Razenshteyn~\cite{AR15}, we treat dense clusters separately and
+apply hashing to the remaining points.
+
+Andoni, Naor, Nikolov, Razenshteyn, and Waingarten~\cite{spectral}
+used nonlinear spectral gaps to construct data-dependent hash
+functions. For general norms they obtained approximation
+\(O((\log d)/\varepsilon^2)\) in the cell-probe model, with
+\(n^{1+\varepsilon}\poly(d)\) space and \(n^\varepsilon\poly(d)\)
+probes. The probe bound does not account for the computation between
+memory accesses, so their result does not give an efficient algorithm
+in a standard model of computation. Their subsequent work~\cite{daher}
+gave algorithms with \(d^{o(1)}\) approximation for fixed
+\(\varepsilon\). One of their constructions has polynomial
+preprocessing and polynomial space. Another construction, which has
+nearly linear dependence on \(n\) in the space bound, has exponential
+dependence on \(d\) for the preprocessing time.
 
 \subsection{Odd maps and average distortion}\label{sec:behind}
 An embedding used for search must control the images of close pairs
@@ -146,8 +184,13 @@ H\"older homeomorphism between spheres of auxiliary spaces close to
 the input space and to Hilbert space, respectively, with estimates in
 both directions. Here we use only a forward estimate and oddness.
 
-In the definition below, \(i\) and \(k\) are independent uniform indices
-in \(\{1,\ldots,n\}\), so the average includes the diagonal pairs.
+Rabinovich~\cite{Rab08} studied embeddings of finite metrics into the line
+with small average distortion in connection with the uniform sparsest cut
+problem. We use Naor's definition~\cite{Naor21} with the uniform measure
+on the data set, as in~\cite[Definition~2]{KNT21}. The indices \(i\) and
+\(k\) are independent and uniform on \(\{1,\ldots,n\}\), so the average
+includes the diagonal pairs.
+
 \begin{definition}\label{def:avg}
 Let \(P=\{x_1,\ldots,x_n\}\) be a subset of a metric space
 \((\metric,\dist_\metric)\). A Lipschitz map \(f:\metric\to Y\) into a normed
@@ -164,6 +207,14 @@ For \(q=1\) we say \emph{average distortion}, and for \(q=2\) we say
 \emph{quadratic average distortion}.
 \end{definition}
 
+The map may depend on \(P\), but its Lipschitz bound must hold on all
+of \(\metric\), since a query may lie outside \(P\). For \(q=2\) and
+a Hilbert space target, the left-hand side of~\eqref{eq:def} is twice
+the variance of \(f(x_i)\). We use this identity to select a single
+block of the embedding in Section~\ref{sec:oneblock}. When \(\metric=P\)
+and \(Y=\R\), the maximum of this variance over \(1\)-Lipschitz maps
+is the \emph{spread constant}
+of Alon, Boppana, and Spencer~\cite{ABS98}.
 
 \paragraph{General norms.}
 Write \(X^{1/2}\) for the half-snowflake of \(X\), with distance
@@ -668,13 +719,15 @@ Thus the generic theorem gives \(O(D(1+\log D)/\varepsilon)\) in
 \[
  O\!\left(\frac{\log(2d)\log^2(2+\log d)}{\varepsilon^2}\right)
 \]
-in the original norm.
-Using Lemma~10 and the proof of Lemma~16
-of~\cite{KNT21} with the weak estimate gives \(O(D/\varepsilon)\)
-in \(\dm\), or \(O((D/\varepsilon)^{1/\theta})\) in the norm. This
-already gives the approximation in Theorem~\ref{thm:nns}. The overhead
-can depend on \(\Delta/r^\theta\). We give a construction with no such
-dependence and no enumeration of pairs or anchors at a node.
+in the original norm.  Using Lemma~10 and the proof of Lemma~16
+of~\cite{KNT21} with the weak average distortion estimate gives
+\(O(D/\varepsilon)\) in \(\dm\), or \(O((D/\varepsilon)^{1/\theta})\)
+in the norm. This already gives the approximation in
+Theorem~\ref{thm:nns}. %The overhead can depend on
+                       %\(\Delta/r^\theta\). We give a construction
+                       %with no such dependence and no enumeration of pairs or anchors at a node.
+Below we give a direct construction which is simpler than the one
+in~\cite{KNT21}, and gives slightly better parameters. 
 
 \subsection{From a sphere map to a bounded map}\label{sec:direct}
 
