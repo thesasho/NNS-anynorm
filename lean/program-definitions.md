@@ -1,5 +1,7 @@
 # Build and Query on the word RAM
 
+The [complete listing](NormANN/Source/BuildQuery.lean) puts [shared routines](NormANN/Source/BuildQuery.lean#L33), [Build](NormANN/Source/BuildQuery.lean#L487), [Query](NormANN/Source/BuildQuery.lean#L678) and [the proof for the compiled pair](NormANN/Source/BuildQuery.lean#L737) in one Lean file.
+
 The [program sources](NormANN/Source/Programs.lean) are C-like RamLang functions embedded in Lean. Run `./lean/source-report.sh --list` from the repository root after [bootstrapping](README.md#verify-the-formalization) to read all 571 lines, with the shared routines first. [`Shape.machines`](NormANN/Finish.lean#L7-L12) and [`Shape.standard_width`](NormANN/BitSpace.lean#L12-L23) specify the two compiled arrays by name. [`NormANN.verified`](NormANN/Finish.lean#L15) uses the same [witnesses](NormANN/Source/Correctness.lean#L33-L34).
 
 | Entry function | Compiled definition | Listing | Static calls | Stack reservation |

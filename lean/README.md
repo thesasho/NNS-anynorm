@@ -11,7 +11,9 @@ The formalization covers the **unit-radius, word-RAM version** of the [general-n
 
 ## Read the algorithm
 
-Start with [`build(ctx)`](NormANN/Source/Algorithm/Build.lean) and [`query(ctx)`](NormANN/Source/Algorithm/Query.lean). They share [the numerical routines](NormANN/Source/Algorithm), including [`measure`](NormANN/Source/Algorithm/Distance.lean) and [`paint`](NormANN/Source/Algorithm/Solver.lean). All 53 declarations together occupy 571 C-like source lines. Each linked program contains one body per included function. Every call uses a stack frame, including calls to the [external norm oracle](NormANN/Source/Algorithm/Oracle.lean). The compiler never inlines a function.
+Open [**BuildQuery.lean**](NormANN/Source/BuildQuery.lean) for the complete C-like listing in one file. Jump to [`build(ctx)`](NormANN/Source/BuildQuery.lean#L666), [`query(ctx)`](NormANN/Source/BuildQuery.lean#L731) or the [norm port routine](NormANN/Source/BuildQuery.lean#L43-L59). At the end, [`Listing.correct`](NormANN/Source/BuildQuery.lean#L791) proves the guarantee for the programs compiled from this listing.
+
+Lean checks that the listing and the [individual modules](NormANN/Source/Algorithm) produce identical function tables and word-RAM programs. The 53 declarations occupy 571 C-like source lines, counting shared code once. Each linked program contains one body per included function. Every call uses a stack frame, including calls to the [external norm oracle](NormANN/Source/Algorithm/Oracle.lean). The compiler never inlines a function.
 
 | Phase | Source lines with shared code | Functions | Stack words | Assembly |
 |---|---:|---:|---:|---|

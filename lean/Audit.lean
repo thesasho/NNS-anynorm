@@ -34,6 +34,7 @@ run_cmd do
   let common := [``propext, ``Quot.sound]
   for name in [``Asm.buildProgram, ``Asm.queryProgram, ``Source.buildSource, ``Source.querySource,
       ``Source.buildProgram, ``Source.queryProgram,
+      ``Source.Listing.compiledBuild, ``Source.Listing.compiledQuery,
       ``Source.Tests.Frontend.compiled, ``Source.Tests.Calls.image, ``Source.Tests.Oracle.program] do
     for ax in ← collectAxioms name do
       unless common.contains ax do
