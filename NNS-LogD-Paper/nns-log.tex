@@ -83,30 +83,28 @@ version of Naor's average John theorem with target dimension \(d\).
 \tableofcontents
 \newpage
 \section{Introduction}\label{sec:intro}
-How accurately can we answer near neighbor queries in an arbitrary
-\(d\)-dimensional normed space when both the preprocessing and the query
-algorithm have to be efficient? We show that a logarithmic approximation
-in \(d\) suffices for any fixed positive query exponent. The algorithm
-needs access to a routine for evaluating the norm on arbitrary vectors.
-It can use the same routine to build the data structure and to answer
-queries.
+How accurately can we answer near neighbor queries to an $n$-point set
+in an arbitrary \(d\)-dimensional normed space when both the
+preprocessing and the query algorithm have to be efficient? In
+particular, we want both preprocessing and query time to be polynomial
+in $d$, the preprocessing time and space complexity to be close to
+linear in $n$, and the query time to be sublinear in $n$.  We show
+that a logarithmic approximation in \(d\) suffices to achieve this
+goal, assuming access to a routine for evaluating the norm
+on arbitrary vectors.
 
-Indyk and Motwani~\cite[Definition~3]{IM98} formulated the
-fixed-radius version of approximate nearest neighbor search as
-\emph{approximate point location in equal balls}, and showed how to
-reduce the general approximate nearest neighbor search problem to the
-fixed-radius one. Independently, Kushilevitz, Ostrovsky, and
-Rabani~\cite{KOR98} solved the fixed-radius problem on the Hamming
-cube and used binary search over the radius to find an approximate
-nearest
-neighbor. %Both formulations require a negative answer if every data
-% point is farther than \(cr\) from the query.
-We follow the randomized
-promise formulation in the survey of Andoni, Indyk, and
-Razenshteyn~\cite[Definition~1.2]{AIR19}, which gives a guarantee only
-for queries within distance \(r\) of the data set.
+We refer to the survey of Andoni, Indyk, and Razenshteyn~\cite{AIR19}
+for extensive background on approximate nearest neighbor search data
+structures. Indyk and Motwani~\cite{IM98} formulated the fixed-radius
+version of approximate nearest neighbor search as \emph{approximate
+  point location in equal balls}, and showed how to reduce the general
+problem to the fixed-radius one. Independently, Kushilevitz,
+Ostrovsky, and Rabani~\cite{KOR98} solved the fixed-radius problem on
+the Hamming cube and used binary search over the radius to find an
+approximate nearest neighbor.  We give the now standard formulation of
+the fixed radius problem below. 
 
-\begin{definition}[\((c,r)\)-near neighbor search]
+\begin{definition}[\((c,r)\)-near neighbor search (NNS)]
 Fix \(c\ge 1\) and \(r>0\). Given a set \(P\) of \(n\) points in a metric space
 \((\metric,\dm)\), preprocess \(P\) so that for each query \(q\in\metric\)
 with \(\dm(x^*,q)\le r\) for some \(x^*\in P\), the data structure returns,
@@ -114,18 +112,21 @@ with probability at least \(2/3\), a point \(x\in P\) with \(\dm(x,q)\le cr\).
 \end{definition}
 
 \subsection{Near neighbor search}
-In the following theorem \(0<\varepsilon\le1\) and the success probability
-is for each fixed query, over the randomness of the preprocessing.
-We count the time to evaluate distances and to compute the branch taken
-by a query. We assume polynomial-bit inputs and polynomial-time norm
-evaluation to requested precision. Section~\ref{sec:model} spells out the
-model, including the norm oracle. Search requires no lower bound on
-nonzero distances between input points.
+
+The following theorem is our main result. In it, the success
+probability is for each fixed query, over the randomness of the
+preprocessing.  We assume polynomial-bit inputs and polynomial-time
+norm evaluation to requested precision. Section~\ref{sec:model} spells
+out the model, including the norm oracle.
 
 \begin{theorem}\label{thm:nns}
-Let \(X=(\R^d,\|\cdot\|)\) be a normed space. For every \(n\)-point
-set \(P\subset X\) and \(r>0\) there is a randomized data structure for
-\((c,r)\)-NNS in \(X\) with
+Let \(X=(\R^d,\|\cdot\|)\) be a normed space. For $\varepsilon \in
+(0,1)$, every \(n\)-point
+set \(P\subset X\), and every \(r>0\) there is a randomized data structure for
+\((c,r)\)-NNS in \(X\) with\footnote{Here and in the rest of the
+  paper, the notations $A \lesssim B$ and $B \gtrsim A$ mean that there exists an
+  absolute constant $C$, independent of all other parameters, such
+  that $A \le CB$.}
 \[
  c\lesssim\frac{\log(2d)}{\varepsilon^2},\qquad
  \begin{array}{c@{\quad}c@{\quad}c}
@@ -135,27 +136,31 @@ set \(P\subset X\) and \(r>0\) there is a randomized data structure for
 \]
 \end{theorem}
 
-In locality-sensitive hashing, introduced by Indyk and Motwani~\cite{IM98},
-the distribution over hash functions is independent of the data set.
-In Euclidean space, allowing this distribution to depend on the data
-improves the tradeoff between space and query time~\cite{AINR14,AR15}.
-As in the Euclidean search algorithm of Andoni and
-Razenshteyn~\cite{AR15}, we treat dense clusters separately and
-apply hashing to the remaining points.
+% In locality-sensitive hashing, introduced by Indyk and
+% Motwani~\cite{IM98}, the distribution over hash functions is
+% independent of the data set. In Euclidean space, allowing this
+% distribution to depend on the data improves the tradeoff between
+% space and query time~\cite{AINR14,AR15}. As in the Euclidean search
+% algorithm of Andoni and Razenshteyn~\cite{AR15}, we treat dense
+% clusters separately and apply hashing to the remaining points.
 
 Andoni, Naor, Nikolov, Razenshteyn, and Waingarten~\cite{spectral}
-used a nonlinear spectral gap bound of Naor~\cite[Theorem~6]{Naor17}
-to construct data-dependent hash functions. For general norms they
-obtained approximation
-\(O((\log d)/\varepsilon^2)\) in the cell-probe model, with
-\(n^{1+\varepsilon}\poly(d)\) space and \(n^\varepsilon\poly(d)\)
-probes. This bound leaves the computation between probes unrestricted.
-Their subsequent work~\cite{daher} gave two algorithms with \(d^{o(1)}\)
-approximation for fixed \(\varepsilon\). One uses polynomial preprocessing
-time and space. The other uses nearly linear space in \(n\) and requires
-preprocessing time exponential in \(d\). For fixed \(0<\varepsilon<1\),
+were the first to give positive results for approximate near neighbor
+search in general finite-dimensional normed spaces. They used a
+nonlinear spectral gap bound of Naor~\cite{Naor17} to construct
+data-dependent locality sensitive hash functions. They used these hash
+finctions to obtain approximation \(O((\log d)/\varepsilon^2)\) for
+general norms in the
+cell-probe model, with \(n^{1+\varepsilon}\poly(d)\) space and
+\(n^\varepsilon\poly(d)\) probes. This result gave no bound on the
+computation needed to compute the necessary probes. Their subsequent work~\cite{daher} gave
+two algorithms with \(d^{o(1)}\) approximation for fixed
+\(\varepsilon\). One uses polynomial preprocessing time and space. The
+other uses nearly linear space in \(n\) and requires preprocessing
+time exponential in \(d\). For fixed \(0<\varepsilon<1\),
 Theorem~\ref{thm:nns} answers their question about time-efficient
-\(O(\log d)\)-approximate search~\cite[Section~1.6 of the full version]{spectral}.
+\(O(\log d)\)-approximate NNS~\cite[Section~1.6 of the full
+version]{spectral}.
 
 \subsection{Odd maps and average distortion}\label{sec:behind}
 An embedding used for search must control the images of close pairs
