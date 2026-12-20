@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M13 are complete. M14 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M14 are complete. M15 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -31,7 +31,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M11 | Retries, iteration, projection and cut evaluation | M10 |
 | [x] | M12 | Shared retained-index representation and Query path | M11 |
 | [x] | M13 | Complete compiled Query and its machine theorem | M12 |
-| [ ] | M14 | Stable ID filtering and split selection | M11, M12 |
+| [x] | M14 | Stable ID filtering and split selection | M11, M12 |
 | [ ] | M15 | Sampling and capped node construction | M14 |
 | [ ] | M16 | Pending jobs and iterative tree construction | M15 |
 | [ ] | M17 | Complete compiled Build and its machine theorem | M13, M16 |
@@ -259,6 +259,8 @@ Implement the forest loop and return on the first hit. Charge the complete trave
 Implement one stable filtering loop for the center remainder and both cut sides. Reuse `check` with multiplier 3 and `paint`. Keep the two child intervals consecutive in the destination ID buffer. Use [Rows](NormANN/Rows.lean), [Decide](NormANN/Decide.lean) and [Rule](NormANN/Rule.lean) for the list and predicate specifications.
 
 **Exit test.** Prove agreement with `Setup.test`, including center priority and exact counts at the half and `4095/4096` thresholds. Prove nonoverflow of the integer comparisons. Cover duplicate input coordinates, empty child lists, rejection and preservation of the original ordered IDs. Charge up to three linear scans.
+
+**Completed.** [Filter](NormANN/Source/Algorithm/Filter.lean) adds 44 Build lines (411 Build, 412 Query, 456 combined). `Build.collect_loop`, `Build.balanced_run` and `Build.choose_run` establish stable lists, adjacent child ranges, exact integer thresholds, center priority and preservation of the source across all three passes. `choose` uses at most 248 stack words including its own frame. Tests cover coincident coordinates, empty output, equality and rejection. Public budgets are unchanged.
 
 ### M15 · Verify random draws and the capped node loop
 
