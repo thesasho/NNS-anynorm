@@ -2,7 +2,7 @@
 
 ## Main theorem
 
-**Theorem A. Uniform near-neighbor search.** [Finish.lean L32](NormANN/Finish.lean#L32) [Spec.lean L162–170](NormANN/Spec.lean#L162-L170)
+**Theorem A. Uniform near-neighbor search.** [Finish.lean L15](NormANN/Finish.lean#L15) [Spec.lean L162–170](NormANN/Spec.lean#L162-L170)
 
 There exist two finite 16-register programs **Build** and **Query**, a function $b:\mathbb N^2\to\mathbb N$, a function $\mathcal B$ assigning a resource budget to each parameter tuple, and a positive integer $C$ with the following property. All five choices are made **before** choosing the dimension, input size, coordinate precision, word width, norm, oracle or data.
 
@@ -541,7 +541,7 @@ $$
 
 All comparisons to real quantities use real values of the integer counts. The reciprocal at zero is defined to be zero in this predicate. All applications here have $\varepsilon>0$. The limit on Query ordinary memory includes the query input. The limit on Build ordinary memory includes the original data.
 
-**Statement 6.3. Quantifier order of Theorem A.** [Spec.lean L162–170](NormANN/Spec.lean#L162-L170) [Finish.lean L32](NormANN/Finish.lean#L32)
+**Statement 6.3. Quantifier order of Theorem A.** [Spec.lean L162–170](NormANN/Spec.lean#L162-L170) [Finish.lean L15](NormANN/Finish.lean#L15)
 
 There exist $\pi_{\mathrm b},\pi_{\mathrm q},b,\mathcal B,C$ with $C>0$ such that for **every** shape $s$ and real $\varepsilon$ with
 
@@ -700,7 +700,7 @@ For every shape, real $0<\varepsilon<1$ with $k=\lceil2/\varepsilon\rceil$ and i
 
 ## 8. Existence at an explicit width
 
-**Theorem B. A uniform pair of programs for the explicit budget.** [Finish.lean L11–15](NormANN/Finish.lean#L11-L15)
+**Theorem B. A uniform pair of programs for the explicit budget.** [Finish.lean L7–11](NormANN/Finish.lean#L7-L11)
 
 There exist two fixed 16-register programs $\pi_{\mathrm b},\pi_{\mathrm q}$ with respective instruction counts $m_{\mathrm b},m_{\mathrm q}$ such that the following holds for every shape satisfying
 
@@ -710,7 +710,9 @@ $$
 
 For every admissible norm $N$, every oracle $a$ accurate at $b_{\star}(d,k)$ and every legal data set, this pair implements the data structure in the sense of Definition 6.1 with precision $b_{\star}(d,k)$ and budget $\mathcal B_{\star}(s)$. No relation to $\varepsilon$ is required for this statement. The comparison of program lengths directly to $w$ is a sufficient hypothesis for this theorem. The capacity conditions in Definition 5.6 compare the lengths to $2^w$.
 
-**Definition 8.1. Combined word count.** [BitSpace.lean L8](NormANN/BitSpace.lean#L8)
+The witnesses are the compiled [Build](NormANN/Source/Proof/BuildImage.lean#L10-L12) and [Query](NormANN/Source/Proof/QueryImage.lean#L10-L12) programs, with $m_{\mathrm b}=6340$ and $m_{\mathrm q}=5015$. The [source contracts](program-definitions.md) include the stack operations in the time and space budgets. The permanent stacks use at most 345 and 244 words respectively. Build releases its 65-word sizing stack before using the permanent stack. For these programs [Theorem A holds with $C=2^{55}$](NormANN/Source/Correctness.lean#L20-L34).
+
+**Definition 8.1. Combined word count.** [BitCost.lean L8](NormANN/BitCost.lean#L8)
 
 For any shape let
 
@@ -720,7 +722,7 @@ $$
 
 This sum charges both ordinary memories, the entire reserved Build random range and 16 registers. It counts the retained region twice. It excludes the fixed program text and the oracle's own representation.
 
-**Proposition 8.2. Conversion to bits.** [BitSpace.lean L64–66](NormANN/BitSpace.lean#L64-L66)
+**Proposition 8.2. Conversion to bits.** [BitCost.lean L64–66](NormANN/BitCost.lean#L64-L66)
 
 For every shape, real $\varepsilon>0$ with $k=\lceil2/\varepsilon\rceil$, and $C'\in\mathbb N$ satisfying the **upper** width bound $w\le B+C'\lambda(s)$,
 
@@ -731,7 +733,7 @@ $$
 
 This condition is used to bound the size of the words in bits. Theorem A imposes only lower bounds on $w$.
 
-**Definition 8.3. Chosen width.** [BitSpace.lean L78–93](NormANN/BitSpace.lean#L78-L93)
+**Definition 8.3. Chosen width.** [BitSpace.lean L6–8](NormANN/BitSpace.lean#L6-L8)
 
 For the fixed pair of programs in Theorem B, take any positive integers $n,d,B$ and any real $0<\varepsilon<1$. Let $k=\lceil2/\varepsilon\rceil$ and choose
 
@@ -740,9 +742,9 @@ w_{\star}=\max\{B,m_{\mathrm b},m_{\mathrm q},16384\lceil\log_2(2ndk)\rceil\},
 \qquad s_{\star}=(n,d,k,B,w_{\star}).
 $$
 
-**Theorem C. Simultaneous guarantees at the chosen width.** [BitSpace.lean L104–114](NormANN/BitSpace.lean#L104-L114)
+**Theorem C. Simultaneous guarantees at the chosen width.** [BitSpace.lean L12–22](NormANN/BitSpace.lean#L12-L22)
 
-There exists a single pair of programs as in Theorem B for which the following conclusions hold together. For every choice of positive integers $n,d,B$ and every real $0<\varepsilon<1$, take $s_{\star}$ from Definition 8.3 and put $C_w=16384+m_{\mathrm b}+m_{\mathrm q}$.
+There exists a single pair of programs as in Theorem B for which the following conclusions hold together. For every choice of positive integers $n,d,B$ and every real $0<\varepsilon<1$, take $s_{\star}$ from Definition 8.3 and put $C_w=16384+m_{\mathrm b}+m_{\mathrm q}=27739$.
 
 1. **Width.** $w_{\star}\le B+C_w\lambda(s_{\star})$.
 2. **Space in bits.** $w_{\star} A_{\mathrm{words}}(s_{\star})\le(B+C_w)n^{1+\varepsilon}(2dk)^{4096}$.

@@ -76,3 +76,4 @@ import NormANN.Source.Tests.Pair
 import NormANN.Source.Correctness
 import NormANN.Source.Assembly
 import NormANN.Source.Tests.Inspection
+import NormANN.Legacy

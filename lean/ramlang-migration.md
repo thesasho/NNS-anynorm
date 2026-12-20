@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M19 are complete. M20 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M20 are complete. [Build](NormANN/Source/Algorithm/Build.lean) and [Query](NormANN/Source/Algorithm/Query.lean) are the public programs. See the [program guide](program-definitions.md) for the implemented modules, [source report](source-lines.md) for line counts, and [Legacy](NormANN/Legacy.lean) for comparison. Paths are relative to `lean/`. The milestone descriptions below retain the original requirements and proposed names.
 
 ## What counts as success
 
@@ -37,20 +37,20 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M17 | Complete compiled Build and its machine theorem | M13, M16 |
 | [x] | M18 | Uniform resource bounds and both end-to-end theorems | M13, M17 |
 | [x] | M19 | Audit, source report and assembly export for the new pair | M18 |
-| [ ] | M20 | Switch the public programs and verify a clean checkout | M19 |
+| [x] | M20 | Switch the public programs and verify a clean checkout | M19 |
 
 ## Source and proof organization
 
 Keep the existing geometry, probability, integer algorithm and fixed-width specifications. Replace the proofs that manually assemble each algorithm block with source contracts. The compiler proof handles registers, saved links, PC arithmetic and instruction templates once.
 
-| Proposed path | Contents |
+| Path | Contents |
 |---|---|
 | `vendor/RamLang/` | Pinned generic language, checker, stack compiler, simulation, logic and DSL |
 | `NormANN/Source/Compiler/` | Local module linking, call certificates, oracle semantics, port-aware simulation and entry adapters |
 | `NormANN/Source/Algorithm/` | C-like function definitions and their module declarations only |
 | `NormANN/Source/Proof/` | Source contracts grouped like the algorithms, loop invariants and resource proofs |
 | `NormANN/Source/Tests/` | Small executable fixtures, diagnostics and call-layout regressions |
-| `NormANN/Source/{Programs,Bounds,Finish,BitSpace}.lean` | Final linkage, machine executions and public results |
+| `NormANN/Source/{Programs,Correctness}.lean`, `NormANN/{Finish,BitSpace}.lean` | Final linkage, machine executions and public results |
 
 For each routine, establish the following chain.
 
@@ -311,7 +311,7 @@ Initialize IDs, enqueue each root, call the tree routine and advance the forest 
 
 **Exit test.** A clean run checks all new and old modules. A changed call target or port fails a check even when the array has the same length. Reformatting source changes the report only as intended. The published assembly can be regenerated deterministically.
 
-**Completed.** [Inspection](NormANN/Source/Proof/Inspection.lean) proves `linked_sites` for the public images and checks every source body, stack call and spill, return, range, norm mark and adapter. [Negative tests](NormANN/Source/Tests/Inspection.lean) mutate both images. A stale listing was also rejected at byte one and restored. The audit checks the proof witnesses and both executable definitions. [Assembly](NormANN/Source/Assembly.lean) prints metadata at exact PCs. The migration export compares both pairs. The new images have 6,340 and 5,015 instructions, 112 and 94 calls including the adapters, and one norm site each at PC 76. Source remains 571 lines with the same budgets.
+**Completed.** [Inspection](NormANN/Source/Proof/Inspection.lean) proves `linked_sites` for the public images and checks every source body, stack call and spill, return, range, norm mark and adapter. [Negative tests](NormANN/Source/Tests/Inspection.lean) mutate both images. A stale listing was also rejected at byte one and restored. The audit checks the proof witnesses and both executable definitions. [Assembly](NormANN/Source/Assembly.lean) prints metadata at exact PCs. At M19 the migration export compared both pairs. M20 separates the legacy exporter. The new images have 6,340 and 5,015 instructions, 112 and 94 calls including the adapters, and one norm site each at PC 76. Source remains 571 lines with the same budgets.
 
 ### M20 · Switch the public entry points
 
@@ -320,6 +320,10 @@ Initialize IDs, enqueue each root, call the tree routine and advance the forest 
 - Verify from a fresh copy containing only the intended repository files. Clear any custom Lean paths. Bootstrap from the pinned dependencies with no other project checkout accessible. Run all checks, regenerate the exports twice and require a clean diff. Keep the last passing legacy version available until this succeeds.
 
 **Exit test.** A new reader can start from this repository alone, locate both source entry functions, inspect the shared helpers, reproduce the line report, build the proofs and regenerate the exact assembly certified by the public theorems.
+
+**Completed.** [`NormANN.verified` and `Shape.machines`](NormANN/Finish.lean) and [`Shape.standard_width`](NormANN/BitSpace.lean) now use the compiled pair. The committed [Build.asm](Build.asm) and [Query.asm](Query.asm) are the canonical listings. The [legacy proof](NormANN/Legacy.lean) and [separate exporter](legacy-extract.sh) reproduce the earlier pair. The [line report](source-lines.md) is unchanged at 367 shared, 159 Build-only and 45 Query-only lines, 571 combined. The public time, memory and accuracy bounds hold with `C = 2^55`. The chosen-width coefficient is `16384 + 6340 + 5015 = 27739`.
+
+A fresh filesystem with the pinned Lean toolchain, no custom `LEAN_PATH` and no access to another checkout fetched the locked dependencies and built the project. The [audit](Audit.lean) covered all 328 modules. Both regenerations of the listings matched the [digests](assembly.sha256) and left the checked files unchanged. The [reader's guide](README.md) links the [source and contracts](program-definitions.md), [theorem reference](theorem-statement.md) and [mathematical statements](mathematical-statements.md).
 
 ## Checks for every milestone
 

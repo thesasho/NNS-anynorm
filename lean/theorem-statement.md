@@ -1,6 +1,6 @@
 # What the Lean near-neighbor theorem says
 
-The main theorem is [`NormANN.verified`](NormANN/Finish.lean#L32). Its entire statement is [`NormANN.Target`](NormANN/Spec.lean#L162-L170). **Two fixed programs** must work for every allowed dimension, data set, norm and accurate oracle. For every preprocessing image, a returned ID must have distance at most $5R$. For each fixed legal query with a neighbor within distance one, the probability of returning an ID must be at least $99/100$. The distance, memory, time and probability requirements refer to the same executions.
+The main theorem is [`NormANN.verified`](NormANN/Finish.lean#L15). Its entire statement is [`NormANN.Target`](NormANN/Spec.lean#L162-L170). **Two fixed programs** must work for every allowed dimension, data set, norm and accurate oracle. For every preprocessing image, a returned ID must have distance at most $5R$. For each fixed legal query with a neighbor within distance one, the probability of returning an ID must be at least $99/100$. The distance, memory, time and probability requirements refer to the same executions.
 
 Start with the [mathematical statement](#mathematical-statement). The main checks are the [quantifiers](#main-statement), the [interface between Build and Query](#what-build-and-query-must-do), the [cost model](#execution-and-charges), and the [theorem with a concrete word width](#the-theorem-at-a-chosen-width).
 
@@ -14,8 +14,8 @@ Start with the [mathematical statement](#mathematical-statement). The main check
 | How are points, parameters and results passed? | [`encoded`](NormANN/Spec.lean#L98-L100), [`Shape.start`](NormANN/Spec.lean#L108-L116), [`Shape.Implements`](NormANN/Spec.lean#L133-L148) | [Encoding](#encoding-and-entry-state) |
 | Which events and resource limits are checked? | [`Exec`](NormANN/Spec.lean#L83-L91), [`Runs`](NormANN/Spec.lean#L93-L95), [`Shape.Fits`](NormANN/Spec.lean#L123-L128) | [Execution](#execution-and-charges) |
 | What does the polynomial bound mean? | [`Shape.Bounds`](NormANN/Spec.lean#L150-L158) | [Resource bounds](#public-resource-bounds) |
-| Which programs, precision and space formulas are used? | [`Shape.machines`](NormANN/Finish.lean#L11-L15), [`Shape.budget`](NormANN/Arena.lean#L28-L30) | [Concrete choices](#concrete-choices) |
-| What if space is measured in bits? | [`Shape.bit_space`](NormANN/BitSpace.lean#L64-L66), [`Shape.standard_width`](NormANN/BitSpace.lean#L104-L114) | [Bit space](#counting-bits) |
+| Which programs, precision and space formulas are used? | [`Shape.machines`](NormANN/Finish.lean#L7-L11), [`Shape.budget`](NormANN/Arena.lean#L28-L30) | [Concrete choices](#concrete-choices) |
+| What if space is measured in bits? | [`Shape.bit_space`](NormANN/BitCost.lean#L64-L66), [`Shape.standard_width`](NormANN/BitSpace.lean#L12-L22) | [Bit space](#counting-bits) |
 
 **Scope.** The first part expands the repository definitions needed to read `verified`, including the vendored instruction semantics and finite probability law. The second part states the concrete guarantees. The [program appendix](program-definitions.md) supplies the remaining definitions for the two named instruction arrays. Abstract trees, convergence lemmas, simulation relations and the conditional reduction belong to the proof. None is a hypothesis of `verified`.
 
@@ -43,11 +43,11 @@ For every indexed $P\in G_B^n$ and every allowed encoding of it in ordinary memo
 * For every $\rho$ and every $q\in G_B$, if $A_\rho(q)=i$, then $N(q-P_i)\le5R$.
 * For each fixed $q\in G_B$ with $\min_i N(q-P_i)\le1$, the probability over a [uniform build image](vendor/Probability/Finite.lean#L14-L18) that $A_\rho(q)\ne\bot$ is at least $99/100$.
 
-Let $D=(2dk)^C$. The [resource inequalities](NormANN/Spec.lean#L150-L158) bound Build steps, ordinary words and random address range each by $n^{1+\varepsilon}D$, Query steps by $n^\varepsilon D$, and Query ordinary words by $K+D$. Each phase has a call limit at most its step limit. The [fit conditions](NormANN/Spec.lean#L123-L128) cover the code and memory regions, including $K$ within the Build space. Finally $5R\le C\varepsilon^{-2}\ln(2d)$. These are limits on individual runs. The separate [chosen-width theorem](NormANN/BitSpace.lean#L104-L114) states the space bound in bits.
+Let $D=(2dk)^C$. The [resource inequalities](NormANN/Spec.lean#L150-L158) bound Build steps, ordinary words and random address range each by $n^{1+\varepsilon}D$, Query steps by $n^\varepsilon D$, and Query ordinary words by $K+D$. Each phase has a call limit at most its step limit. The [fit conditions](NormANN/Spec.lean#L123-L128) cover the code and memory regions, including $K$ within the Build space. Finally $5R\le C\varepsilon^{-2}\ln(2d)$. These are limits on individual runs. The separate [chosen-width theorem](NormANN/BitSpace.lean#L12-L22) states the space bound in bits.
 
 ## Main statement
 
-[`NormANN.verified` · Finish.lean L32](NormANN/Finish.lean#L32) · [`NormANN.Target` · Spec.lean L162–170](NormANN/Spec.lean#L162-L170)
+[`NormANN.verified` · Finish.lean L15](NormANN/Finish.lean#L15) · [`NormANN.Target` · Spec.lean L162–170](NormANN/Spec.lean#L162-L170)
 
 ```lean
 theorem verified : Target
@@ -705,13 +705,9 @@ The [capacity conditions](NormANN/Spec.lean#L123-L128) additionally bound $K$ by
 
 ## Concrete choices
 
-[`Target`](NormANN/Spec.lean#L162-L170) quantifies over a program pair and two functions. The [witnesses supplied for `verified`](NormANN/Finish.lean#L32-L35) are [`Asm.buildProgram`](NormANN/BuildCode.lean#L8), [`Asm.queryProgram`](NormANN/QueryCode.lean#L9), [`oracleBits`](NormANN/Reduction.lean#L9), [`Shape.budget`](NormANN/Arena.lean#L28-L30) and
-$$
-C_{\rm target}=2^{55}+m_B+m_Q,
-$$
-where $m_B,m_Q$ are the sizes of the two instruction arrays. The [assembly audit](Audit.lean#L26-L35) checks $m_B=7{,}441{,}672$ and $m_Q=4{,}913{,}880$. They are **static program lengths**. Neither is a bound on the number of executed instructions.
+The [witnesses for `NormANN.verified`](NormANN/Source/Correctness.lean#L33-L34) are [`Source.buildProgram`](NormANN/Source/Proof/BuildImage.lean#L10-L12), [`Source.queryProgram`](NormANN/Source/Proof/QueryImage.lean#L10-L12), [`oracleBits`](NormANN/Reduction.lean#L9), [`Shape.budget`](NormANN/Arena.lean#L28-L30) and $C_{\rm target}=2^{55}$. [`Source.uniform`](NormANN/Source/Correctness.lean#L20-L31) proves the bounds for this choice.
 
-[All definitions of the generated programs](program-definitions.md) are given separately. Their entry points are [`Asm.buildBody`](NormANN/BuildCode.lean#L7) and [`Asm.queryBody`](NormANN/QueryCode.lean#L8) wrapped by [`Asm.program`](NormANN/Launch.lean#L78-L79), which includes startup and result delivery. The following concrete statements let a reader inspect the parameters and bounds without expanding the programs.
+The [Build](Build.asm) and [Query](Query.asm) arrays have static lengths $m_B=6340$ and $m_Q=5015$. The [audit](Audit.lean) checks their links to the source and the public proofs. The [program appendix](program-definitions.md) follows [`build`](NormANN/Source/Algorithm/Build.lean) and [`query`](NormANN/Source/Algorithm/Query.lean) through stack compilation and the entry adapters. The time bounds count the instructions executed on a run, including call setup, stack operations, returns and oracle requests.
 
 ### Local precision and repetition counts
 
@@ -836,9 +832,11 @@ def Legal (P : Fin s.n → Tuple s.d) := ∀ i, InBox (2*s.B) (P i)
 
 `bits` is $\lceil\log_2(2ndk)\rceil$. `Room` is the internal sufficient width condition $16384\,\mathrm{bits}\le w$. `Legal` abbreviates the pointwise coordinate restriction in [`Target`](NormANN/Spec.lean#L162-L170).
 
-[`NormANN.Shape.machines` · Finish.lean L11–15](NormANN/Finish.lean#L11-L15)
+[`NormANN.Shape.machines` · Finish.lean L7–11](NormANN/Finish.lean#L7-L11)
 
 ```lean
+open Source
+
 theorem Shape.machines (s : Shape) (hw : s.Room)
     (pb : buildProgram.code.size ≤ s.w) (pq : queryProgram.code.size ≤ s.w)
     (N : John s.d) (a : Tuple s.d → ℤ) (ha : Accurate N (oracleBits s.d s.k) a)
@@ -868,7 +866,7 @@ The second adds $\varepsilon<1$ and applies to every natural $C\ge2^{55}$. It gi
 
 ## Counting bits
 
-[`NormANN.Shape.allWords` · BitSpace.lean L8](NormANN/BitSpace.lean#L8) · [`NormANN.Shape.bit_space` · BitSpace.lean L64–66](NormANN/BitSpace.lean#L64-L66)
+[`NormANN.Shape.allWords` · BitCost.lean L8](NormANN/BitCost.lean#L8) · [`NormANN.Shape.bit_space` · BitCost.lean L64–66](NormANN/BitCost.lean#L64-L66)
 
 ```lean
 def allWords := s.space true + s.space false + randomWords s.n s.d s.k + 16
@@ -878,7 +876,7 @@ theorem bit_space {ε : ℝ} (he : 0 < ε) (hk : s.k = ⌈2/ε⌉₊)
     ((s.allWords*s.w:ℕ):ℝ) ≤ (s.B+C:ℝ)*((s.n:ℝ)^(1+ε)*((2*s.d:ℝ)*s.k)^4096)
 ```
 
-`allWords` is a conservative sum of both ordinary memory limits, the complete **reserved** random prefix and 16 registers. It counts the retained region twice. With $A$ denoting this sum, [`Shape.bit_space`](NormANN/BitSpace.lean#L64-L66) states for any natural $C$ that
+`allWords` is a conservative sum of both ordinary memory limits, the complete **reserved** random prefix and 16 registers. It counts the retained region twice. With $A$ denoting this sum, [`Shape.bit_space`](NormANN/BitCost.lean#L64-L66) states for any natural $C$ that
 $$
 0<\varepsilon,\quad k=\lceil 2/\varepsilon\rceil,\quad
 w\le B+C\lceil\log_2(2ndk)\rceil
@@ -890,31 +888,23 @@ This is an **upper** condition on $w$, distinct from the lower bound in [`Target
 
 ## The theorem at a chosen width
 
-[`NormANN.Shape.standard` · BitSpace.lean L78–93](NormANN/BitSpace.lean#L78-L93)
+[`NormANN.Shape.standard` · BitSpace.lean L6–8](NormANN/BitSpace.lean#L6-L8)
 
 ```lean
+open Source
+
 noncomputable def standard {n d B : ℕ} (hn : 0 < n) (hd : 0 < d) (hB : 0 < B)
-    {ε : ℝ} (he : 0 < ε) (he' : ε < 1) : Shape where
-  n := n
-  d := d
-  k := ⌈2/ε⌉₊
-  B := B
-  w := max B (max buildProgram.code.size (max queryProgram.code.size
-    (16384*Nat.clog 2 (2*n*d*⌈2/ε⌉₊))))
-  hn := hn
-  hd := hd
-  hk := ‹proof›
-  hB := hB
-  bw := ‹proof›
+    {ε : ℝ} (he : 0 < ε) (he' : ε < 1) : Shape :=
+  Source.standard hn hd hB he he'
 ```
 
-The inputs to this construction are arbitrary positive integers $n,d,B$ and a real $0<\varepsilon<1$, with evidence of those inequalities. It chooses $k=\lceil2/\varepsilon\rceil$ and
+The [specialization to these two programs](NormANN/Source/Correctness.lean#L36-L38) uses [`Shape.standardFor`](NormANN/StandardWidth.lean#L6-L21). Its inputs are arbitrary positive integers $n,d,B$ and a real $0<\varepsilon<1$, with evidence of those inequalities. It chooses $k=\lceil2/\varepsilon\rceil$ and
 $$
 w=\max\{B,m_B,m_Q,16384\lceil\log_2(2ndk)\rceil\}.
 $$
-The two omitted field proofs certify $k\ge2$ and $B\le w$. There is no additional bound on $B$. This choice is part of the mathematical statement. The [programs receive these integers as parameters](NormANN/Spec.lean#L108-L116).
+There is no additional bound on $B$. This choice is part of the mathematical statement. The [programs receive these integers as parameters](NormANN/Spec.lean#L108-L116).
 
-[`NormANN.Shape.standard_width` · BitSpace.lean L104–114](NormANN/BitSpace.lean#L104-L114)
+[`NormANN.Shape.standard_width` · BitSpace.lean L12–22](NormANN/BitSpace.lean#L12-L22)
 
 ```lean
 theorem standard_width {n d B : ℕ} (hn : 0 < n) (hd : 0 < d) (hB : 0 < B)
@@ -930,17 +920,17 @@ theorem standard_width {n d B : ℕ} (hn : 0 < n) (hd : 0 < d) (hB : 0 < B)
       v.Implements buildProgram queryProgram (oracleBits d v.k) v.budget N a P
 ```
 
-For that shape, let $C_w=16384+m_B+m_Q$. The [conjunction in `standard_width`](NormANN/BitSpace.lean#L106-L114) gives all of the following together.
+For that shape, let $C_w=16384+m_B+m_Q=27739$. The [conjunction in `standard_width`](NormANN/BitSpace.lean#L14-L22) gives all of the following together.
 
 | Conclusion | Statement | Source |
 |---|---|---|
-| Width | $w\le B+C_w\lceil\log_2(2ndk)\rceil$ | [Line 108](NormANN/BitSpace.lean#L108) |
-| Combined bit count | $Aw\le(B+C_w)n^{1+\varepsilon}(2dk)^{4096}$ | [Line 109](NormANN/BitSpace.lean#L109) |
-| Oracle precision | $1\le b\le992\lceil\log_2(2dk)\rceil$ | [Line 110](NormANN/BitSpace.lean#L110) |
-| Time, space and approximation | [`Shape.Bounds`](NormANN/Spec.lean#L150-L158) with $C=2^{55}$ | [Line 111](NormANN/BitSpace.lean#L111) |
-| End-to-end guarantee | [`Shape.Implements`](NormANN/Spec.lean#L133-L148) for the concrete programs, every admissible $N,a$ and every legal $P$ | [Lines 112–114](NormANN/BitSpace.lean#L112-L114) |
+| Width | $w\le B+C_w\lceil\log_2(2ndk)\rceil$ | [Line 16](NormANN/BitSpace.lean#L16) |
+| Combined bit count | $Aw\le(B+C_w)n^{1+\varepsilon}(2dk)^{4096}$ | [Line 17](NormANN/BitSpace.lean#L17) |
+| Oracle precision | $1\le b\le992\lceil\log_2(2dk)\rceil$ | [Line 18](NormANN/BitSpace.lean#L18) |
+| Time, space and approximation | [`Shape.Bounds`](NormANN/Spec.lean#L150-L158) with $C=2^{55}$ | [Line 19](NormANN/BitSpace.lean#L19) |
+| End-to-end guarantee | [`Shape.Implements`](NormANN/Spec.lean#L133-L148) for the concrete programs, every admissible $N,a$ and every legal $P$ | [Lines 20–22](NormANN/BitSpace.lean#L20-L22) |
 
-Three constants have different roles. $C_{\rm target}$ is the [witness for the existential theorem](NormANN/Finish.lean#L32-L35). $C_w$ controls the width and bit count in the [chosen-width statement](NormANN/BitSpace.lean#L106-L109). The value $2^{55}$ is the [argument to `Bounds` in that statement](NormANN/BitSpace.lean#L111). The chosen-width statement directly supplies the concrete guarantees at its specified width.
+Both the [existential theorem](NormANN/Source/Correctness.lean#L33-L34) and the [chosen-width bounds](NormANN/BitSpace.lean#L19) use $2^{55}$. The smaller $C_w$ controls the [width and combined bit count](NormANN/BitSpace.lean#L14-L17) for the specified width.
 
 ## Assumptions to check against the intended result
 
@@ -949,10 +939,10 @@ Three constants have different roles. $C_{\rm target}$ is the [witness for the e
 | Geometry | Supplied coordinates satisfy the two Euclidean comparisons and norm laws | [`John`](NormANN/Spec.lean#L11-L17) |
 | Precision | One fixed accurate integer oracle for both phases, with unit cost per request | [`Accurate`](NormANN/Spec.lean#L26-L27), [`tick`](NormANN/Spec.lean#L61-L64), [`Exec`](NormANN/Spec.lean#L83-L91) |
 | Input representation | Shared finite dyadic grid, $1\le B\le w$, inclusive endpoints, indexed duplicates allowed | [`Shape`](NormANN/Spec.lean#L32-L42), [`InBox`](NormANN/Spec.lean#L24), [`encoded`](NormANN/Spec.lean#L98-L100) |
-| Word width | Enough bits for coordinates and addressing as well as local precision | [`Target`](NormANN/Spec.lean#L162-L170), [`Shape.standard`](NormANN/BitSpace.lean#L78-L93) |
+| Word width | Enough bits for coordinates and addressing as well as local precision | [`Target`](NormANN/Spec.lean#L162-L170), [`Shape.standard`](NormANN/BitSpace.lean#L6-L8) |
 | Query success | Probability at least $99/100$ separately for each fixed promised query | [Completeness](NormANN/Spec.lean#L147-L148) |
 | Failure and off-promise behavior | Zero is allowed. Every nonzero reported answer must meet the distance threshold | [Response and soundness](NormANN/Spec.lean#L143-L146) |
 | Persistence | Only an initial prefix of ordinary memory must persist. The query cannot write there or read randomness | [`Shape.Implements`](NormANN/Spec.lean#L133-L148), [`Permitted`](NormANN/Spec.lean#L72-L76), [`Shape.Fits`](NormANN/Spec.lean#L123-L128) |
-| Cost | Per-run word-RAM bounds, separate bit-space bound at the chosen width, caller supplies encoded inputs | [`Runs`](NormANN/Spec.lean#L93-L95), [`Shape.Bounds`](NormANN/Spec.lean#L150-L158), [`Shape.standard_width`](NormANN/BitSpace.lean#L104-L114) |
+| Cost | Per-run word-RAM bounds, separate bit-space bound at the chosen width, caller supplies encoded inputs | [`Runs`](NormANN/Spec.lean#L93-L95), [`Shape.Bounds`](NormANN/Spec.lean#L150-L158), [`Shape.standard_width`](NormANN/BitSpace.lean#L12-L22) |
 
-The [program appendix](program-definitions.md) completes the definition list for [`Shape.machines`](NormANN/Finish.lean#L11-L15) and [`Shape.standard_width`](NormANN/BitSpace.lean#L104-L114).
+The [program appendix](program-definitions.md) completes the definition list for [`Shape.machines`](NormANN/Finish.lean#L7-L11) and [`Shape.standard_width`](NormANN/BitSpace.lean#L12-L22).

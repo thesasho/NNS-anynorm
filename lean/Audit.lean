@@ -5,7 +5,7 @@ import Lean.Util.Path
 /-! Run with `./check.sh`. The proof checks are independent of the two
     code generation tests below. -/
 
-open NormANN NormANN.Asm
+open NormANN
 
 example : Target := verified
 example : Target := Source.verified
@@ -17,8 +17,6 @@ example : Target := Source.verified
 
 #print axioms NormANN.verified
 #print axioms NormANN.Shape.standard_width
-#print axioms NormANN.Asm.buildProgram
-#print axioms NormANN.Asm.queryProgram
 
 open Lean in
 run_cmd do
@@ -28,8 +26,13 @@ run_cmd do
   for name in [``Source.buildProgram, ``Source.queryProgram, ``Source.uniform] do
     unless body.getUsedConstants.contains name do
       throwError "Source.verified does not use {name}"
+  for (publicName, sourceName) in [(``verified, ``Source.verified), (``Shape.machines, ``Source.machines),
+      (``Shape.standard_width, ``Source.standard_width)] do
+    let some decl := (← getEnv).find? publicName | throwError "missing {publicName}"
+    unless decl.value?.any (fun e => e.getUsedConstants.contains sourceName) do
+      throwError "{publicName} does not use {sourceName}"
   let common := [``propext, ``Quot.sound]
-  for name in [``buildProgram, ``queryProgram, ``Source.buildSource, ``Source.querySource,
+  for name in [``Asm.buildProgram, ``Asm.queryProgram, ``Source.buildSource, ``Source.querySource,
       ``Source.buildProgram, ``Source.queryProgram,
       ``Source.Tests.Frontend.compiled, ``Source.Tests.Calls.image, ``Source.Tests.Oracle.program] do
     for ax in ← collectAxioms name do
@@ -59,14 +62,3 @@ run_cmd do
 
 #eval Source.Inspection.build.check
 #eval Source.Inspection.query.check
-
-/-- Force assembly of the actual instruction array and check the final halt.
-    The guard is a regression test for code generation, outside the proof. -/
-def checkEntry (p : NormANN.Program) (expected : ℕ) : IO Unit := do
-  unless p.code.size == expected && p.code[expected-1]? == some .halt &&
-      !isPort p (expected-1) do
-    throw <| IO.userError s!"Unexpected program layout, size {p.code.size}"
-  IO.println s!"Assembled {p.code.size} instructions"
-
-#eval checkEntry buildProgram 7441672
-#eval checkEntry queryProgram 4913880

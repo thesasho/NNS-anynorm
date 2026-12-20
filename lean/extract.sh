@@ -4,11 +4,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="${ELAN_HOME:-$HOME/.elan}/bin:$PATH"
 
-if [[ ${1:-} == --source-only ]]; then
-  shift
-else
-  ./legacy-extract.sh "$@"
-fi
 case "${1:-}" in
   ""|--check) ;;
   *) echo "usage: $0 [--check]" >&2; exit 2 ;;
@@ -22,21 +17,19 @@ import NormANN.Source.Assembly
 open NormANN.Source
 #eval show IO Unit from do
   let some out ← IO.getEnv "ASSEMBLY_DIR" | throw <| IO.userError "Missing output directory"
-  Assembly.dump Inspection.build out "SourceBuild.asm"
-  Assembly.dump Inspection.query out "SourceQuery.asm"
+  Assembly.dump Inspection.build out "Build.asm"
+  Assembly.dump Inspection.query out "Query.asm"
 LEAN
 
 if [[ ${1:-} == --check ]]; then
-  # A clean checkout needs only the committed digests. Also catch stale local listings.
-  (cd "$out" && sha256sum --check -) < source-assembly.sha256
-  for file in SourceBuild.asm SourceQuery.asm; do
-    if [[ -e $file ]]; then
-      cmp "$file" "$out/$file"
-      echo "$file matches the Lean export."
-    fi
+  # Verify the fresh bytes and both checked-in listings.
+  (cd "$out" && sha256sum --check -) < assembly.sha256
+  for file in Build.asm Query.asm; do
+    cmp "$file" "$out/$file"
+    echo "$file matches the Lean export."
   done
 else
-  for file in SourceBuild.asm SourceQuery.asm; do
+  for file in Build.asm Query.asm; do
     mv "$out/$file" "$file"
   done
 fi

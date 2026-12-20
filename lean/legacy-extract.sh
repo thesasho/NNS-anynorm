@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Print the two programs used by NormANN.Shape.machines, one instruction per PC.
+# Print the two programs used by NormANN.Legacy.machines, one instruction per PC.
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="${ELAN_HOME:-$HOME/.elan}/bin:$PATH"
@@ -9,12 +9,12 @@ case "${1:-}" in
   *) echo "usage: $0 [--check]" >&2; exit 2 ;;
 esac
 
-lake build NormANN.Finish
+lake build NormANN.Legacy
 out=$(mktemp -d .lake/assembly.XXXXXXXX)
 trap 'rm -rf "$out"' EXIT
 
 ASSEMBLY_DIR="$out" lake env lean -DwarningAsError=true --stdin <<'LEAN'
-import NormANN.Finish
+import NormANN.Legacy
 open NormANN NormANN.Asm WordRam
 
 def regText (r : R) := "r" ++ toString r.val
@@ -97,15 +97,15 @@ LEAN
 
 if [[ ${1:-} == --check ]]; then
   # A clean checkout needs only the committed digests. Also catch stale local listings.
-  (cd "$out" && sha256sum --check -) < assembly.sha256
+  (cd "$out" && sha256sum --check -) < legacy/assembly.sha256
   for file in Build.asm Query.asm; do
-    if [[ -e $file ]]; then
-      cmp "$file" "$out/$file"
+    if [[ -e legacy/$file ]]; then
+      cmp "legacy/$file" "$out/$file"
       echo "$file matches the Lean export."
     fi
   done
 else
   for file in Build.asm Query.asm; do
-    mv "$out/$file" "$file"
+    mv "$out/$file" "legacy/$file"
   done
 fi
