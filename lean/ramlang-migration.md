@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M15 are complete. M16 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M16 are complete. M17 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -33,7 +33,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M13 | Complete compiled Query and its machine theorem | M12 |
 | [x] | M14 | Stable ID filtering and split selection | M11, M12 |
 | [x] | M15 | Sampling and capped node construction | M14 |
-| [ ] | M16 | Pending jobs and iterative tree construction | M15 |
+| [x] | M16 | Pending jobs and iterative tree construction | M15 |
 | [ ] | M17 | Complete compiled Build and its machine theorem | M13, M16 |
 | [ ] | M18 | Uniform resource bounds and both end-to-end theorems | M13, M17 |
 | [ ] | M19 | Audit, source report and assembly export for the new pair | M18 |
@@ -277,6 +277,8 @@ Implement the local mask, selector decoding, sample copy, candidate test and bou
 - [ ] Implement a single depth-first work loop over the pending records. Reuse the induction behind [GrowCode](NormANN/GrowCode.lean). Prove completion at the incoming continuation and establish `Placed` for `Setup.grow`.
 
 **Exit test.** Include empty jobs, singleton, failed candidate selection, center, cut and nested sibling cases. Prove the reservation of `max(1,4s−1)` records for a job of size `s`. Use the disjoint child lists to bound work by a polynomial in `d,k` times `((3t+1)s+1)` at remaining height `t`. No call chain grows with tree depth.
+
+**Completed.** [Tree](NormANN/Source/Algorithm/Tree.lean) adds 55 Build lines (499 Build, 412 Query, 544 combined). `Build.fork_run`, `Build.combine` and `Build.grow_run` verify five-word jobs, the alternating buffers, sibling preservation, the shared next-depth cursor and `Placed` on return to the incoming continuation. The existing `quota` and `cap_children` bound the reservation. `grow_price` charges the two disjoint children, and the whole loop needs 308 stack words independently of depth. Replays include empty, singleton, exhausted, nested center and selected cut jobs. Public budgets are unchanged.
 
 ### M17 · Certify Build and assemble the complete source pair
 
