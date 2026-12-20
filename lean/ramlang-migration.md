@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M14 are complete. M15 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M15 are complete. M16 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -32,7 +32,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M12 | Shared retained-index representation and Query path | M11 |
 | [x] | M13 | Complete compiled Query and its machine theorem | M12 |
 | [x] | M14 | Stable ID filtering and split selection | M11, M12 |
-| [ ] | M15 | Sampling and capped node construction | M14 |
+| [x] | M15 | Sampling and capped node construction | M14 |
 | [ ] | M16 | Pending jobs and iterative tree construction | M15 |
 | [ ] | M17 | Complete compiled Build and its machine theorem | M13, M16 |
 | [ ] | M18 | Uniform resource bounds and both end-to-end theorems | M13, M17 |
@@ -267,6 +267,8 @@ Implement one stable filtering loop for the center remainder and both cut sides.
 Implement the local mask, selector decoding, sample copy, candidate test and bounded retry loop. Use [Random](NormANN/Random.lean) for the exact addresses. Preserve the original coupling of one center and cut anchor per attempt, depth-shared blocks, and separate tree blocks. Account for reserved but unread draws after early exit.
 
 **Exit test.** For every fixed random image, match `Setup.node` exactly. Prove the random-address bound and the write regions on both success and rejection. Cover an out-of-range selector, success on the first and last attempt, and full exhaustion. The Build result on exhaustion is an algorithmic failure record. Stack exhaustion must be impossible on admissible inputs.
+
+**Completed.** [Sampling](NormANN/Source/Algorithm/Sample.lean) adds 33 Build lines (444 Build, 412 Query, 489 combined). `Build.copy_run`, `Build.draw_run` and `Build.sample_run` use `BlockAt` for the entire reservation and prove the exact first successful rule or failure for every image. A valid draw uses the same anchor for both tests. The stack maximum through `sample_node` is 287 words. Replays check the actual random addresses for invalid selectors, rejection, first and last hits, and exhaustion. Public budgets are unchanged.
 
 ### M16 · Verify one tree and its pending jobs
 

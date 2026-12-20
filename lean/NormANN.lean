@@ -70,3 +70,4 @@ import NormANN.Source.Tests.Query
 import NormANN.Source.Tests.Mixed
 import NormANN.Source.Proof.Choose
 import NormANN.Source.Tests.Filter
+import NormANN.Source.Tests.SampleNode
