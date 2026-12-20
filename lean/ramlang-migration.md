@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M12 are complete. M13 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M13 are complete. M14 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -30,7 +30,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M10 | Objective, stencil and one gradient attempt | M09 |
 | [x] | M11 | Retries, iteration, projection and cut evaluation | M10 |
 | [x] | M12 | Shared retained-index representation and Query path | M11 |
-| [ ] | M13 | Complete compiled Query and its machine theorem | M12 |
+| [x] | M13 | Complete compiled Query and its machine theorem | M12 |
 | [ ] | M14 | Stable ID filtering and split selection | M11, M12 |
 | [ ] | M15 | Sampling and capped node construction | M14 |
 | [ ] | M16 | Pending jobs and iterative tree construction | M15 |
@@ -251,6 +251,8 @@ Implement one iterative path function. Prove its invariant against [`Setup.searc
 Implement the forest loop and return on the first hit. Charge the complete traversal when every tree fails. Link the common functions and Query with the M07 adapter. Prove `Source.query_machine` with the input and output guarantees of [`Asm.query_machine`](NormANN/QueryCode.lean).
 
 **Exit test.** For any correctly placed index of the required depth, any valid query, arbitrary scratch and any random image, the compiled program returns the ID specified by `Setup.query` or zero. Prove no random reads, protection of every word below `K`, and a work bound of startup plus `F` times the path bound. Test the last possible hit and all misses. As an integration check, compose **old Build with new Query** using the shared representation.
+
+**Completed.** [Query](NormANN/Source/Algorithm/Query.lean) adds 17 lines (367 shared, 45 Query-only, 412 combined). `Query.lookup_run`, `Query.entry_run`, `Source.query_machine` and `Tests.old_build_new_query` certify the first-hit forest, the linked program and composition through any relocated scratch. Machine tests cover the last hit and all misses. The checked stack maximum is 244 words. The public budgets are unchanged.
 
 ### M14 · Verify stable filtering and candidate selection
 

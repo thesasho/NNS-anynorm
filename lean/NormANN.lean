@@ -66,3 +66,5 @@ import NormANN.Source.Tests.Distance
 import NormANN.Source.Tests.Objective
 import NormANN.Source.Tests.Solver
 import NormANN.Source.Tests.Path
+import NormANN.Source.Tests.Query
+import NormANN.Source.Tests.Mixed
