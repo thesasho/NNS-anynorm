@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M17 are complete. M18 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M18 are complete. M19 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -35,7 +35,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M15 | Sampling and capped node construction | M14 |
 | [x] | M16 | Pending jobs and iterative tree construction | M15 |
 | [x] | M17 | Complete compiled Build and its machine theorem | M13, M16 |
-| [ ] | M18 | Uniform resource bounds and both end-to-end theorems | M13, M17 |
+| [x] | M18 | Uniform resource bounds and both end-to-end theorems | M13, M17 |
 | [ ] | M19 | Audit, source report and assembly export for the new pair | M18 |
 | [ ] | M20 | Switch the public programs and verify a clean checkout | M19 |
 
@@ -299,6 +299,8 @@ Initialize IDs, enqueue each root, call the tree routine and advance the forest 
 - Build time, peak words and random extent at most `n^(1+ε) (2dk)^C`. Query time at most `n^ε (2dk)^C` and Query memory at most `K + (2dk)^C`.
 - Approximation `O(ε⁻² log(2d))`, soundness for every returned ID, and success probability at least `99/100` for each fixed promised query. This is a worst-case execution bound with a probability guarantee for the answer.
 - Uniform programs, `O(log(2dk))` oracle precision and sufficient width `w ≥ max(B, C ceil(log₂(2ndk)))` for a fixed constant. No runtime dependence on an unbounded `B` or `w`. The chosen-width theorem also accounts for the combined memory in bits.
+
+**Completed.** [Correctness](NormANN/Source/Correctness.lean) proves `Source.machines`, the explicit `Source.uniform` statement with `C = 2^55`, `Source.verified` and `Source.standard_width`. The shared width and bit-cost lemmas charge both RAM images and randomness, with the actual linked code sizes in the chosen width. The executable axiom gate now includes both linked programs. No algorithm changes (571 distinct lines) and no increase to the public budgets.
 
 ### M19 · Audit and export the source implementation
 
