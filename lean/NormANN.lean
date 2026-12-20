@@ -72,3 +72,4 @@ import NormANN.Source.Proof.Choose
 import NormANN.Source.Tests.Filter
 import NormANN.Source.Tests.SampleNode
 import NormANN.Source.Tests.Tree
+import NormANN.Source.Tests.Pair

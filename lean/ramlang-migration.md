@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M16 are complete. M17 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M17 are complete. M18 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -34,7 +34,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M14 | Stable ID filtering and split selection | M11, M12 |
 | [x] | M15 | Sampling and capped node construction | M14 |
 | [x] | M16 | Pending jobs and iterative tree construction | M15 |
-| [ ] | M17 | Complete compiled Build and its machine theorem | M13, M16 |
+| [x] | M17 | Complete compiled Build and its machine theorem | M13, M16 |
 | [ ] | M18 | Uniform resource bounds and both end-to-end theorems | M13, M17 |
 | [ ] | M19 | Audit, source report and assembly export for the new pair | M18 |
 | [ ] | M20 | Switch the public programs and verify a clean checkout | M19 |
@@ -285,6 +285,8 @@ Implement the local mask, selector decoding, sample copy, candidate test and bou
 Initialize IDs, enqueue each root, call the tree routine and advance the forest cursor. Link the actual Build image. Use the random-image equations of [BuildForest](NormANN/BuildForest.lean) and the resource argument of [BuildCost](NormANN/BuildCost.lean).
 
 **Exit test.** Prove `Source.build_machine` against the [existing machine specification](NormANN/BuildCode.lean) for every allowed input and random image. Preserve input data and completed trees. Show the exact `Indexed` relation for `Setup.build`, the returned length `K` and the charged work and space bounds. Compose new Build with old Query and then both new programs after arbitrary replacement of memory outside the retained prefix, subject to loading the query. Publish the first complete line report and review duplicate source.
+
+**Completed.** [Build](NormANN/Source/Algorithm/Build.lean) adds 27 lines. The [line report and review](source-lines.md) records 367 shared, 159 Build-only and 45 Query-only lines (526 Build, 412 Query, 571 combined). `Build.tree_run`, `Build.entry_run`, `Build.build_time` and `Source.build_machine` establish `Indexed` for the fixed random image, returned `K`, 345 stack words and unchanged public bounds. [Mixed](NormANN/Source/Tests/Mixed.lean) checks both combinations and the compiled pair. The [singleton replay](NormANN/Source/Tests/Pair.lean) uses full tuning and replaces all nonretained memory before Query.
 
 ### M18 · Recover the public theorems for the compiled pair
 
