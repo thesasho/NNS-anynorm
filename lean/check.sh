@@ -18,4 +18,6 @@ find . -path ./.lake -prune -o -name '*.lean' -exec awk '
 
 "${lake_cmd[@]}" --wfail build
 "${lake_cmd[@]}" env lean -DwarningAsError=true Audit.lean
+./source-report.sh
+./extract.sh --source-only --check
 echo "NormANN build and audit passed."

@@ -2,7 +2,7 @@
 
 **Goal.** A reader can follow Build and Query in a short, shared C-like source tree. Lean proves that those exact sources compile to two fixed 16-register programs satisfying [`NormANN.Target`](NormANN/Spec.lean) and the [chosen-width theorem](NormANN/BitSpace.lean). Every function invocation uses a real frame in ordinary word-RAM memory. There is no inlining.
 
-**Status.** M00–M18 are complete. M19 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
+**Status.** M00–M19 are complete. M20 is next. Paths in this plan are relative to `lean/`. Proposed file and theorem names describe deliverables. The current public programs remain [`Asm.buildProgram`](NormANN/BuildCode.lean) and [`Asm.queryProgram`](NormANN/QueryCode.lean) through M19.
 
 ## What counts as success
 
@@ -36,7 +36,7 @@ Start each item from a passing tree. Tick a box only after its exit test and the
 | [x] | M16 | Pending jobs and iterative tree construction | M15 |
 | [x] | M17 | Complete compiled Build and its machine theorem | M13, M16 |
 | [x] | M18 | Uniform resource bounds and both end-to-end theorems | M13, M17 |
-| [ ] | M19 | Audit, source report and assembly export for the new pair | M18 |
+| [x] | M19 | Audit, source report and assembly export for the new pair | M18 |
 | [ ] | M20 | Switch the public programs and verify a clean checkout | M19 |
 
 ## Source and proof organization
@@ -310,6 +310,8 @@ Initialize IDs, enqueue each root, call the tree routine and advance the forest 
 - Run the line report, diagnostics, source contract fixtures and small linked examples from `check.sh`. Add a byte comparison for the selected assembly exports. Exercise stale output, a missing function, a redirected call, a missing port and insufficient stack as negative cases. Keep full-scale solver verification symbolic because even minimum tuning can require enormous runs.
 
 **Exit test.** A clean run checks all new and old modules. A changed call target or port fails a check even when the array has the same length. Reformatting source changes the report only as intended. The published assembly can be regenerated deterministically.
+
+**Completed.** [Inspection](NormANN/Source/Proof/Inspection.lean) proves `linked_sites` for the public images and checks every source body, stack call and spill, return, range, norm mark and adapter. [Negative tests](NormANN/Source/Tests/Inspection.lean) mutate both images. A stale listing was also rejected at byte one and restored. The audit checks the proof witnesses and both executable definitions. [Assembly](NormANN/Source/Assembly.lean) prints metadata at exact PCs. The migration export compares both pairs. The new images have 6,340 and 5,015 instructions, 112 and 94 calls including the adapters, and one norm site each at PC 76. Source remains 571 lines with the same budgets.
 
 ### M20 · Switch the public entry points
 

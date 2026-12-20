@@ -22,6 +22,12 @@ example : Target := Source.verified
 
 open Lean in
 run_cmd do
+  -- Check the actual existential witnesses, independently of the public aliases.
+  let some proof := (← getEnv).find? ``Source.verified | throwError "missing source theorem"
+  let some body := proof.value? | throwError "missing witness proof"
+  for name in [``Source.buildProgram, ``Source.queryProgram, ``Source.uniform] do
+    unless body.getUsedConstants.contains name do
+      throwError "Source.verified does not use {name}"
   let common := [``propext, ``Quot.sound]
   for name in [``buildProgram, ``queryProgram, ``Source.buildSource, ``Source.querySource,
       ``Source.buildProgram, ``Source.queryProgram,
@@ -50,6 +56,9 @@ run_cmd do
         throwError "{mod} uses an unexpected axiom {ax}"
     count := count + 1
   logInfo m!"Checked the axioms of all declarations in {count} project modules"
+
+#eval Source.Inspection.build.check
+#eval Source.Inspection.query.check
 
 /-- Force assembly of the actual instruction array and check the final halt.
     The guard is a regression test for code generation, outside the proof. -/

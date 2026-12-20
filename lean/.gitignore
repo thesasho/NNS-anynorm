@@ -1,3 +1,5 @@
 /.lake/
 /Build.asm
 /Query.asm
+/SourceBuild.asm
+/SourceQuery.asm

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Report only the DSL bodies already migrated. Fixtures live in a separate bundle.
+# Report the complete DSL algorithm. Fixtures live in a separate bundle.
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="${ELAN_HOME:-$HOME/.elan}/bin:$PATH"
