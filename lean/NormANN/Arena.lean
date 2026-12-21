@@ -2,8 +2,6 @@ import NormANN.Polynomial
 namespace NormANN
 open WordRam
 
-/- Consecutive regions. A build stack frame has room for the suspended
-    interval, depth, branch, output cursor and the address of a pending skip. -/
 namespace Shape
 variable (s : Shape)
 
@@ -14,15 +12,6 @@ def scratch := s.W^32
 def rounds := copies s.n s.k * height s.n
 def work := s.rounds*s.W^128
 
-def workspace (build : Bool) : Fin 7 → Region
-  | 0 => ⟨0,s.inputWords⟩
-  | 1 => ⟨s.inputWords,s.keep-s.inputWords⟩
-  | 2 => ⟨s.keep,if build then s.n else 4*s.d⟩
-  | 3 => ⟨s.keep+(if build then s.n else 4*s.d),if build then s.n else 0⟩
-  | 4 => ⟨s.keep+(if build then 2*s.n else 4*s.d),if build then 16*s.n else 0⟩
-  | 5 => ⟨s.keep+(if build then 18*s.n else 4*s.d),s.d⟩
-  | 6 => ⟨s.keep+(if build then 18*s.n else 4*s.d)+s.d,s.scratch⟩
-
 def space (build : Bool) := s.keep+(if build then 18*s.n else 4*s.d)+s.d+s.scratch
 
 def budget : Budget :=
@@ -30,33 +19,6 @@ def budget : Budget :=
    s.keep,⟨s.space false,0,s.work,s.work⟩⟩
 
 theorem prefix_size : s.inputWords ≤ s.keep := Nat.le_add_right _ _
-
-theorem partition (b : Bool) :
-    (s.workspace b 0).base = 0 ∧
-    (∀ i : Fin 6, (s.workspace b i.castSucc).base + (s.workspace b i.castSucc).size =
-      (s.workspace b i.succ).base) ∧
-    (s.workspace b 6).base + (s.workspace b 6).size = s.space b := by
-  have := s.prefix_size
-  refine ⟨rfl,?_,rfl⟩
-  intro i
-  cases b <;> fin_cases i <;> simp [workspace] <;> omega
-
-theorem segments (b : Bool) (i j : Fin 7) (ij : i < j) :
-    (s.workspace b i).base + (s.workspace b i).size ≤ (s.workspace b j).base := by
-  induction j using Fin.induction with
-  | zero => omega
-  | succ j ih =>
-    rw [← (s.partition b).2.1 j]
-    by_cases h : i = j.castSucc
-    · rw [h]
-    · exact (ih (by simp only [Fin.lt_def,Fin.ext_iff,Fin.val_succ,Fin.coe_castSucc] at *; omega)).trans (Nat.le_add_right _ _)
-
-theorem safe (b : Bool) (fit : s.space b < 2^s.w) (i : Fin 7) :
-    (s.workspace b i).Fits s.w := by
-  rw [← (s.partition b).2.2] at fit
-  by_cases h : i = 6
-  · subst i; exact fit
-  · exact (s.segments b i 6 (by omega)).trans_lt ((Nat.le_add_right _ _).trans_lt fit)
 
 theorem scale : Scale s.d s.k s.W := scale_base s.hd (by have := s.hk; omega)
 

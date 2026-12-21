@@ -13,12 +13,6 @@ def Region.Fits (r : Region) (w : Nat) : Prop := r.base + r.size < modulus w
 def Region.Contains (r : Region) (a : Addr w) : Prop :=
   r.base ≤ a.toNat ∧ a.toNat < r.base + r.size
 
-def Region.Separated (r s : Region) : Prop :=
-  r.base + r.size ≤ s.base ∨ s.base + s.size ≤ r.base
-
-def AgreeOn (r : Region) (mem mem' : DataMemory w) : Prop :=
-  ∀ a, r.Contains a → mem a = mem' a
-
 def ArrayAt (mem : DataMemory w) (base : Nat) (xs : List (Word w)) : Prop :=
   ∀ i : Fin xs.length, mem (word w (base + i.val)) = xs[i]
 
@@ -35,31 +29,6 @@ theorem Region.contains_index (h : r.Fits w) (hi : i < r.size) :
   unfold Contains
   rw [word_toNat_of_lt (Region.index_lt h (Nat.le_of_lt hi))]
   omega
-
-theorem Region.not_contains_of_separated (h : r.Separated s)
-    (ha : r.Contains a) : ¬ s.Contains a := by
-  unfold Separated at h
-  unfold Contains at *
-  rcases h with h | h <;> omega
-
-theorem Region.separated_symm (h : r.Separated s) : s.Separated r := h.symm
-
-theorem AgreeOn.refl (r : Region) (mem : DataMemory w) : AgreeOn r mem mem :=
-  fun _ _ => rfl
-
-theorem AgreeOn.symm (h : AgreeOn r mem mem') : AgreeOn r mem' mem :=
-  fun a ha => (h a ha).symm
-
-theorem AgreeOn.trans {m₁ m₂ m₃ : DataMemory w}
-    (h : AgreeOn r m₁ m₂) (g : AgreeOn r m₂ m₃) : AgreeOn r m₁ m₃ :=
-  fun x hx => (h x hx).trans (g x hx)
-
-theorem ArrayAt.congr (h : ArrayAt mem base xs)
-    (hf : (Region.mk base xs.length).Fits w)
-    (ha : AgreeOn ⟨base, xs.length⟩ mem mem') : ArrayAt mem' base xs := by
-  intro i
-  rw [← ha _ (Region.contains_index hf i.isLt)]
-  exact h i
 
 @[simp] theorem arrayAt_nil (mem : DataMemory w) (base : Nat) : ArrayAt mem base [] := by
   intro i
@@ -109,14 +78,6 @@ theorem arrayAt_append (mem : DataMemory w) (base : Nat) (xs ys : List (Word w))
     have he : base + 1 + xs.length = base + (xs.length+1) := by omega
     rw [he]
 
-theorem AgreeOn.update_outside (h : AgreeOn r mem mem') (ha : ¬ r.Contains a) :
-    AgreeOn r mem (update mem' a v) := by
-  intro b hb
-  rw [update_other]
-  · exact h b hb
-  · intro he
-    exact ha (he ▸ hb)
-
 theorem ArrayAt.push (h : ArrayAt mem base xs) (hf : base+xs.length+1 < modulus w) :
     ArrayAt (update mem (word w (base+xs.length)) v) base (xs++[v]) := by
   rw [arrayAt_append]
@@ -127,18 +88,6 @@ theorem ArrayAt.push (h : ArrayAt mem base xs) (hf : base+xs.length+1 < modulus 
     simp
   · rw [arrayAt_cons]
     exact ⟨update_same _ _ _, by simp⟩
-
-theorem update_word (mem : DataMemory w) (v : Word w) (a : Addr w)
-    (hf : n < modulus w) :
-    update mem (word w n) v a = if a.toNat = n then v else mem a := by
-  have he : a = word w n ↔ a.toNat = n := by
-    constructor
-    · rintro rfl
-      exact word_toNat_of_lt hf
-    · intro h
-      apply BitVec.eq_of_toNat_eq
-      rw [h, word_toNat_of_lt hf]
-  simp only [update, he]
 
 theorem word_add (a b : Nat) : word w a + word w b = word w (a+b) :=
   BitVec.ofNat_add_ofNat a b

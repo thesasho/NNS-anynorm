@@ -57,15 +57,6 @@ theorem FrameLocals.update_outside (h : FrameLocals mem base locals)
   rw [update_other _ _ _ _ (Ne.symm (ha i (List.getElem?_eq_some_iff.mp hi).1))]
   exact h i v hi
 
-/-- Successful local updates preserve the invocation's fixed slot count. -/
-theorem writeLocal_length (h : writeLocal locals dst value = .ok result) :
-    result.length = locals.length := by
-  unfold writeLocal at h
-  split at h
-  · cases h
-    exact List.length_set
-  · cases h
-
 /-- Initialized parameters suffice to represent an activation with dirty locals. -/
 theorem FrameLocals.parameters (h : ArrayAt mem (base+2) args) (count : Nat) :
     FrameLocals mem base (args.map some ++ List.replicate count none) := by

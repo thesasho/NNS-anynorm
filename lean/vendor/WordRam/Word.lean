@@ -28,11 +28,6 @@ theorem unsignedShiftRight_eq (x count : Word w) :
     (unsignedShiftRight x count).toNat = x.toNat / 2 ^ count.toNat := by
   rw [unsignedShiftRight_eq, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
 
-theorem unsignedShiftRight_large (x count : Word w) (h : w ≤ count.toNat) :
-    unsignedShiftRight x count = 0 := by
-  rw [unsignedShiftRight_eq]
-  exact BitVec.ushiftRight_eq_zero h
-
 @[simp] theorem unsignedMod_eq (x y : Word w) : unsignedMod x y = x % y :=
   BitVec.umod_def.symm
 
@@ -40,8 +35,6 @@ theorem unsignedShiftRight_large (x count : Word w) (h : w ≤ count.toNat) :
 
 theorem word_toNat_of_lt {w n : Nat} (h : n < modulus w) :
     (word w n).toNat = n := Nat.mod_eq_of_lt h
-
-theorem word_bound (x : Word w) : x.toNat < modulus w := x.isLt
 
 theorem add_toNat (x y : Word w) :
     (x + y).toNat = (x.toNat + y.toNat) % modulus w := rfl
@@ -53,21 +46,5 @@ theorem sub_toNat (x y : Word w) :
   congr 1
   unfold modulus
   omega
-
-theorem mul_toNat (x y : Word w) :
-    (x * y).toNat = (x.toNat * y.toNat) % modulus w := rfl
-
-theorem mod_toNat (x y : Word w) : (x % y).toNat = x.toNat % y.toNat := rfl
-
-@[simp] theorem mod_zero (x : Word w) : x % (0 : Word w) = x := BitVec.umod_zero
-
-theorem mod_lt (x y : Word w) (hy : 0 < y.toNat) :
-    (x % y).toNat < y.toNat := Nat.mod_lt _ hy
-
-theorem add_toNat_of_lt (x y : Word w) (h : x.toNat + y.toNat < modulus w) :
-    (x + y).toNat = x.toNat + y.toNat := Nat.mod_eq_of_lt h
-
-theorem mul_toNat_of_lt (x y : Word w) (h : x.toNat * y.toNat < modulus w) :
-    (x * y).toNat = x.toNat * y.toNat := Nat.mod_eq_of_lt h
 
 end WordRam

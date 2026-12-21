@@ -71,7 +71,7 @@ theorem combine {sub : Bool → S.Tree n} (h : Builder c p S N P m)
       (g1.mono (by unfold footprint span; intros; omega))
   have pre (i : ℕ) (hi : i < z) : Codec.raw t i = Codec.raw s i :=
     g1.atLow h.fit (i := i) (by omega) (by unfold footprint span; omega)
-  have head : Asm.Forked (bank t) S r a z := by
+  have head : Asm.Forked (Codec.raw t) S r a z := by
     apply fork.fork.frame
     intro i _ hi
     change i < y at hi

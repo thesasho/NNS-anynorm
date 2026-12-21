@@ -1,6 +1,5 @@
 import NormANN.Shift
 import NormANN.Source.Algorithm.Wide
-import RamLang.Logic.Contract
 
 /-! Source semantics of the common carry routine, valid in either linked program. -/
 namespace NormANN.Source.Carry
@@ -14,14 +13,6 @@ def fastCarry (x y width : Word w) : Word w :=
   let k := unsignedShiftRight width 1
   let bias : Word w := unsignedShiftRight (0 - 1) 1 + 1
   unsignedShiftRight (x + bias) k - unsignedShiftRight bias k + y
-
-def source {w free : ℕ} {program : RamLang.Program} (rho : RandomMemory w) (x y width : Word w) (mem : DataMemory w) :
-    Evaluation program rho free helper.body
-      ([x,y,width].map some ++ List.replicate 9 none) mem
-      (.returned (fastCarry x y width)) mem [] := by
-  repeat' first
-    | refine .sequence (.primitive (event := none) rfl) ?_
-    | exact .ret rfl
 
 theorem bias_nat (hw : 0 < w) :
     ((unsignedShiftRight (0 - 1 : Word w) 1) + 1).toNat = 2^(w-1) := by
@@ -68,18 +59,5 @@ theorem fast_correct (hw : 0 < w) (x y : Word w) :
   have he := congrArg (BitVec.ofInt w) hd
   rw [hu,BitVec.ofInt_add,BitVec.ofInt_toInt,hu] at he
   exact congrArg (fun z => z + y) (BitVec.sub_eq_iff_eq_add.mpr he)
-
-/-- The ordinary stack convention charges 66 body instructions, with
-    no further live frames beyond the 14 words occupied by this helper. -/
-theorem contract {program : RamLang.Program} (hw : 0 < w) (rho : RandomMemory w) (free : ℕ)
-    (x y : Word w) (mem : DataMemory w) :
-    Logic.Contract program rho free helper.body
-      ([x,y,word w w].map some ++ List.replicate 9 none) mem
-      (fun flow mem' trace =>
-        flow = .returned (Wide.carry (word w w) x y) ∧ mem' = mem ∧ trace = []) 66 0 := by
-  apply Logic.Contract.ofEvaluation (source (free := free) rho x y (word w w) mem)
-  · exact ⟨congrArg Flow.returned (fast_correct hw x y),rfl,rfl⟩
-  · exact Nat.le_refl 66
-  · exact Nat.le_refl 0
 
 end NormANN.Source.Carry

@@ -1,6 +1,5 @@
 import RamLang.WellFormed
 import RamLang.CallingConvention
-import WordRam.Assembly
 
 namespace RamLang.Compiler
 open WordRam ABI
@@ -11,6 +10,8 @@ abbrev Code := List (Instr registers)
 def atom (dst : Reg registers) : Atom → Code
   | .literal n => [.mov dst (.imm n)]
   | .local id => [.add address (.reg fp) (.imm (2+id)), .load dst (.reg address)]
+
+def conditionCost (c : Condition) : Nat := (atom left c.left).length + (atom right c.right).length
 
 def spill (id : Local) (src : Reg registers) : Code :=
   [.add address (.reg fp) (.imm (2+id)), .store (.reg address) (.reg src)]

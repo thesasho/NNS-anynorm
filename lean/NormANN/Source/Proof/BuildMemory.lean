@@ -10,8 +10,7 @@ open scoped Classical
 set_option maxHeartbeats 3000000
 set_option maxRecDepth 26000
 
-abbrev bank (m : DataMemory w) : Asm.Store w := ⟨fun _ => 0,Codec.raw m⟩
-abbrev Packed (m : DataMemory w) (src : Nat) (xs : List (Fin n)) := Asm.Packed (bank m) src xs
+abbrev Packed (m : DataMemory w) (src : Nat) (xs : List (Fin n)) := Asm.Packed (Codec.raw m) src xs
 
 /-- Writes to a named region and to numerical workspace only. -/
 def Changes (p d : Nat) (m t : DataMemory w) (region : Nat → Prop) :=

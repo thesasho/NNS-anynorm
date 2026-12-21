@@ -54,13 +54,4 @@ theorem prologue_steps (h : CodeAt p s.pc prologue) :
     WordRam.Steps p rho 2 s (afterSave 1 link s) (saveTrace 1 link s) :=
   save_steps h
 
-/-- The spill installs the source local update without touching any other slot. -/
-theorem spill_locals {locals : Locals w} {base dst : Nat} {v : Word w}
-    (hm : FrameLocals s.mem base locals) (hf : FrameFits w base locals.length)
-    (hd : dst < locals.length) (hfp : s.regs fp = word w base)
-    (hs : s.regs src = v) (ha : src ≠ address) :
-    FrameLocals (afterSave (2+dst) src s).mem base (locals.set dst (some v)) := by
-  rw [afterSave_mem ha, hfp, hs, slotAddress_eq]
-  exact hm.set hf hd v
-
 end RamLang.Compiler

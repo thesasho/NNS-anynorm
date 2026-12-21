@@ -1,10 +1,13 @@
-import NormANN.Scatter
+import NormANN.Rows
 namespace NormANN.Asm
-open WordRam Exp
 open scoped Classical
 noncomputable section
 
 variable {S : Setup d} {P : Fin n → Tuple d} {X : Group n} {z : Fin n} {ω : S.Coins}
+
+noncomputable def judgePred (S : Setup d) (P : Fin n → Tuple d) (z : Fin n) (ω : S.Coins)
+    (cut side : Bool) (i : Fin n) :=
+  decide ((if cut then S.paint (P z) ω (P i) else decide (S.remove (P z) (P i))) = side)
 
 def survivors (S : Setup d) (P : Fin n → Tuple d) (X : Group n) (z : Fin n) :=
   S.child P X (.center z) false

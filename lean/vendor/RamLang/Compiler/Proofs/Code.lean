@@ -35,17 +35,4 @@ theorem CodeAt.toArray (code : List (Instr R)) : CodeAt code.toArray 0 code := b
   intro i instruction hi
   simpa using hi
 
-/-- Padding on the left changes only the physical fetch position. Instructions
-already contain their final targets and are not relocated by this lemma. -/
-theorem CodeAt.append (leading code trailing : List (Instr R)) :
-    CodeAt (leading ++ code ++ trailing).toArray leading.length code := by
-  have h := CodeAt.toArray (leading ++ (code ++ trailing))
-  simpa [List.append_assoc] using h.suffix.prefix
-
-/-- A state whose PC identifies this template fetches its first instruction. -/
-theorem CodeAt.fetch {s : State w R} (h : CodeAt p pc (instruction :: rest))
-    (hs : s.pc = pc) : p[s.pc]? = some instruction := by
-  rw [hs]
-  exact h.head
-
 end RamLang.Compiler

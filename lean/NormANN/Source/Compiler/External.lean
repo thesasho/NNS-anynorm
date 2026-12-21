@@ -16,15 +16,14 @@ syntax "fn " ident "(" ident ")" ";" : ramExternal
 syntax "ram_extern " ident " after " ident " {" ramExternal "}" : term
 
 elab_rules : term
-  | `(ram_extern $group:ident after $prior:ident { $decl:ramExternal }) => do
+  | `(ram_extern $_group:ident after $prior:ident { $decl:ramExternal }) => do
     let `(ramExternal| fn $name:ident($arg:ident);) := decl | throwUnsupportedSyntax
     unless name.getId == `norm && arg.getId == `buffer do
       throwErrorAt name "the only external signature is norm(buffer)"
     let base ← elabTermEnsuringType prior (some (Lean.mkConst ``Bundle))
     let table ← readSignatures (mkApp (Lean.mkConst ``Bundle.signatures) base)
     if table.any (·.1 == "norm") then throwErrorAt name "duplicate function 'norm'"
-    let doc ← listing group.getId.toString "norm" decl
-    return mkApp3 (Lean.mkConst ``Bundle.extend) base (toExpr #[normDecl]) (toExpr #[doc])
+    return mkApp2 (Lean.mkConst ``Bundle.extend) base (toExpr #[normDecl])
 
 end Frontend
 

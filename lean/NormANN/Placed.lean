@@ -1,6 +1,6 @@
-import NormANN.Launch
+import NormANN.Records
 namespace NormANN.Asm
-open WordRam Exp
+open WordRam
 set_option maxRecDepth 4096
 
 /-- The machine can preserve every bit of a sample. The unused high bits
@@ -60,30 +60,4 @@ theorem Indexed.frame {P : Fin n → Tuple d} {idx : S.Index n}
   refine ⟨fun i j k => (he _ ((id_location i j k).trans_le (Nat.le_add_right ..))).trans (h.1 i j k),
     fun i => (h.2 i).frame le_rfl (fun j _ hj => he _ hj)⟩
 
-/-- When only the total instruction bound is needed, hide the separate
-    call counter. Exec.charges still bounds it on the final run. -/
-def Steps (c : Context d w) (b : Block) (m t : Store w) (time : ℕ) := ∃ r, Run c b m t time r
-
-variable {c : Context d w} {x y z : Store w} {a b : Block} {e : Exp}
-theorem Run.steps (h : Run c a x y k r) : Steps c a x y k := ⟨_,h⟩
-
-namespace Steps
-
-theorem seq (h : Steps c a x y k) (g : Steps c b y z l) : Steps c (a.seq b) x z (k+l) :=
-  h.elim fun _ h => g.elim fun _ g => (h.seq g).steps
-
-theorem weaken (h : Steps c a x y k) (le : k ≤ l) : Steps c a x y l :=
-  h.elim fun _ h => (h.weaken le).steps
-
-theorem yes (hx : e.Small) (he : e.eval x ≠ 0) (h : Steps c a x y k) :
-    Steps c (branch e a b) x y (1+k) := h.elim fun _ h => (Run.yes hx he h).steps
-
-theorem no (hx : e.Small) (he : e.eval x = 0) (h : Steps c b x y k) :
-    Steps c (branch e a b) x y (1+k) := h.elim fun _ h => (Run.no hx he h).steps
-
-theorem more (hx : e.Small) (he : e.eval x ≠ 0) (h : Steps c a x y k)
-    (g : Steps c (repeatWhile e a) y z l) : Steps c (repeatWhile e a) x z (1+k+l) :=
-  h.elim fun _ h => g.elim fun _ g => (Run.more hx he h g).steps
-
-end Steps
 end NormANN.Asm

@@ -1,3 +1,4 @@
+import NormANN.WordGrid
 import NormANN.Source.Compiler.RunSteps
 import NormANN.Source.Proof.Counters
 import NormANN.Source.Proof.Carry

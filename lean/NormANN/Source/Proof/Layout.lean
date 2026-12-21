@@ -12,32 +12,7 @@ def stackOffset := 256
 def stack (s : Shape) (build : Bool) (space : Nat) : Region := ⟨context s build+stackOffset,space⟩
 def temp (s : Shape) : Region := ⟨s.inputWords+14,65⟩
 
-def region (s : Shape) (build : Bool) (space : Nat) : Fin 7 → Region
-  | 0 => ⟨vectors s build, s.d⟩
-  | 1 => ⟨vectors s build+s.d, s.d⟩
-  | 2 => ⟨vectors s build+2*s.d, s.d⟩
-  | 3 => ⟨vectors s build+3*s.d, s.d⟩
-  | 4 => ⟨context s build, 14⟩
-  | 5 => ⟨context s build+14, stackOffset-14⟩
-  | 6 => stack s build space
-
 variable (s : Shape) (build : Bool) (space : Nat)
-
-theorem partition (i : Fin 6) :
-    (region s build space i.castSucc).base + (region s build space i.castSucc).size =
-      (region s build space i.succ).base := by
-  fin_cases i <;> simp [region,stack,context,stackOffset] <;> omega
-
-theorem disjoint (i j : Fin 7) (h : i < j) :
-    (region s build space i).base + (region s build space i).size ≤
-      (region s build space j).base := by
-  induction j using Fin.induction with
-  | zero => omega
-  | succ j ih =>
-    rw [← partition]
-    by_cases eq : i = j.castSucc
-    · exact le_of_eq (by rw [eq])
-    exact le_trans (ih (by simp only [Fin.lt_def,Fin.ext_iff,Fin.val_succ,Fin.coe_castSucc] at *; omega)) (Nat.le_add_right ..)
 
 theorem fits (hs : s.Room) : s.space build < modulus s.w :=
   (s.space_bound build).trans_lt (s.envelope.trans_lt (s.addresses hs))
@@ -53,14 +28,6 @@ theorem capacity (h : space ≤ 65536) :
       _ ≤ _ := Nat.pow_le_pow_right (by omega) (by decide : 2 ≤ 32)
   simp only [stack,stackOffset,context,vectors,Shape.space]
   omega
-
-theorem region_fit (h : space ≤ 65536) (hs : s.Room) (i : Fin 7) :
-    (region s build space i).Fits s.w := by
-  apply Nat.lt_of_le_of_lt _ (fits s build hs)
-  rcases lt_or_eq_of_le (show i ≤ 6 by omega) with lt|rfl
-  · exact (disjoint s build space i 6 lt).trans
-      ((Nat.le_add_right _ _).trans (capacity s build space h))
-  · exact capacity s build space h
 
 theorem temp_before : (temp s).base+(temp s).size ≤ context s true := by
   have hsample : 1 ≤ sampleWords s.d s.k := by

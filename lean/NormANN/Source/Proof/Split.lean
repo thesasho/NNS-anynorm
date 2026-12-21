@@ -1,4 +1,5 @@
 import NormANN.Source.Proof.Collect
+import NormANN.Push
 
 namespace NormANN.Source.Build
 open WordRam RamLang Port Arithmetic Distance
@@ -67,7 +68,7 @@ structure Split (m : DataMemory w) (S : Setup d) (P : Fin n → Tuple d) (X : Gr
   right : m (word w (a+1)) = word w (S.child P X r true).card
   packedL : Packed m dst (ids (S.child P X r false))
   packedR : Packed m (dst+(S.child P X r false).card) (ids (S.child P X r true))
-  seed : Asm.SeedIn (bank m) S a r
+  seed : Asm.SeedIn (Codec.raw m) S a r
 
 def counts (m : DataMemory w) (a x y : Nat) :=
   update (update m (word w a) (word w x)) (word w (a+1)) (word w y)
@@ -84,7 +85,7 @@ theorem Task.counts (h : Task c p S N P m X a src dst) {x y : Nat} :
 theorem Task.split (h : Task c p S N P m X a src dst) {r : S.Rule n}
     (left : Packed m dst (ids (S.child P X r false)))
     (right : Packed m (dst+(S.child P X r false).card) (ids (S.child P X r true)))
-    (seed : Asm.SeedIn (bank m) S a r) :
+    (seed : Asm.SeedIn (Codec.raw m) S a r) :
     Split (Build.counts m a (S.child P X r false).card (S.child P X r true).card) S P X a dst r := by
   have hi := h.zone.upper
   have := h.keep

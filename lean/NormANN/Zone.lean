@@ -1,7 +1,16 @@
-import NormANN.Deposit
+import NormANN.Children
+
 namespace NormANN.Asm
-open WordRam Exp
-set_option maxRecDepth 4096
+open WordRam
+
+def arena (n d k : ℕ) := retained n d k+18*n
+
+structure Segment (n d k src dst len : ℕ) : Prop where
+  low : retained n d k ≤ src
+  low' : retained n d k ≤ dst
+  end1 : src+len ≤ arena n d k
+  end2 : dst+len ≤ arena n d k
+  sep : src+len ≤ dst ∨ dst+len ≤ src
 
 def quota (s : ℕ) := if s = 0 then 1 else 4*s-1
 def capacity (d k s : ℕ) := stride d k*quota s
@@ -53,47 +62,47 @@ theorem exclude (i : ℕ) (hi : i < 4*d*n) : ¬ footprint d k a src dst sz i := 
   have hle : 4*d*n ≤ retained n d k := Nat.le_add_right ..
   unfold footprint span; omega
 
-theorem atRecord (i : ℕ) (_hi : a ≤ i) (hj : i < a+capacity d k sz) :
-    i < arena n d k := hj.trans_le (h.endAt.trans (Nat.le_add_right ..))
-
-omit h in
-theorem trial (i : ℕ) (hi : trialRegion d k a dst sz i) : footprint d k a src dst sz i := by
-  have hh := cap_ge d k sz
-  unfold stride at hh
-  unfold trialRegion span at hi
-  unfold footprint span; omega
 end Zone
 
+theorem mask_fit (hr : 0 < r) (fit : 4096*r < modulus w) : 2^Nat.clog 2 r < modulus w := by
+  by_cases h : r = 1
+  · rw [h,Nat.clog_one_right,pow_zero]; omega
+  have hp := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) (by omega : 1 < r)
+  have he := Nat.succ_pred_eq_of_pos (Nat.clog_pos (by decide : 1 < 2) (by omega : 1 < r))
+  rw [← he,pow_succ]; omega
+
+def drawSpan (d k : ℕ) := 1+sampleWords d k
+def blockSpan (d k : ℕ) := trialCap k * drawSpan d k
+def treeRand (n d k i : ℕ) := height n * blockSpan d k * i
+
+theorem end_of_tree (i : Fin (copies n k)) (d : ℕ) :
+    root n d k i.val + treeWords n d k ≤ retained n d k := by
+  have he := Nat.mul_le_mul_left (treeWords n d k) i.isLt
+  rw [Nat.mul_succ] at he
+  unfold retained root; omega
+
+theorem root_zone (i : Fin (copies n k)) (hd : 0 < d) (hn : 0 < n) :
+    Zone n d k (root n d k i.val) (retained n d k) (retained n d k+n) n := by
+  have hl : 4*d*n ≤ root n d k i.val := Nat.le_add_right ..
+  have hp : 0 < 4*d*n := by positivity
+  have hm : capacity d k n ≤ treeWords n d k := Nat.mul_le_mul_left _ (by unfold quota; split <;> omega)
+  refine ⟨hl,hp.trans_le hl,(Nat.add_le_add_left hm _).trans (end_of_tree i d),le_rfl,
+    Nat.le_add_right ..,?_,?_,.inl le_rfl⟩ <;> unfold arena <;> omega
+
 /-- A queued job occupies the first five words of its future node. -/
-def job (w src dst sz rand next : ℕ) : List (Word w) :=
-  [word w src,word w dst,word w sz,word w rand,word w next]
+structure Job (m : ℕ → Word w) (a src dst sz rand next : ℕ) : Prop where
+  first : m a = word w src
+  second : m (a+1) = word w dst
+  size : m (a+2) = word w sz
+  tape : m (a+3) = word w rand
+  link : m (a+4) = word w next
 
-structure Job (m : Store w) (a src dst sz rand next : ℕ) : Prop where
-  first : m.data a = word w src
-  second : m.data (a+1) = word w dst
-  size : m.data (a+2) = word w sz
-  tape : m.data (a+3) = word w rand
-  link : m.data (a+4) = word w next
-
-variable {m t : Store w}
-
-theorem Deposited.job (h : Deposited m t a (Asm.job w src dst sz rand next)) :
-    Job t a src dst sz rand next :=
-  ⟨h.contents 0 (by simp [Asm.job]),h.contents 1 (by simp [Asm.job]),h.contents 2 (by simp [Asm.job]),
-    h.contents 3 (by simp [Asm.job]),h.contents 4 (by simp [Asm.job])⟩
+variable {m t : ℕ → Word w}
 
 theorem Job.frame (h : Job m a src dst sz rand next)
-    (he : ∀ i, a ≤ i → i < a+5 → t.data i = m.data i) : Job t a src dst sz rand next :=
+    (he : ∀ i, a ≤ i → i < a+5 → t i = m i) : Job t a src dst sz rand next :=
   ⟨(he a le_rfl (by omega)).trans h.first,(he _ (by omega) (by omega)).trans h.second,
     (he _ (by omega) (by omega)).trans h.size,(he _ (by omega) (by omega)).trans h.tape,
     (he _ (by omega) (by omega)).trans h.link⟩
-
-theorem Deposited.writes {xs : List (Word w)} (h : Deposited m t a xs)
-    (k b : ℕ) (A : ℕ → Prop) (ha : ∀ i, a ≤ i → i < a+xs.length → A i) :
-    Writes m t k b A := by
-  refine ⟨fun i _ => congrFun h.loc i,fun i _ hi => h.keep i ?_⟩
-  by_cases e : i < a
-  · exact .inl e
-  · exact .inr (by by_contra hh; exact hi (ha _ (by omega) (by omega)))
 
 end NormANN.Asm

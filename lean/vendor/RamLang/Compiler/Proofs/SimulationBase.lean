@@ -3,12 +3,6 @@ import RamLang.Compiler.Proofs.StackBounds
 namespace RamLang.Compiler
 open WordRam ABI
 
-/-- Every referenced function uses one final linked entry and the emitted body. -/
-def LinkedFunctions (source : Program) (code : WordRam.Program registers)
-    (frames entries : FunctionId → Nat) (exhausted : Nat) : Prop :=
-  ∀ id f, source.functions[id]? = some f → frames id = f.frameSize ∧
-    CodeAt code (entries id) (prologue ++ lower frames entries exhausted (entries id+2) f.body)
-
 /-- A continuing or returning fragment has continuing instructions only;
 exhaustion includes the dedicated error halt in its charged instruction count. -/
 def TargetRun (code : WordRam.Program registers) (rho : RandomMemory w) (flow : Flow w)
@@ -41,13 +35,6 @@ variable {w base top returnPC endPC n k : Nat} {stack : Region} {locals : Locals
   {savedFP : Word w} {mem mem' : DataMemory w} {s t u : State w registers}
   {code : WordRam.Program registers} {rho : RandomMemory w} {flow : Flow w}
   {trace log observed : List (Access w)}
-
-theorem TargetRun.prepend (hs : WordRam.Steps code rho k s t log)
-    (ht : TargetRun code rho flow n t u trace) : TargetRun code rho flow (k+n) s u (log++trace) := by
-  cases flow with
-  | next _ => exact hs.trans ht
-  | returned _ => exact hs.trans ht
-  | exhausted => exact hs.then_terminates ht
 
 theorem TargetPost.changeEnd (h : TargetPost stack base savedFP returnPC endPC flow mem t)
     (hs : flow.stops) (other : Nat) : TargetPost stack base savedFP returnPC other flow mem t := by

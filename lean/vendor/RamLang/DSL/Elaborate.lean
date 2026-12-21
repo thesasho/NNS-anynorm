@@ -173,38 +173,4 @@ def function (functions : List (String × Nat)) (stx : Syntax) : TermElabM Funct
     return ⟨name.getId.toString,parameters,ctx.locals,block items⟩
   | _ => throwErrorAt stx "expected a function declaration"
 
-/-- Translate core checker failures back into source function and local names. -/
-def diagnostic (p : Program) (error : CheckError) : String :=
-  let bad := p.functions.toList.find? (fun f => (checkFunction p f).toOption.isNone)
-  match error with
-  | .uninitialized id =>
-    match bad with
-    | some f =>
-      let name := (f.parameters++f.locals)[id]?.getD s!"slot {id}"
-      s!"uninitialized local '{name}' in function '{f.name}'"
-    | none => s!"uninitialized local slot {id}"
-  | .missingReturn name => s!"function '{name}' does not return on every path"
-  | .entryArity n => s!"entry function has {n} parameters; the public ABI supports at most 4"
-  | _ => s!"invalid word-RAM program: {repr error}"
-
-/-- Resolve the entry and all names, then run the existing arity, definite
-initialization, and return checker before producing an ordinary Program term. -/
-def elaborate (entry : TSyntax `ident) (fns : Array Syntax) : TermElabM Expr := do
-  let table ← signatures fns
-  if let some repeated := duplicate (table.map Prod.fst) then
-    throwErrorAt entry "duplicate function '{repeated}'"
-  let some index := table.findIdx? (fun pair => pair.1 == entry.getId.toString)
-    | throwErrorAt entry "unknown entry function '{entry.getId}'"
-  let functions ← fns.toList.mapM (function table)
-  let p : Program := ⟨functions.toArray,index⟩
-  match check p with
-  | .ok () => return toExpr p
-  | .error error => throwErrorAt entry "{diagnostic p error}"
-
-/-- The ram_program term elaborator emits a checked core constructor term. -/
-@[term_elab programSyntax] def elaborateProgram : TermElab := fun stx _ => do
-  match stx with
-  | `(ram_program $entry:ident { $fns:ramFn* }) => elaborate entry fns
-  | _ => throwUnsupportedSyntax
-
 end RamLang.DSL

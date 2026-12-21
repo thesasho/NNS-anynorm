@@ -1,5 +1,4 @@
 import RamLang.Compiler.Proofs.Calls
-import RamLang.Compiler.Resources
 
 namespace RamLang.Compiler
 open WordRam ABI

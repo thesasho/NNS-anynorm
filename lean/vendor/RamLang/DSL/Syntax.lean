@@ -39,8 +39,6 @@ syntax "{" ramStmt* "}" : ramStmt
 
 declare_syntax_cat ramFn
 syntax "fn " ident "(" ident,* ")" "{" ramStmt* "}" : ramFn
-syntax (name := programSyntax) "ram_program " ident " {" ramFn* "}" : term
-
 -- Reflection builds ordinary constructor terms; generated programs have no
 -- dependency on parser state or on elaborator computations.
 deriving instance ToExpr for WordRam.Comparison
@@ -50,6 +48,4 @@ deriving instance ToExpr for RamLang.Condition
 deriving instance ToExpr for RamLang.Primitive
 deriving instance ToExpr for RamLang.Stmt
 deriving instance ToExpr for RamLang.Function
-deriving instance ToExpr for RamLang.Program
-
 end RamLang.DSL

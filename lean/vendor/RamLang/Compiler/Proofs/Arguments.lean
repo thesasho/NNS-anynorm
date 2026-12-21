@@ -49,25 +49,6 @@ theorem FrameState.argument (hf : FrameState stack base locals savedFP returnPC 
   have hw := ht.storeAbove a (s.regs left) hin habove
   simpa only [afterArgument,a,State.put,Nat.add_assoc] using hw
 
-/-- Successful argument evaluation has exactly one value per source atom. -/
-theorem arguments_length {args : List Atom} {values : List (Word w)}
-    (he : args.mapM (Atom.eval locals) = .ok values) : values.length = args.length := by
-  induction args generalizing values with
-  | nil =>
-    simp [List.mapM_nil,pure,Except.pure] at he
-    subst values
-    rfl
-  | cons a rest ih =>
-    cases ha : a.eval locals with
-    | error e => simp [List.mapM_cons,ha,bind,Except.bind] at he
-    | ok v =>
-      cases hr : rest.mapM (Atom.eval locals) with
-      | error e => simp [List.mapM_cons,ha,hr,bind,Except.bind] at he
-      | ok vs =>
-        simp [List.mapM_cons,ha,hr,bind,pure,Except.bind,Except.pure] at he
-        subst values
-        simpa using ih hr
-
 /-- Argument copying charges all atom loads and stores, preserves the suspended
 caller, initializes the new argument array, and leaves lower stack words intact. -/
 theorem arguments_steps {args : List Atom} {values : List (Word w)}

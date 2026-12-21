@@ -1,9 +1,15 @@
 import NormANN.Source.Algorithm.Sizing
-import NormANN.Source.Compiler.PortSteps
-import NormANN.Generator
+import NormANN.Source.Compiler.PortEval
+import NormANN.Shift
 
 namespace NormANN.Source.Sizing
 open WordRam RamLang Port
+
+private theorem count_step {x : ℕ} (hx : 0 < x) (hr : 0 < r) :
+    Nat.clog (2^r) (x+1) = Nat.clog (2^r) (x/2^r+1)+1 := by
+  have hp := one_lt_pow₀ (by decide : 1 < 2) hr.ne'
+  rw [Nat.clog_of_two_le hp (by omega : 2 ≤ x+1),show x+1+2^r-1=x+2^r by omega,
+    Nat.add_div_right _ (by positivity)]
 
 def count := Algorithm.sizing.functions[2]'(by decide)
 def divide := Algorithm.sizing.functions[3]'(by decide)
@@ -39,7 +45,7 @@ private theorem counting (hr : 0 < r) (hr' : r < modulus w) (x a : Nat) (hx : x 
     have he : unsignedShiftRight (word w x) (word w r) = word w (x/2^r) := by
       rw [unsignedShiftRight,word_toNat_of_lt hx,word_toNat_of_lt hr',Nat.shiftRight_eq_div_pow]
     have hne := (word_eq_iff_of_lt hx (by unfold modulus; positivity : 0 < modulus w)).not.mpr hz
-    rw [Asm.count_step (by omega : 0 < x) hr,
+    rw [count_step (by omega : 0 < x) hr,
       show a+(Nat.clog (2^r) (x/2^r+1)+1)=a+1+Nat.clog (2^r) (x/2^r+1) by omega,
       show 18*(Nat.clog (2^r) (x/2^r+1)+1)+5 = 18+(18*Nat.clog (2^r) (x/2^r+1)+5) by omega]
     refine .whileContinue (xs := []) (ys := []) (i := 13) (j := 0)

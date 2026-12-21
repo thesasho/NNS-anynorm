@@ -20,11 +20,8 @@ name = "Probability"
 srcDir = "vendor"
 
 [[lean_lib]]
-name = "GeneralNormANN"
-srcDir = "vendor"
-
-[[lean_lib]]
 name = "CappedTrials"
 
 [[lean_lib]]
 name = "NormANN"
+globs = ["NormANN.+"]

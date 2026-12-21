@@ -1,4 +1,4 @@
-import NormANN.Mesh
+import NormANN.Evaluate
 namespace NormANN
 noncomputable section
 
@@ -125,22 +125,6 @@ theorem choose (hd : 1 ≤ d) (hk : 1 ≤ k) :
       _ ≤ (base d k:ℝ) * base d k * base d k := by gcongr ?_ * ?_ * ?_ <;> linarith
       _ = (base d k:ℝ)^3 := by ring
       _ ≤ _ := pow_le_pow_right₀ (by linarith) (by decide)
-
-theorem config_mesh (u : ℕ) :
-    ∃ n : ℤ, 2 = (config u).mesh * n := by
-  refine ⟨32*((2:ℤ)^u)^15,?_⟩
-  simp only [Config.mesh,config]
-  push_cast
-  field_simp
-  ring
-
-theorem config_output_mesh (u : ℕ) :
-    ((config u).T:ℝ)⁻¹ * (config u).mesh = 1/(2:ℝ)^(29*u+4) := by
-  simp only [Config.mesh,config]
-  push_cast
-  rw [pow_add,show 29*u=u*29 by omega,pow_mul]
-  field_simp
-  ring
 
 end
 

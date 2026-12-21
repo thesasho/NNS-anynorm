@@ -13,7 +13,7 @@ set_option maxRecDepth 26000
 structure Queued (c : Context d w) (p : Nat) (S : Setup d) (N : John d)
     (P : Fin n → Tuple d) (m : DataMemory w) (X : Group n) (a src dst j next : Nat) : Prop
     extends Task c p S N P m X a src dst where
-  job : Asm.Job (bank m) a src dst X.card j next
+  job : Asm.Job (Codec.raw m) a src dst X.card j next
 
 def Traversal (c : Context d w) (p free : Nat) (m : DataMemory w) (head : Nat)
     (t : DataMemory w) (time : Nat) :=

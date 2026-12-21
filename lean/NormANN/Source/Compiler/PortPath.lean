@@ -1,4 +1,5 @@
 import NormANN.Source.Compiler.PortLink
+import RamLang.Compiler.Proofs.Simulation
 import NormANN.Source.Compiler.PortContract
 
 namespace NormANN.Source.Port

@@ -75,15 +75,4 @@ theorem guard_exhausted {current bound : Nat}
     error_terminates (by rw [hpc]; exact herr)
   exact (guard_steps hcode).then_terminates ht
 
-/-- Every word in an admitted frame lies in the reserved stack region. -/
-theorem allocated_slot_inside (stack : Region) (hfit : stack.Fits w)
-    (hbase : stack.base ≤ current) (hcurrent : current ≤ stack.base+stack.size)
-    (hspace : frame ≤ stack.base+stack.size-current) (hi : i < frame) :
-    stack.Contains (word w (current+i)) := by
-  have he : current+i < stack.base+stack.size := by omega
-  have hw : current+i < modulus w := by unfold Region.Fits at hfit; omega
-  unfold Region.Contains
-  rw [word_toNat_of_lt hw]
-  omega
-
 end RamLang.Compiler

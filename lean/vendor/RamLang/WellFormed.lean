@@ -91,15 +91,4 @@ def checkFunction (p : Program) (f : Function) : Except CheckError Unit := do
   let final ← checkStmt p f.slots (List.range f.parameters.length) f.body
   if final.isSome then throw (.missingReturn f.name)
 
-def check (p : Program) : Except CheckError Unit := do
-  if let some name := duplicate (p.functions.toList.map Function.name) then
-    throw (.duplicateFunction name)
-  let entry ← requireSome (.undefinedFunction p.entry) p.functions[p.entry]?
-  if entry.parameters.length > 4 then throw (.entryArity entry.parameters.length)
-  let _ ← p.functions.toList.mapM (checkFunction p)
-  return ()
-
-/-- Checking is executable and width independent; proof terms supply no code. -/
-def WellFormed (p : Program) : Prop := check p = .ok ()
-
 end RamLang

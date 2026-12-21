@@ -16,10 +16,10 @@ theorem Includes.here (h : p.table.functions = b.functions) : Includes p b := by
   intro i hi
   rw [h,Array.getElem?_eq_getElem hi]
 
-theorem Includes.base {fs docs} (h : Includes p (b.extend fs docs)) : Includes p b := by
+theorem Includes.base {fs} (h : Includes p (b.extend fs)) : Includes p b := by
   constructor
   intro i hi
-  have lt : i < (b.extend fs docs).functions.size := by simp only [Bundle.extend,Array.size_append]; omega
+  have lt : i < (b.extend fs).functions.size := by simp only [Bundle.extend,Array.size_append]; omega
   rw [h.get i lt]
   simp only [Bundle.extend,Array.getElem_append_left hi]
 

@@ -1,6 +1,6 @@
 import NormANN.Spec
 import NormANN.Source.Compiler.External
-import RamLang.Logic.Contract
+import RamLang.Compiler.Proofs.Effects
 
 namespace NormANN.Source.Port
 open WordRam RamLang

@@ -1,5 +1,17 @@
-import NormANN.Source.Compiler.PortSteps
-import RamLang.DSL.Derive
+import NormANN.Source.Compiler.PortContract
+
+namespace RamLang.DSL
+open Lean Meta
+
+/-- Normalize a local list's spine without unfolding symbolic word values. -/
+partial def localSpine (e : Expr) : MetaM Expr := do
+  let e ← whnf e
+  if e.isAppOfArity ``List.cons 3 then
+    let args := e.getAppArgs
+    return mkAppN e.getAppFn #[args[0]!,args[1]!,← localSpine args[2]!]
+  else return e
+
+end RamLang.DSL
 
 namespace NormANN.Source.Port.Eval
 open WordRam RamLang

@@ -13,11 +13,11 @@ open Asm (blockSpan cap_ge stride_min ruleId ruleTag)
 
 structure Pushed (m : DataMemory w) (S : Setup d) (P : Fin n → Tuple d) (X : Group n)
     (r : S.Rule n) (a src dst j next : Nat) : Prop where
-  fork : Asm.Forked (bank m) S r a (a+stride d S.k+capacity d S.k (S.child P X r false).card)
-  left : Asm.Job (bank m) (a+stride d S.k) dst src (S.child P X r false).card (j+blockSpan d S.k)
+  fork : Asm.Forked (Codec.raw m) S r a (a+stride d S.k+capacity d S.k (S.child P X r false).card)
+  left : Asm.Job (Codec.raw m) (a+stride d S.k) dst src (S.child P X r false).card (j+blockSpan d S.k)
     (a+stride d S.k+capacity d S.k (S.child P X r false).card)
   right : let l := (S.child P X r false).card
-          Asm.Job (bank m) (a+stride d S.k+capacity d S.k l) (dst+l) (src+l)
+          Asm.Job (Codec.raw m) (a+stride d S.k+capacity d S.k l) (dst+l) (src+l)
             (S.child P X r true).card (j+blockSpan d S.k) next
   rowsL : Packed m dst (ids (S.child P X r false))
   rowsR : Packed m (dst+(S.child P X r false).card) (ids (S.child P X r true))
@@ -102,10 +102,10 @@ theorem fork_run (lib : Trees c.p) (h : Task c p S N P m X a src dst) (room : 12
       exact Run.pure (.ret rfl)
     all_goals decide
   · have get := put_read (m := m) (a := a) hdr (by change a+3 ≤ _; omega)
-    have fork : Asm.Forked (bank s) S r a b :=
+    have fork : Asm.Forked (Codec.raw s) S r a b :=
       ⟨get 0 (by simp [hdr]),get 1 (by simp [hdr]),get 2 (by simp [hdr]),
         sp.seed.frame (fun i _ _ => f.atLow h.fit (i := i) (by omega) (by unfold span; omega))⟩
-    have job : Asm.Job (bank t) b (dst+x) (src+x) y cursor next := job_at (by omega)
+    have job : Asm.Job (Codec.raw t) b (dst+x) (src+x) y cursor next := job_at (by omega)
     refine ⟨fork.frame ?_,job_at (by omega),job.frame ?_,sp.packedL.frame ?_,sp.packedR.frame ?_⟩
     · intro i _ hi
       exact (k.atLow h.fit (i := i) (by omega) (by unfold span; omega)).trans

@@ -1,4 +1,5 @@
-import NormANN.Source.Compiler.PortTransfer
+import NormANN.Source.Compiler.PortSimulation
+import RamLang.Compiler.Proofs.Entry
 import RamLang.Compiler.ExternalEntry
 
 /-! A relocatable version of RamLang.Compiler.Proofs.Entry. The adapter can

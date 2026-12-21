@@ -1,4 +1,4 @@
-import RamLang.Compiler.Proofs.Prefixes
+import RamLang.Compiler.Proofs.StackBounds
 
 namespace RamLang.Compiler
 open WordRam ABI

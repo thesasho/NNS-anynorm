@@ -129,48 +129,4 @@ theorem batch_eq (width : Word w) (u : ℕ) (a : Tuple d → ℤ) (x : Point w d
     simp only [mul_assoc] at he ⊢
     exact Nat.add_le_add_left (Nat.mul_le_mul_left _ he) _
 
-/-- Scalar slots for the input difference, normalization, iterates, running
-    sum, stencil, trial vectors, port, results and per-scale counters. -/
-def workspace (d : ℕ) :=
-  5*d + 5 + 2*d + (2*d+1) + 3*d + d + levels d*(d+2)
-
-/-- Work units at this layer count scalar visits. Per call budget the d
-    bisections, the two passes for argument formation and squares, and
-    twelve coordinate passes for scanning, perturbing, updating, testing
-    and marking. Each scale and each stencil has at least one slot. -/
-def visits (d u c : ℕ) := c * (d*(32*u+2) + 14*d + 1)
-
-theorem bounds (hd : 1 ≤ d) (hk : 1 ≤ k) (width : Word w)
-    (a : Tuple d → ℤ) (x : Point w d) (den : Digits w) (ω : (chosen d k).Seed d) :
-    let W := base d k
-    let c := calls (batch width (digits d k) a x den ω)
-    c ≤ W^19 ∧ sampleWords d k ≤ W^19 ∧ workspace d ≤ W^3 ∧
-    visits d (digits d k) c ≤ W^22 := by
-  let W := base d k
-  have h := scale_base hd hk
-  have hc := (batch_eq width (digits d k) a x den ω).2.trans h.slots
-  have hr := h.records
-  unfold stride at hr
-  have ha : 16*W^2 ≤ W^3 := h.absorb (i := 2)
-  have h1 : W ≤ W^2 := Nat.le_pow (by decide)
-  have hd' : d ≤ W := h.dim_le
-  have hu : digits d k ≤ W := Nat.lt_two_pow_self.le
-  have hb : 65536 ≤ W := h.big
-  have hp : 65536*W ≤ W^2 := by rw [sq]; exact Nat.mul_le_mul_right _ hb
-  refine ⟨hc,by omega,?_,?_⟩
-  · have hl : levels d*(d+2) ≤ W*(W+2) := Nat.mul_le_mul h.lev (by omega)
-    rw [mul_add W,← sq] at hl
-    unfold workspace
-    change _ ≤ W^3
-    omega
-  · have hm : 32*digits d k + 2 ≤ W^2 := by omega
-    have hd0 : 1024*d ≤ W := h.dim
-    have hx := Nat.mul_le_mul_right (W^2) hd0
-    have hn : (d*(32*digits d k+2)+14*d+1) ≤ W^3 := by
-      have hy := Nat.mul_le_mul_left d hm
-      rw [mul_assoc,← pow_succ' W 2] at hx
-      norm_num only [Nat.reduceAdd] at hx
-      omega
-    exact (Nat.mul_le_mul hc hn).trans (by rw [← pow_add])
-
 end NormANN.Sched

@@ -1,6 +1,5 @@
 import NormANN.Source.Proof.SampleNode
 import NormANN.Source.Algorithm.Tree
-import NormANN.Push
 
 namespace NormANN.Source.Build
 open WordRam RamLang Port Arithmetic Distance
@@ -64,7 +63,7 @@ def queued (m : DataMemory w) (a src dst len j next : Nat) :=
   put m a [src,dst,len,j,next]
 
 theorem job_at (fit : a+5 ≤ modulus w) :
-    Asm.Job (bank (queued m a src dst len j next)) a src dst len j next := by
+    Asm.Job (Codec.raw (queued m a src dst len j next)) a src dst len j next := by
   have get := put_read (m := m) (a := a) [src,dst,len,j,next] fit
   exact ⟨get 0 (by simp),get 1 (by simp),get 2 (by simp),get 3 (by simp),get 4 (by simp)⟩
 

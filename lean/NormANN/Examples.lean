@@ -43,16 +43,4 @@ theorem oracle_exists (N : John d) (b : ℕ) : ∃ a, Accurate N b a := by
   have h' := Int.lt_floor_add_one (N (vec t))
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-example : encoded 10 (-(2^20)) 0 = 1 ∧ encoded 10 (-(2^20)) 3 = 1 ∧
-    encoded 10 (2^20) 1 = 0 ∧ encoded 10 (2^20) 2 = 0 := by decide
-
-example : InBox 4 ![-16, (0:ℤ), 16] := by
-  intro i; fin_cases i <;> norm_num
-
-example (P : Fin 2 → Tuple 1) (eq : P 1 = P 0) (B : ℕ) (N : John 1) :
-    ∀ i, N (decode B (P 0) - decode B (P i)) ≤ 1 := by
-  intro i
-  apply (N.upper _).trans
-  fin_cases i <;> simp [eq]
-
 end NormANN

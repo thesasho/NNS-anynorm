@@ -1,6 +1,4 @@
 import NormANN.Source.Proof.InitIds
-import NormANN.TreeStart
-
 
 namespace NormANN.Source.Build
 open WordRam RamLang Port Arithmetic Distance
@@ -32,7 +30,6 @@ theorem tree_random (h : Builder c p S N P m) (hw : 10*digits d S.k ≤ w)
   change _ ≤ blockSpan d S.k at hj
   change _ ≤ randomWords n d S.k at hi
   unfold treeRand; omega
-
 
 def treeWork (n d k : Nat) := initWork n + growWork d k n (height n) + 500
 

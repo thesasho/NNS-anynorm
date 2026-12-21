@@ -1,4 +1,5 @@
 import NormANN.Source.Proof.Counters
+import NormANN.Range
 import NormANN.Source.Compiler.PortDerive
 
 namespace NormANN.Source.Sizing
@@ -8,6 +9,13 @@ set_option exponentiation.threshold 5000
 set_option maxHeartbeats 700000
 
 variable {p : Port.Program} {e : Port.Env d w} {free : Nat} {m : DataMemory w}
+
+private theorem clog_log (hk : 1 ≤ k) : Nat.clog 2 (k+1) = k.log2+1 := by
+  have hp := Nat.lt_log2_self (n := k)
+  have hlo := Nat.log2_lt (k := k.log2) (by omega : k ≠ 0)
+  apply le_antisymm
+  · exact (Nat.clog_le_iff_le_pow (by decide)).mpr hp
+  · exact (Nat.lt_clog_iff_pow_lt (by decide : 1 < 2)).mpr (by omega)
 
 theorem count_pred (hr : 0 < r) (hr' : r < modulus w) (hx : 1 ≤ x) (hb : x-1 < modulus w) :
     Eval p e free count.body [some (word w (x-1)),some (word w r),none] m
@@ -97,7 +105,7 @@ theorem contract (lib : Library p) (hs : s.Room) (env : Port.Env d s.w)
   have c₄ := count_eval (p := p) (e := env) (free := free-5) (m := mem)
     (by decide : 0 < 1) (by omega) hk
   have pow₂ := power_eval (p := p) (e := env) (free := free-8) (m := mem) ht
-  simp only [pow_one,Asm.clog_log hk'] at c₄
+  simp only [pow_one,clog_log hk'] at c₄
   simp only [pow_one] at c₂ c₃
   have h5 : 5 ≤ free := by omega
   apply Contract.ofEval

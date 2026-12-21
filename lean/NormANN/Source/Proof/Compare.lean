@@ -20,7 +20,10 @@ theorem power_run (width n : Word w) :
 theorem carry_run (hw : 0 < w) (u v : Word w) :
     Returns c free Carry.helper [u,v,word w w] m (carry (word w w) u v) m 66 0 := by
   rw [←Carry.fast_correct hw]
-  exact Run.pure (Eval.ofPlain (Carry.source c.e.ρ u v (word w w) m))
+  apply Run.weaken
+  · repeat' run_pure
+    exact Run.pure (.ret rfl)
+  all_goals rfl
 
 private theorem finish {test : Condition} {l : Locals w} {b : Bool}
     (ht : test.eval l = .ok b) :

@@ -1,4 +1,4 @@
-import NormANN.Index
+import NormANN.Records
 namespace NormANN
 
 structure Scale (d k W : ℕ) : Prop where
@@ -28,7 +28,6 @@ include h
 theorem absorb {i : ℕ} : 16*W^i ≤ W^(i+1) := by
   rw [pow_succ,mul_comm]
   exact Nat.mul_le_mul_left _ (by have := h.big; omega)
-
 
 theorem dim_le : d ≤ W := by have := h.dim; omega
 
