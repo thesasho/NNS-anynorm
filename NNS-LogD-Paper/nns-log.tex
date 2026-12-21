@@ -387,7 +387,7 @@ use independent uniform samples, with replacement.
 
 \begin{lemma}[Random center]\label{lem:center}
 Let \(B\) be an odd map from a vector space to a Hilbert space.
-For \(x,y,z\) sampled from \(P\), put \(U=B(x-z)\) and
+For \(x,y,z\) sampled uniformly and independently from \(P\), put \(U=B(x-z)\) and
 \(V=B(x-z)-B(y-z)\). Then
 \begin{equation}\label{eq:center}
  \E\eu V^2\ge\E\eu U^2,\qquad
@@ -395,13 +395,16 @@ For \(x,y,z\) sampled from \(P\), put \(U=B(x-z)\) and
 \end{equation}
 \end{lemma}
 \begin{proof}
-Write \(u=B(x-z),\ v=B(z-y),\ w=B(y-x)\). By oddness \(V=u+v\).
+  Write \(u=B(x-z),\ v=B(z-y),\ w=B(y-x)\). Notice that any cyclic
+  permutation of the triple $v,u,w$ has the same distribution as the
+  original triple: we call this property ``cyclic symmetry''.
+  By oddness \(V=u+v\).
 Cyclic symmetry and the identity
 \[
  \eu{u+v}^2+\eu{v+w}^2+\eu{w+u}^2
  =\eu u^2+\eu v^2+\eu w^2+\eu{u+v+w}^2
 \]
-give the first inequality. For the second, if \(\eu u\ge t\), at least
+give the first inequality. For the second, if \(\eu u\ge t\), then at least
 one of the three sums has length at least \(2t/3\), since
 \(2u=(u+v)+(w+u)-(v+w)\). Use the union bound and cyclic symmetry.
 \end{proof}
