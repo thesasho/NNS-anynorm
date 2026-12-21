@@ -1,5 +1,10 @@
 # Verified approximate near-neighbor search in general norms
 
+We formalize a word-RAM version of **Theorem 1** (page 2) of
+[O(log d)-Approximate Near Neighbors for General Norms (PDF)](../NNS-LogD-Paper/nns-log.pdf).
+We take $r=1$ and assume dyadic input coordinates, a norm in John position,
+and a unit-cost oracle for approximate norm evaluation.
+
 Start with [`NormANN/Source/BuildQuery.lean`](NormANN/Source/BuildQuery.lean).
 It contains both RamLang programs and ends with
 [`NormANN.Source.Listing.correct`](NormANN/Source/BuildQuery.lean#L791-L798),

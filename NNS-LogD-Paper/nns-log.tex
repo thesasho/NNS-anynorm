@@ -367,6 +367,17 @@ mostly written by GPT 6.3 Astra, steered by the authors, with some human
 editing. The authors assume responsibility for the correctness of the
 results.
 
+\subsection{Lean Formalization}
+We give an end-to-end verification in Lean~4 of our data structure for
+\((c,1)\)-NNS in general norms, where \(c=O(\log(2d)/\varepsilon^2)\).
+We assume dyadic coordinates and a norm in John position. We use the
+word-RAM model with a unit-cost oracle that evaluates the norm of an
+integer vector to within additive error one. We prove correctness and
+worst-case time and space bounds for the compiled preprocessing and
+query programs. The
+\href{https://github.com/thesasho/NNS-anynorm/blob/main/lean/README.md}{README on GitHub}
+links to the main theorem and explains how to check the proofs.
+
 \section{Odd Maps for General Norms}\label{sec:general}
 
 \subsection{How a random center gives separation}\label{sec:center}
