@@ -113,11 +113,10 @@ with probability at least \(2/3\), a point \(x\in P\) with \(\dm(x,q)\le cr\).
 
 \subsection{Near neighbor search}
 
-The following theorem is our main result. In it, the success
-probability is for each fixed query, over the randomness of the
-preprocessing.  We assume polynomial-bit inputs and polynomial-time
-norm evaluation to requested precision. Section~\ref{sec:model} spells
-out the model, including the norm oracle.
+The following theorem is our main result. We assume polynomial-bit
+inputs and polynomial-time norm evaluation to requested
+precision. Section~\ref{sec:model} spells out the model, including the
+norm oracle.
 
 \begin{theorem}\label{thm:nns}
 Let \(X=(\R^d,\|\cdot\|)\) be a normed space. For $\varepsilon \in
@@ -146,15 +145,17 @@ set \(P\subset X\), and every \(r>0\) there is a randomized data structure for
 
 Andoni, Naor, Nikolov, Razenshteyn, and Waingarten~\cite{spectral}
 were the first to give positive results for approximate near neighbor
-search in general finite-dimensional normed spaces. They used a
-nonlinear spectral gap bound of Naor~\cite{Naor17} to construct
-data-dependent locality sensitive hash functions. They used these hash
-finctions to obtain approximation \(O((\log d)/\varepsilon^2)\) for
-general norms in the
-cell-probe model, with \(n^{1+\varepsilon}\poly(d)\) space and
+search in general $d$-dimensional normed spaces, beyond the
+$O(\sqrt{d})$ approximation implied by John's theorem and NNS in
+$\ell_2$. They used a nonlinear spectral gap bound of
+Naor~\cite{Naor17} to construct data-dependent locality sensitive hash
+functions. They then used these hash finctions to obtain approximation
+\(O((\log d)/\varepsilon^2)\) for general norms in the cell-probe
+model, with \(n^{1+\varepsilon}\poly(d)\) space and
 \(n^\varepsilon\poly(d)\) probes. This result gave no bound on the
-computation needed to compute the necessary probes. Their subsequent work~\cite{daher} gave
-two algorithms with \(d^{o(1)}\) approximation for fixed
+preprocessing time, or on the computation needed to compute the
+necessary probes. Their subsequent work~\cite{daher} gave two
+algorithms with \(d^{o(1)}\) approximation for fixed
 \(\varepsilon\). One uses polynomial preprocessing time and space. The
 other uses nearly linear space in \(n\) and requires preprocessing
 time exponential in \(d\). For fixed \(0<\varepsilon<1\),
@@ -162,12 +163,15 @@ Theorem~\ref{thm:nns} answers their question about time-efficient
 \(O(\log d)\)-approximate NNS~\cite[Section~1.6 of the full
 version]{spectral}.
 
-\subsection{Odd maps and average distortion}\label{sec:behind}
-An embedding used for search must control the images of close pairs
-everywhere, since the query can be anywhere. To split a data set it
-suffices to separate many pairs within that set. We obtain both properties
-from a map on the unit sphere. Write \(S_X\) for the unit sphere of
-\(X\), and \(\eu{\cdot}\) for the Euclidean norm.
+\subsection{The Odd Map}
+
+The data structure for general norms in~\cite{daher} relied on
+constructing a H\"older-continuous homeomorphism between spheres of
+normed spaces. This approach had a precendent in data structures for
+$\ell_p$~\cite{NR06,BG15,spectral}. Our results also rely on constructing such
+a map. Whereas prior work generally required the homeomorphisms to
+have a continuous inverse, with quantitative bounds on its modulus of
+continuity, we only require the map to be odd.
 
 \begin{theorem}[Odd sphere map]\label{thm:sphere}
 For every \(d\)-dimensional normed space \(X\) there is an odd map
@@ -180,24 +184,49 @@ In John position the map can be evaluated to error \(2^{-b}\)
 on encoded inputs in time \(\poly(d,b)\).
 \end{theorem}
 
-The identity \(\varphi(-u)=-\varphi(u)\) separates antipodal directions
-exactly. It also yields a more useful statement about general pairs.
-For any odd Hilbert-valued \(B\) and independent uniform points \(x,y,z\)
-from a data set, we have
+In~\cite{daher} (and also~\cite{KNT21}), such a H\"older-continuous
+map was first extended from the sphere to a map $B$ on the entire
+space, while preserving its continuity. Then continuity of the inverse
+was used to show that, for any pointset $P$, there is a choice of a
+center $z$ such that the distances between points $B(x-z)$,
+$x \in P$, do not decrease on average. Finding the center $z$,
+however, can be computationally challenging. Moreover, there is an
+inherent tension between the continuity of $\varphi$ and its inverse,
+leading to suboptimal approximation factors in the NNS data
+structures.
+
+Here we deal with these difficulties by requiring only that $\varphi$
+is odd. The reason why this is extremely useful in this context is the
+following inequality, which holds for any odd Hilbert space-valued
+$B$, and independent uniform points
+\(x,y,z\) from $P$: 
 \begin{equation}\label{eq:center-intro}
  \E\eu{B(x-z)-B(y-z)}^2\ge\E\eu{B(x-z)}^2 .
 \end{equation}
-This is the role of oddness in the proof. It lets us infer average separation from lengths alone.
+This inequality lets us infer average distance from lengths alone.
 No quantitative estimate for an inverse is needed.
-Earlier work of Andoni et al.~\cite[Theorem~1]{daher} obtained a
-H\"older homeomorphism between spheres of auxiliary spaces close to
-the input space and to Hilbert space, respectively, with estimates in
-both directions. Here we use only a forward estimate and oddness.
+% Earlier work of Andoni et al.~\cite[Theorem~1]{daher} obtained a
+% H\"older homeomorphism between spheres of auxiliary spaces close to
+% the input space and to Hilbert space, respectively, with estimates
+% in both directions. Here we use only a forward estimate and oddness.
 
-Rabinovich~\cite{Rab08} studied embeddings of finite metrics into the line
-with small average distortion in connection with the uniform sparsest cut
-problem. We use Naor's definition~\cite{Naor21} with the uniform measure
-on the data set, as in~\cite[Definition~2]{KNT21}.
+\subsection{Average Distortion}
+
+Recall that the (bi-Lipschitz) distortion of a map $f:(\metric,\dm) \to (\mathcal{N},
+\dist_{\mathcal{N}})$ between metric spaces is the smallest constant
+$D \ge 1$ such that there exists a scaling constant $\lambda > 0$ for which
+\[
+  \forall x, y \in \metric:
+  \lambda \dm(x,y) \le \dist_{\mathcal{N}}(f(x),f(y)) \le D\lambda \dm(x,y).
+\]
+Sometimes the requirements of bi-Lipschitz distortion are too
+stringent, and one can achieve better quantitative bounds in
+applications by using a relaxed notion of distortion.  In this
+direction, Rabinovich~\cite{Rab08} initiated the study of average
+distortion for embeddings of finite metrics into the line, in
+connection with the uniform sparsest cut problem. We use Naor's
+definition~\cite{Naor21} with the uniform measure on the data set, as
+in~\cite[Definition~2]{KNT21}.
 
 \begin{definition}\label{def:avg}
 Let \(P=\{x_1,\ldots,x_n\}\) be a subset of a metric space
@@ -218,25 +247,31 @@ For \(q=1\) we say \emph{average distortion}, and for \(q=2\) we say
 \end{definition}
 
 The map may depend on \(P\), but its Lipschitz bound must hold on all
-of \(\metric\), since a query may lie outside \(P\). For \(q=2\) and
-a Hilbert space target, the left-hand side of~\eqref{eq:def} is twice
-the variance of \(f(x)\). We use this identity to select a single
-block of the embedding in Section~\ref{sec:oneblock}. When \(\metric=P\)
-and \(Y=\R\), the maximum of this variance over \(1\)-Lipschitz maps
-is the \emph{spread constant}
-of Alon, Boppana, and Spencer~\cite{ABS98}.
+of \(\metric\). % For \(q=2\) and a Hilbert space target, the
+                % left-hand side of~\eqref{eq:def} is twice the
+                % variance of \(f(x)\). We use this identity to select
+                % a single block of the embedding in
+                % Section~\ref{sec:oneblock}. When \(\metric=P\) and
+                % \(Y=\R\), the maximum of this variance over
+                % \(1\)-Lipschitz maps is the \emph{spread constant}
+                % of Alon, Boppana, and Spencer~\cite{ABS98}. 
 
 \paragraph{The average John theorem.}
-Write \(X^{1/2}\) for the \(1/2\)-snowflake of \(X\), with distance
-\(\sqrt{\nrm{x-y}}\). Kush et al.~\cite[Theorem~27]{KNT21} obtained average
-distortion embeddings by translating the radial extension of a
-bi-H\"older homeomorphism between spheres. Here we set \(B(0)=0\) and
-\(B(v)=\sqrt{\nrm v}\,\varphi(v/\nrm v)\) for \(v\ne0\).
-Since \(B\) is odd and \(\eu{B(v)}^2=\nrm v\),~\eqref{eq:center-intro}
-and the Lipschitz estimate in Section~\ref{sec:kush} give an embedding
-\(x\mapsto B(x-z)\) of \(X^{1/2}\) into \(\ell_2^k\) with quadratic
-average distortion \(O(\sqrt{\log(2d)})\) for some \(z\in P\).
-We can also reduce the target dimension.
+Write \(X^{1/2}\) for the \(1/2\)-snowflake of \(X\), i.e., the metric
+with distance \(\sqrt{\nrm{x-y}}\). We use the map in
+Theorem~\ref{thm:sphere} to prove the following efficient metric
+embedding result. 
+
+% Kush et
+% al.~\cite[Theorem~27]{KNT21} obtained average distortion embeddings by
+% translating the radial extension of a bi-H\"older homeomorphism
+% between spheres. Here we set \(B(0)=0\) and
+% \(B(v)=\sqrt{\nrm v}\,\varphi(v/\nrm v)\) for \(v\ne0\).  Since \(B\)
+% is odd and \(\eu{B(v)}^2=\nrm v\),~\eqref{eq:center-intro} and the
+% Lipschitz estimate in Section~\ref{sec:kush} give an embedding
+% \(x\mapsto B(x-z)\) of \(X^{1/2}\) into \(\ell_2^k\) with quadratic
+% average distortion \(O(\sqrt{\log(2d)})\) for some \(z\in P\).  We can
+% also reduce the target dimension.
 
 \begin{theorem}[Constructive average John theorem]\label{thm:two}
 Given an \(n\)-point set \(P\subset X\), one can deterministically construct
@@ -246,39 +281,38 @@ a \(1\)-Lipschitz map \(f:X^{1/2}\to\ell_2^d\) satisfying
  \ \gtrsim\ \frac{1}{\log(2d)}\pairs\|x-y\|.
 \end{equation}
 The map has a \(\poly(d)\)-bit description and can be evaluated to
-error \(2^{-b}\) in \(\poly(d,b)\) time. For this computational claim we assume a positive data diameter is at least
-\(2^{-\poly(d)}\). The construction takes \(n^2\poly(d)\) time, or \(n\poly(d)\) time with the variant in
+error \(2^{-b}\) in \(\poly(d,b)\) time, assuming the data diameter is
+at least \(2^{-\poly(d)}\). The construction takes \(n^2\poly(d)\)
+time, or \(n\poly(d)\) time with the variant in
 Appendix~\ref{sec:fastmap}.
 \end{theorem}
 
-Naor~\cite[p.~2 of the preprint]{Naor21} called for a more constructive
-proof of his average John theorem. Theorem~\ref{thm:two} gives one for
-finite data sets and solves Problem~2 of~\cite{KNT21} in the model of
-Section~\ref{sec:model}.
+Theorem~\ref{thm:two} is a computatinally efficient variant of Naor's
+average John theorem~\cite{Naor21}. Recall that John's
+theorem~\cite{J48} gives a
+linear embedding of any \(d\)-dimensional normed space $X$ into
+Euclidean space with bi-Lipschitz distortion at most \(\sqrt
+d\). Naor's average John theorem~\cite[Theorem~1]{Naor21} instead
+gives an embedding of the $\frac12$-snowflake $X^{1/2}$ into a Hilbert
+space with quadratic average distortion only
+\(O(\sqrt{\log(2d)})\).\footnote{Naor's theorem is stated for average
+  distortion with respect to a Borel measure, but this more general
+  version can be deduced from the restriction to uniform measures on a
+  finite set of points.}  Naor's proof uses complex interpolation, and
+comparisons between non-linear spectral gaps.
+Naor~\cite[Remark~31]{Naor21} also sketched a proof avoiding complex
+interpolation. Eskenazis~\cite[Section~4]{Eskenazis22} gives the
+details of this spectral gap argument. Both proofs yield the embedding
+by duality, rather than explicitly constructing it, and leave open how
+to evaluate it efficiently on new points. Specifically,
+Naor~\cite[p.~2 of the preprint]{Naor21} called for a more
+constructive proof of his average John theorem. Theorem~\ref{thm:two}
+gives one for finite data sets and solves Problem~2 of~\cite{KNT21} in
+the model of Section~\ref{sec:model}.
 %The map in Theorem~\ref{thm:sphere} is obtained by normalizing a
 %concatenation of \(O(\log(2d))\) vectors in \(\R^d\). Applying
 %\eqref{eq:center-intro} before normalization lets us retain a single
 %block and a single center. The search algorithm uses the full concatenation to get balanced partitions.
-
-Average distortion embeddings yield comparison inequalities for nonlinear
-spectral gaps. For a Hilbert target, apply the Poincar\'e inequality to
-the images of the points, bounding edge lengths by the Lipschitz condition
-and the mean squared distance from below by~\eqref{eq:def}.
-Naor~\cite[Theorem~1.3]{N14a} proved the converse by duality for maps on
-the finite set. His extension to maps on the entire space uses compactness
-\cite[Theorem~22]{Naor21}.
-
-This method leads to a metric analogue of John's theorem~\cite{J48}. John's
-theorem gives a linear embedding of a \(d\)-dimensional normed space into
-Euclidean space with distortion at most \(\sqrt d\). Naor's average John
-theorem~\cite[Theorem~1]{Naor21} gives quadratic average distortion
-\(O(\sqrt{\log(2d)})\) for the metric \(\dist(x,y)=\sqrt{\|x-y\|}\), with a
-Hilbert space as target. The theorem applies to Borel probability measures.
-Naor's proof uses complex interpolation and spectral gap comparison.
-Naor~\cite[Remark~31]{Naor21} also sketched a proof avoiding complex
-interpolation. Eskenazis~\cite[Section~4]{Eskenazis22} gives the details
-of this spectral gap argument. Both proofs yield the embedding by duality
-and leave open how to evaluate it efficiently on new points.
 
 \paragraph{Naor's expander lower bound.}
 Naor~\cite[Section~1, Lemma~49 and Remark~51]{Naor21} proved that the order
@@ -296,36 +330,40 @@ The expander Poincar\'e inequality bounds the mean squared image distance by
 \(D=\Omega(\sqrt{\log d})\).
 
 \subsection{From odd maps to balanced search trees}
-Andoni et al.~\cite[Section~4]{spectral} used ball nodes and balanced
-binary cuts. We follow Kush et al.~\cite[Lemma~10]{KNT21}, who generalized
-cut nodes to hash nodes. Andoni and Cheikhi~\cite{AC21} independently
-derived search trees from embeddings with quadratic average distortion.
-In our construction
-an odd \(\frac12\)-H\"older sphere map with constant \(D\) gives approximation
-\(O(D^2/\varepsilon^2)\). Taking \(D=O(\sqrt{\log(2d)})\) from
-Theorem~\ref{thm:sphere} gives the approximation in Theorem~\ref{thm:nns}.
 
-Fix \(R\) as in~\eqref{eq:params}. At each node, draw a uniform point
-\(z\) from the data at that node. If the ball \(B(z,R)\) contains at
-least half these points, keep \(z\) as a possible answer and remove the
-points in the ball. Otherwise translate by \(z\), apply a bounded extension of the
-sphere map, and cut by a random affine hyperplane. Reject the trial if
-the cut is unbalanced. We prove a constant lower bound on the probability
-of accepting \emph{either} kind of node. Testing every center at a node with \(s\) points would take
-\(O(s^2)\) distance evaluations. The joint test needs only \(O(s)\)
-in expectation. Every child has size at most a
-fixed fraction of its parent's size, and a query visits one child.
+Kush, Nikolov, and Tang~\cite{KNT21}, and, independently, Andoni and
+Cheikhi~\cite{AC21}, showed how to construct efficient NNS data
+structures from embeddings into $\ell_2$ or $\ell_1$ with bounded
+average distortion. Plugging in Theorem~\ref{thm:two} into Kush et al.'s
+results, which are quantitatively stronger than Andoni and Cheikhi's,
+gives an NNS data structure with similar preprocessing time, space,
+and query complexity as the one in Theorem~\ref{thm:nns}, but with the
+weaker approximation $O(\log(d) \log^2(\log d)/\varepsilon^2)$.
 
-Section~\ref{sec:general} constructs the sphere map and the general-norm
-embedding.
-Section~\ref{sec:nns} derives the search bounds and compares them with
+We observe that, instead of going through the reduction of Kush et
+al., we can directly use the odd map from Theorem~\ref{thm:sphere} to
+construct a simple NNS data structure with the parameters in
+Theorem~\ref{thm:nns}. The data structure, similarly to the ones
+in~\cite{spectral,daher,AC21,KNT21}, is a randomzied decision tree
+with two kinds of nodes: ball nodes, at which we remove dataset points
+inside a ball, only storing its center, and recurse on the remaining
+points; cut nodes, at which we split the dataset points into two
+balanced parts. A query point either stops at a ball node, when it is
+close to the stored center, or follows the side of a cut that it falls
+inside.
+
+\subsection{Organization of the Paper}
+
+Section~\ref{sec:general} constructs the sphere map and the average
+distortion embedding.
+Section~\ref{sec:nns} describes the NNS data structure, and compares them with
 the reduction in~\cite{KNT21}. We first use exact arithmetic and rounded coordinates.
 Sections~\ref{sec:model} and~\ref{sec:computing} give the change of
 coordinates, finite-precision algorithms, and worst-case running times.
 
 \subsection{AI Use Disclosure}
 The results in this paper were obtained by GPT 6.3 Astra. The paper is
-mostly written by GPT 6.3 Astra steered by the authors with minimal human
+mostly written by GPT 6.3 Astra, steered by the authors, with some human
 editing. The authors assume responsibility for the correctness of the
 results.
 
