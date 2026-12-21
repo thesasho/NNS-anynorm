@@ -59,7 +59,8 @@ theorem eval_run (lib : Library c.p) (h : Trial c p x y u draw m X Y a v j)
     exact Run.pure (.ret rfl)
   · simp only [Compiler.primitive,Compiler.spill,Compiler.arguments,Compiler.atom,Compiler.epilogue,
       List.length_append,List.length_nil,List.length_cons,normBodyWork,evalWork]
-    omega
+    simp only [Nat.reduceAdd, Nat.add_zero, Nat.zero_add]
+    linarith only [Nat.zero_le d, Nat.zero_le u]
   all_goals decide
 
 def perturbed (v : SmallVec w d) (j : (config u).Draw d) := perturbWords (word w w) u v j
@@ -69,7 +70,7 @@ theorem center_run (lib : Library c.p) (h : Trial c p x y u draw m X Y a v j)
     ∃ t, Returns c free evaluateAt [word w p,word w x,word w y,word w level,word w draw,
       word w d,0] m (table c u level X Y a (perturbed v j)) t
       (evalWork d u) 87 1 ∧ Keeps m t (evalLive p d) := by
-  simpa only [shifted,center] using eval_run (free := free) (level := level) (delta := 0)
+  simpa only [shifted,center] using! eval_run (free := free) (level := level) (delta := 0)
     lib h room le_rfl (by rw [shifted,center]; exact valid)
 
 theorem neighbor_run (lib : Library c.p) (h : Trial c p x y u draw m X Y a v j)
@@ -78,7 +79,7 @@ theorem neighbor_run (lib : Library c.p) (h : Trial c p x y u draw m X Y a v j)
     ∃ t, Returns c free evaluateAt [word w p,word w x,word w y,word w level,word w draw,
       word w i.val,delta] m (table c u level X Y a (bump (perturbed v j) i delta)) t
       (evalWork d u) 87 1 ∧ Keeps m t (evalLive p d) := by
-  simpa only [shifted,neighbor] using eval_run (free := free) (level := level) (delta := delta)
+  simpa only [shifted,neighbor] using! eval_run (free := free) (level := level) (delta := delta)
     lib h room i.isLt.le (by rw [shifted,neighbor]; exact valid)
 
 end NormANN.Source.Objective

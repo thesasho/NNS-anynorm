@@ -49,12 +49,12 @@ theorem trans (h : Path p e top false n s t trace xs) (k : Path p e top b m t u 
     Path p e top b (n+m) s u (trace++log) (xs++ys) := by
   generalize hb : false = flag at h
   induction h with
-  | done => simpa using k
+  | done => simpa using! k
   | halt => contradiction
   | next step bound _ ih =>
-    simpa only [Nat.succ_add,List.append_assoc] using Path.next step bound (ih k hb)
+    simpa only [Nat.succ_add,List.append_assoc] using! Path.next step bound (ih k hb)
   | norm marked valid bound _ ih =>
-    simpa only [Nat.succ_add,List.cons_append] using Path.norm marked valid bound (ih k hb)
+    simpa only [Nat.succ_add,List.cons_append] using! Path.norm marked valid bound (ih k hb)
 
 theorem finish (h : Path p e top b n s t trace xs) : (t.regs sp).toNat ≤ top := by
   induction h with
@@ -71,14 +71,14 @@ theorem plain (hs : WordRam.Steps p.code e.ρ n s t trace)
       intro k hk
       have h := hb (k+1) (by omega)
       unfold WordRam.Step at step
-      simpa only [WordRam.run,step,WordRam.RunResult.prepend] using h
-    simpa only [project_append,ordinary,List.map_append] using
+      simpa only [WordRam.run,step,WordRam.RunResult.prepend] using! h
+    simpa only [project_append,ordinary,List.map_append] using!
       Path.next step (Or.inl (hb 0 (Nat.zero_le _))) (ih ht)
 
 theorem silent (hs : WordRam.Steps p.code e.ρ n s t trace)
     (hb : StackBound p.code e.ρ s n top) (hp : projectTrace e.stack trace = []) :
     Path p e top false n s t trace [] := by
-  simpa only [hp,ordinary,List.map_nil] using plain (p := p) (e := e) hs hb
+  simpa only [hp,ordinary,List.map_nil] using! plain (p := p) (e := e) hs hb
 
 theorem terminal (hs : WordRam.TerminatesIn p.code e.ρ s n t [])
     (hb : StackBound p.code e.ρ s n top) (hu : isPort p t.pc = false) :
@@ -95,7 +95,7 @@ theorem preserves (h : Path p e top b n s t trace xs)
   | next step _ _ ih =>
     obtain ⟨h₁,h₂⟩ := (AccessPolicy.allowsTrace_append _).mp hp
     exact (ih h₂).trans (below_frame_preserved (.cons step (.refl _))
-      (by simpa only [List.append_nil] using h₁) ha hl)
+      (by simpa only [List.append_nil] using! h₁) ha hl)
   | norm _ _ _ _ ih => exact ih hp
 
 theorem projection (h : Path p e top b n s t trace xs) :
@@ -129,7 +129,7 @@ theorem run (h : Path p e top b n s t trace xs)
   induction h with
   | done => exact rest
   | halt _ stop =>
-    obtain ⟨rfl,rfl,rfl⟩ := (if_pos rfl).mp rest
+    obtain ⟨rfl,rfl,rfl⟩ := (ite_eq_left rfl).mp rest
     exact .halt stop
   | @next s t a flag n u log xs step bound tail ih =>
     rw [accesses_append,accesses_ordinary,List.forall_mem_append] at safe
@@ -142,14 +142,14 @@ theorem run (h : Path p e top b n s t trace xs)
         · exact safe.1 _ (by simp [projectTrace,ha])
         · cases event <;> simp [applicationEvent] at ha
           all_goals simp only [Permitted]; omega
-    have ht : tick p e.oracle e.ρ s = .next t a := by rw [tick,if_neg (by simp [hu])]; exact step
+    have ht : tick p e.oracle e.ρ s = .next t a := by rw [tick,ite_eq_right (by simp [hu])]; exact step
     simpa only [requests_append,requests_ordinary,List.nil_append,hu,Bool.false_eq_true,
-      if_false,Nat.add_zero,Nat.add_succ] using Exec.next ht hm (by simp [hu]) (ih safe.2 rest)
+      ite_false,Nat.add_zero,Nat.add_succ] using Exec.next ht hm (by simp [hu]) (ih safe.2 rest)
   | norm marked valid _ _ ih =>
     have ht := Exec.next (p := p) (oracle := e.oracle) (ρ := e.ρ)
-      (event := none) (s := _) (by rw [tick,if_pos marked]; rfl) (by trivial)
+      (event := none) (s := _) (by rw [tick,ite_eq_left marked]; rfl) (by trivial)
       (fun _ => hw ▸ valid) (ih safe rest)
-    simpa only [marked,if_true,requests,List.filterMap_cons,List.length_cons,Nat.add_succ] using ht
+    simpa only [marked,ite_true,requests,List.filterMap_cons,List.length_cons,Nat.add_succ] using! ht
 
 /-- A halted certificate is an exact execution. Both stack and application
     traffic are checked, including stores to previously dirty frames. -/
@@ -157,7 +157,7 @@ theorem exec (h : Path p e top true n s t trace xs)
     (hw : e.words = l.words) (lo : k ≤ e.stack.base) (hi : e.stack.base + e.stack.size ≤ e.words)
     (safe : ∀ a ∈ accesses xs, Permitted l k (some a)) :
     Exec p e.oracle e.ρ e.bits k l s t n (requests xs).length := by
-  simpa only [Nat.zero_add] using h.run hw lo hi safe
+  simpa only [Nat.zero_add] using! h.run hw lo hi safe
     (u := t) (m := 0) (c := 0) (by simp)
 
 end Path

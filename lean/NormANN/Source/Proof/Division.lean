@@ -50,7 +50,7 @@ private theorem round_run (lib : Library c.p) (hw : 5 < modulus w) (room : 33 â‰
           exact Run.pure .skip
       run_pure
       run_locals
-      first | rw [if_pos check] | rw [if_neg check]
+      first | rw [ite_eq_left check] | rw [ite_eq_right check]
       exact Run.pure (Eval.binary rfl rfl eq rfl)
     all_goals decide
 

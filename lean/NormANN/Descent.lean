@@ -20,7 +20,7 @@ theorem distance (x y : Vec d) (hy : Box 2 y) : ‖project x - y‖^2 ≤ ‖x-y
   intro i _
   apply pow_le_pow_left₀ (norm_nonneg _)
   obtain ⟨ha,hb⟩ := abs_le.mp (hy i)
-  simp only [PiLp.sub_apply,project,PiLp.toLp_apply,Real.norm_eq_abs]
+  simp only [PiLp.sub_apply,project,Real.norm_eq_abs]
   rcases le_total (x i) (-2) with h|h
   · rw [min_eq_right (by linarith : x i ≤ 2),max_eq_left h,
       abs_of_nonpos (by linarith : -2 - y i ≤ 0),abs_of_nonpos (by linarith : x i-y i ≤ 0)]
@@ -70,7 +70,7 @@ theorem failure [Fintype Ω] [Nonempty Ω] {r : ℝ} (hr : 0 ≤ r)
         (if step x o = none then (1:ℝ) else 0) + n*r := by
       cases ho : step x o with
       | none => simp [sumRun,ho]; positivity
-      | some z => simpa [sumRun,ho] using ih z (safe x o z hx ho)
+      | some z => simpa [sumRun,ho] using! ih z (safe x o z hx ho)
     refine (mean_mono h).trans ?_
     rw [mean_add, mean_const,mean_indicator,Nat.cast_succ]
     linarith [fail x hx]

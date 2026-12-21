@@ -110,7 +110,8 @@ theorem measure_run (lib : Library c.p) (h : Arena c p) (room : 77 ≤ free)
     exact Run.pure (.ret rfl)
   · simp only [Compiler.primitive,Compiler.spill,Compiler.arguments,Compiler.atom,Compiler.epilogue,
       List.length_append,List.length_nil,List.length_cons,normBodyWork,measureWork]
-    omega
+    simp only [Nat.reduceAdd, Nat.add_zero, Nat.zero_add]
+    linarith only [Nat.zero_le d]
   all_goals decide
 
 end NormANN.Source.Distance

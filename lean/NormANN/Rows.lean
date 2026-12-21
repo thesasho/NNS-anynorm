@@ -14,8 +14,8 @@ theorem ids_univ (n : ℕ) : ids (Finset.univ : Group n) = List.finRange n := by
 theorem ids_filter (X : Group n) (p : Fin n → Bool) :
     (ids X).filter p = ids (X.filter (fun i => p i)) := by
   unfold ids
-  have h := (List.toFinset_sort (· ≤ ·) ((Finset.sort_nodup (· ≤ ·) X).filter p)).mpr
-    ((Finset.sort_sorted _ X).filter p)
+  have h := (List.toFinset_sort (· ≤ ·) ((Finset.sort_nodup X (· ≤ ·)).filter p)).mpr
+    ((Finset.pairwise_sort X (· ≤ ·)).filter p)
   rw [List.toFinset_filter,Finset.sort_toFinset] at h
   exact h.symm
 

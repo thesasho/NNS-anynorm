@@ -38,7 +38,7 @@ theorem sampled_error {N : John d} {a : Tuple d → ℤ} (ha : Accurate N b a)
     intro i
     have h₁ := (div_lt_iff₀ hp).mp (Int.lt_floor_add_one (2^b*u i/A))
     have h₂ := (le_div_iff₀ hp).mp (Int.floor_le (2^b*u i/A))
-    simp only [coords,PiLp.sub_apply,PiLp.smul_apply,vec,PiLp.toLp_apply,smul_eq_mul]
+    simp only [coords,PiLp.sub_apply,PiLp.smul_apply,vec,smul_eq_mul]
     exact abs_le.mpr ⟨by linarith,by linarith⟩
   have e := (N.lipschitz _ _).trans ((N.upper _).trans (he.trans
     (mul_le_mul_of_nonneg_right (sqrt_dim_le d) hp.le)))

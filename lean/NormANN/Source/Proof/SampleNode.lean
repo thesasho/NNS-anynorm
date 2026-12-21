@@ -93,7 +93,7 @@ theorem sample_loop (lib : Sampling c.p) (h : Task c p S N P m X a src dst) (roo
         · exact tail
       · rw [Nat.mul_succ]; unfold more; run_cost
       · decide
-      · omega
+      · simp
 
 theorem sample_run (lib : Sampling c.p) (h : Task c p S N P m X a src dst) (room : 268 ≤ free)
     (hx : X.Nonempty) {v : S.Block n} (block : BlockAt c S j v) :
@@ -103,7 +103,7 @@ theorem sample_run (lib : Sampling c.p) (h : Task c p S N P m X a src dst) (room
       Changes p d m t (patch d S.k a dst X.card) ∧
       ∀ r, S.node P X v = some r → Selected t S P X a dst r := by
   have fit : 4096*X.card < modulus w :=
-    (Nat.mul_le_mul_left _ (show X.card ≤ n by simpa using Finset.card_le_univ X)).trans_lt h.fitN
+    (Nat.mul_le_mul_left _ (show X.card ≤ n by simpa using! Finset.card_le_univ X)).trans_lt h.fitN
   have bits : Nat.clog 2 X.card ≤ w :=
     (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp (Asm.mask_fit hx.card_pos fit) |>.le
   have size : Nat.clog 2 X.card ≤ X.card :=
@@ -130,6 +130,6 @@ theorem sample_run (lib : Sampling c.p) (h : Task c p S N P m X a src dst) (room
     exact run
   · unfold nodeWork; run_cost
   · decide
-  · omega
+  · simp
 
 end NormANN.Source.Build

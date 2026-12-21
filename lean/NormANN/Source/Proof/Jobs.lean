@@ -57,7 +57,7 @@ theorem put_read (xs : List Nat) (fit : a+xs.length ≤ modulus w) (i : Nat) (hi
       exact (f.atLow le_rfl (i := a) (by omega) (by unfold span; omega)).trans (update_same ..)
     | succ i =>
       rw [put,show a+i.succ = a+1+i by omega]
-      exact ih (by omega) i (by simpa using hi)
+      exact ih (by omega) i (by simpa using! hi)
 
 def queued (m : DataMemory w) (a src dst len j next : Nat) :=
   put m a [src,dst,len,j,next]

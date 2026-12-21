@@ -58,7 +58,6 @@ theorem init_run (h : Builder c p S N P m) :
     · apply Run.weaken
       · run_math (word_add _ _)
         run_write (h.write (a := b+i.val) (by omega)) eqn rfl
-        run_locals
         exact Run.pure (Eval.binary rfl rfl (word_add _ _) rfl)
       all_goals decide
     · intro j hj
@@ -79,6 +78,6 @@ theorem init_run (h : Builder c p S N P m) :
   · rw [Asm.ids_univ]
     intro i hi
     rw [List.getElem_finRange]
-    exact out i (by simpa using hi)
+    exact out i (by simpa using! hi)
 
 end NormANN.Source.Build

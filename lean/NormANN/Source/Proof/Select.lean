@@ -16,14 +16,14 @@ theorem sign_run (lib : Library c.p) (hw : 5 < modulus w) (room : 14 ≤ free)
     Returns c free Arithmetic.ge [word w x,word w x,0,word w w] m
       (flag w (signTest (word w w) a)) m 650 14 := by
   have eq : a-scale 0 a = a := by funext i; simp [scale]
-  simpa only [eq] using ge_run lib hw room ha ha 0
+  simpa only [eq] using! ge_run lib hw room ha ha 0
 
 theorem compare_run (lib : Library c.p) (hw : 5 < modulus w) (room : 14 ≤ free)
     (ha : View c m x a) (hb : View c m y b) :
     Returns c free Arithmetic.ge [word w x,word w y,1,word w w] m
       (flag w (signTest (word w w) (a-b))) m 650 14 := by
   have eq : scale 1 b = b := by funext i; simp [scale]
-  simpa only [eq] using ge_run lib hw room ha hb 1
+  simpa only [eq] using! ge_run lib hw room ha hb 1
 
 theorem abs_run (lib : Library c.p) (hw : 5 < modulus w) (room : 33 ≤ free)
     (ho : Output c o) (ha : View c m x a) (ax : Compatible o x) :
@@ -35,7 +35,7 @@ theorem abs_run (lib : Library c.p) (hw : 5 < modulus w) (room : 33 ≤ free)
   unfold absWord
   split
   · rename_i h
-    rw [flag,if_pos h] at test
+    rw [flag,ite_eq_left h] at test
     apply Run.weaken
     · run_pure
       run_call lib.ge with_id (by rw [lib.id]; decide) with_room r₁ using test
@@ -48,7 +48,7 @@ theorem abs_run (lib : Library c.p) (hw : 5 < modulus w) (room : 33 ≤ free)
       exact Run.pure (.ret rfl)
     all_goals decide
   · rename_i h
-    rw [flag,if_neg h] at test
+    rw [flag,ite_eq_right h] at test
     apply Run.weaken
     · run_pure
       run_call lib.ge with_id (by rw [lib.id]; decide) with_room r₁ using test
@@ -72,7 +72,7 @@ theorem max_run (lib : Library c.p) (hw : 5 < modulus w) (room : 33 ≤ free)
   unfold maxWord
   split
   · rename_i h
-    rw [flag,if_pos h] at test
+    rw [flag,ite_eq_left h] at test
     apply Run.weaken
     · run_call lib.ge with_id (by rw [lib.id]; decide) with_room r₁ using test
       apply Run.stop
@@ -84,7 +84,7 @@ theorem max_run (lib : Library c.p) (hw : 5 < modulus w) (room : 33 ≤ free)
       exact Run.pure (.ret rfl)
     all_goals decide
   · rename_i h
-    rw [flag,if_neg h] at test
+    rw [flag,ite_eq_right h] at test
     apply Run.weaken
     · run_call lib.ge with_id (by rw [lib.id]; decide) with_room r₁ using test
       apply Run.seq

@@ -104,7 +104,7 @@ theorem primitive_steps {operation : Primitive} {event : Option (Access w)}
       h₂.put (by decide) (by decide) (by decide) _
     have hcode : CodeAt p t₃.pc (spill d left) := by
       rw [hpc]
-      simpa using hc'.suffix
+      simpa [Nat.add_assoc] using hc'.suffix
     have hprojection : projectTrace stack
         ((atomTrace x s ++ atomTrace y t₁) ++ Option.toList (none : Option (Access w))) = [] := by
       simp only [project_append, atom_project stack hf.framePointer (fun i hi => hf.slotInside hi) hx,
@@ -197,7 +197,7 @@ theorem primitive_steps {operation : Primitive} {event : Option (Access w)}
       simp only [t₃,t₂,t₁,afterAtom_pc,List.length_append,Nat.add_assoc]
     refine ⟨t₃,(atomTrace x s ++ atomTrace y t₁) ++ [.dataWrite a v], ?_, ?_,
       h₂.store a v hout, ?_, ?_⟩
-    · simpa [primitive] using (pair_steps hc.prefix).trans (WordRam.Steps.cons hs (.refl _))
+    · simpa [primitive,Nat.add_assoc] using (pair_steps hc.prefix).trans (WordRam.Steps.cons hs (.refl _))
     · simp [t₃,t₂,t₁,afterAtom_pc,primitive,Nat.add_assoc]
     · rw [project_append,project_append,
         atom_project stack hf.framePointer (fun i hi => hf.slotInside hi) hx,

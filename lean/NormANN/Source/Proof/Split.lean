@@ -26,7 +26,7 @@ theorem balanced_run {len x y : Nat} (fit : 4096*len < modulus w) (cap : x+y ≤
   by_cases l : 4096*x ≤ 4095*len
   · have hl := (test x (by omega)).trans (decide_eq_true l)
     by_cases r : 4096*y ≤ 4095*len
-    · rw [if_pos ⟨l,r⟩]
+    · rw [ite_eq_left ⟨l,r⟩]
       apply Run.weaken
       · run_math (word_mul _ _)
         run_math (word_mul _ _)
@@ -38,7 +38,7 @@ theorem balanced_run {len x y : Nat} (fit : 4096*len < modulus w) (cap : x+y ≤
         · exact (congrArg Except.ok ((test y (by omega)).trans (decide_eq_true r)))
         exact Run.pure (.ret rfl)
       all_goals decide
-    · rw [if_neg (by tauto)]
+    · rw [ite_eq_right (by tauto)]
       apply Run.weaken
       · run_math (word_mul _ _)
         run_math (word_mul _ _)
@@ -51,7 +51,7 @@ theorem balanced_run {len x y : Nat} (fit : 4096*len < modulus w) (cap : x+y ≤
           exact Run.pure .skip
         exact Run.pure (.ret rfl)
       all_goals decide
-  · rw [if_neg (by tauto)]
+  · rw [ite_eq_right (by tauto)]
     apply Run.weaken
     · run_math (word_mul _ _)
       run_math (word_mul _ _)

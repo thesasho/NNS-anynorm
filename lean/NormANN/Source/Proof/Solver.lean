@@ -39,8 +39,8 @@ theorem decrement {w : Nat} (hw : 5 < modulus w) (i : Nat) : word w (i+1) - word
 macro "run_stop" : tactic => `(tactic| (apply Run.stop; swap; exact trivial))
 macro "run_cost" : tactic =>
   `(tactic| (simp only [Compiler.primitive,Compiler.spill,Compiler.arguments,Compiler.atom,
-    Compiler.epilogue,Compiler.conditionCost,List.length_append,List.length_nil,List.length_cons]
-    <;> omega))
+    Compiler.epilogue,Compiler.conditionCost,List.length_append,List.length_nil,List.length_cons,
+    Nat.reduceAdd,Nat.add_zero,Nat.zero_add] <;> (first | linarith only [] | omega)))
 
 end NormANN.Source.Port
 

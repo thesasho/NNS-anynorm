@@ -44,7 +44,7 @@ theorem classify_run (lib : Filters c.p) (h : Builder c p S N P m) (room : 204 �
       (by omega) h.params (h.row i) (h.row z) (h.legal i) (h.legal z) (by decide : 3 ≤ 5)
     have eq : b = color S P z ω false i := by
       apply Bool.eq_iff_iff.mpr
-      simpa [color,Setup.remove] using ok
+      simpa [color,Setup.remove] using! ok
     refine ⟨t,1,?_,keep⟩
     rw [←eq]
     apply Run.weaken
@@ -81,6 +81,6 @@ theorem classify_run (lib : Filters c.p) (h : Builder c p S N P m) (room : 204 �
     · unfold classifyWork
       run_cost
     · decide
-    · omega
+    · simp
 
 end NormANN.Source.Build

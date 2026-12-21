@@ -74,7 +74,7 @@ theorem restore_caller (hf : FrameState stack base locals savedFP returnPC mem s
       simp only [slotAddress,word_toNat_of_lt (hf.frameFits.slot_lt hb)]; omega)]
     exact hf.localValues i v hi
   · have hb : base < modulus w := by have := hf.frameFits; unfold FrameFits at this; omega
-    rw [hbelow _ (by simpa using hf.headerInside (i := 0) (by decide)) (by rw [word_toNat_of_lt hb]; omega)]
+    rw [hbelow _ (by simpa using! hf.headerInside (i := 0) (by decide)) (by rw [word_toNat_of_lt hb]; omega)]
     exact hf.savedFrame
   · have hb : base+1 < modulus w := by have := hf.frameFits; unfold FrameFits at this; omega
     rw [hbelow _ (hf.headerInside (i := 1) (by decide)) (by rw [word_toNat_of_lt hb]; omega)]

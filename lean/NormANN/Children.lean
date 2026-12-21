@@ -33,7 +33,7 @@ theorem heavy_iff (hx : X.Nonempty) :
     rw [← center_filter]; ext; simp [p]
   have hr : (0:ℝ) < X.card := by exact_mod_cast hx.card_pos
   rw [Setup.Heavy,fraction X p,le_div_iff₀ hr,he]
-  have hh := Finset.filter_card_add_filter_neg_card_eq_card (s := X) p
+  have hh := Finset.card_filter_add_card_filter_not (s := X) p
   change (1:ℝ)/2 * X.card ≤ (X.filter p).card ↔ _
   have he' : (1:ℝ)/2 * X.card ≤ (X.filter p).card ↔ X.card ≤ 2*(X.filter p).card := by
     rw [show (1:ℝ)/2 * X.card = X.card/2 by ring,div_le_iff₀ (by norm_num)]

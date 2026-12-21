@@ -59,10 +59,10 @@ theorem unit_run (lib : Library c.p) (ho : Output c o) (room : 31 ≤ free) (B :
           simp [eq]
         exact Run.pure (.primitive (event := none) rfl)
       run_call lib.power with_id (by rw [lib.id]; decide) with_room r₁ using (power_run _ _)
-      rw [if_pos eq] at sp
+      rw [ite_eq_left eq] at sp
       run_call lib.splitFn with_id (by rw [lib.id]; decide) with_room r₂ using sp
       unfold scaleInput
-      rw [if_pos eq]
+      rw [ite_eq_left eq]
       exact Run.pure (.ret rfl)
     all_goals decide
   · apply Run.weaken
@@ -73,10 +73,10 @@ theorem unit_run (lib : Library c.p) (ho : Output c o) (room : 31 ≤ free) (B :
           simp [eq]
         exact Run.pure .skip
       run_call lib.power with_id (by rw [lib.id]; decide) with_room r₁ using (power_run _ _)
-      rw [if_neg eq] at sp
+      rw [ite_eq_right eq] at sp
       run_call lib.splitFn with_id (by rw [lib.id]; decide) with_room r₂ using sp
       unfold scaleInput
-      rw [if_neg eq]
+      rw [ite_eq_right eq]
       exact Run.pure (.ret rfl)
     all_goals decide
 
@@ -118,7 +118,7 @@ theorem input_run (lib : Library c.p) (hw : 5 < modulus w) (room : 31 ≤ free)
           exact Run.call lib.linear (by rw [lib.id]; decide) rfl rfl r₂ neg rfl
       unfold input
       dsimp only
-      first | rw [if_pos (eq.mpr zero)] | rw [if_neg (mt eq.mp zero)]
+      first | rw [ite_eq_left (eq.mpr zero)] | rw [ite_eq_right (mt eq.mp zero)]
       exact Run.pure (.ret rfl)
     all_goals decide
 

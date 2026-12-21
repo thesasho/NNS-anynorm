@@ -42,7 +42,7 @@ theorem half {a b : E I} (ha : ‖a‖ ≤ 2) (hb : ‖b‖ ≤ 2) : sigma a b �
 theorem cauchy (a b : E I) : ∑ i, |a i| *|b i| ≤ ‖a‖*‖b‖ := by
   have h := Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun i => |a i|) (fun i => |b i|)
   simp only [← Real.norm_eq_abs, ← EuclideanSpace.norm_sq_eq, Real.sqrt_sq (norm_nonneg _)] at h
-  simpa only [Real.norm_eq_abs] using h
+  simpa only [Real.norm_eq_abs] using! h
 
 theorem upper {a b : E I} (ha : ‖a‖ ≤ 2) (hb : ‖b‖ ≤ 2) : sigma a b ≤ ‖a-b‖/4 := by
   have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => (scalar (a i) (b i)).2)

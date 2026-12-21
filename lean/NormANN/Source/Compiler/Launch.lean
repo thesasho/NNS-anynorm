@@ -16,14 +16,14 @@ variable {p : NormANN.Program} {e : Port.Env d w} {k : Nat} {l : Limits}
 theorem Walk.trans (h : Walk p e k l s t n a) (g : Walk p e k l t u m b) :
     Walk p e k l s u (n+m) (a+b) := by
   intro z i c hz
-  simpa only [Nat.add_assoc,Nat.add_comm m n,Nat.add_comm b a] using h (g hz)
+  simpa only [Nat.add_assoc,Nat.add_comm m n,Nat.add_comm b a] using! h (g hz)
 
 theorem Walk.single (h : WordRam.Step p.code e.ρ s t event)
     (perm : Permitted l k event) : Walk p e k l s t 1 := by
   intro z i c ht
   have hu := Port.Path.unmarked (p := p) (e := e) h
   have tick' : tick p e.oracle e.ρ s = .next t event := by simp [tick,hu]; exact h
-  simpa only [hu,Bool.false_eq_true,if_false] using Exec.next tick' perm (by simp [hu]) ht
+  simpa only [hu,Bool.false_eq_true,ite_false] using! Exec.next tick' perm (by simp [hu]) ht
 
 theorem Walk.plain {trace : List (Access w)} (h : WordRam.Steps p.code e.ρ n s t trace)
     (perm : ∀ x ∈ trace, Permitted l k (some x)) : Walk p e k l s t n := by
@@ -35,7 +35,7 @@ theorem Walk.plain {trace : List (Access w)} (h : WordRam.Steps p.code e.ρ n s 
       cases event with
       | none => trivial
       | some x => exact perm.1 _ (by simp)
-    simpa only [Nat.add_comm 1] using (Walk.single (p := p) (e := e) step he).trans (ih perm.2)
+    simpa only [Nat.add_comm 1] using! (Walk.single (p := p) (e := e) step he).trans (ih perm.2)
 
 /-- The first three instructions give the entry its argument, SP and limit.
     The compiler handles the complete checked call through the prologue. -/
@@ -97,7 +97,7 @@ theorem launch {source : Port.Program} {id offset space ctx work peak : Nat}
       post (.returned (t.regs result)) out xs ∧ ApplicationMemory e.stack out t.mem := by
   obtain ⟨r,init,rpc,rm,rarg,rsp,rlimit⟩ := configure_steps (e := e) (k := k) (l := l) code.prefix hctx
   obtain ⟨hf,_,hc⟩ := linked.body lookup
-  rw [bodyCode,if_neg regular] at hc
+  rw [bodyCode,ite_eq_right regular] at hc
   have setup : CodeAt p.code r.pc (prefixCode f.frameSize f.parameters.length ++
       installCode f.frameSize (source.entries 3 id)) := by
     rw [arity,rpc,←hf]
@@ -128,7 +128,7 @@ theorem launch {source : Port.Program} {id offset space ctx work peak : Nat}
       intro z time calls tail
       exact both.run (u := z) (m := time) (c := calls) reserve.words reserve.low reserve.high safe tail
   rw [eq] at usp
-  refine ⟨u,3+(10+2*f.parameters.length+i),out,xs,by simpa only [Nat.zero_add] using init.trans exec,by omega,?_,upc,usp,ures.symm ▸ hpost,app⟩
+  refine ⟨u,3+(10+2*f.parameters.length+i),out,xs,by simpa only [Nat.zero_add] using! init.trans exec,by omega,?_,upc,usp,ures.symm ▸ hpost,app⟩
   have := hu.execution.calls
   omega
 

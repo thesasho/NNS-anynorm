@@ -104,6 +104,6 @@ theorem tree_run (lib : Routines c.p) (h : Builder c p S N P m) (room : 308 ≤ 
     exact Run.pure (.ret rfl)
   · unfold treeWork; run_cost
   · decide
-  · omega
+  · simp
 
 end NormANN.Source.Build

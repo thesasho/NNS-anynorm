@@ -51,7 +51,7 @@ theorem total_volume (S : Setup d) (P : Fin n → Tuple d) (u : S.Tape n (height
       height n*n := by
   have he : (Finset.univ : Group n).card = n := by simp
   have h := S.tree_size P (height n) Finset.univ u (by rw [he]; exact enough n)
-  simpa using Finset.sum_le_card_nsmul (Finset.range (height n)) _
+  simpa using! Finset.sum_le_card_nsmul (Finset.range (height n)) _
     _ (fun j _ => h.2.2 j)
 
 end

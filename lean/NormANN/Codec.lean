@@ -34,10 +34,10 @@ theorem uniform [Fintype A] (h : b+m < 2^w) (f : A → ℝ) :
   have he := RandomBlocks.mean_coordinates addresses
     (RandomBlocks.address_injective h) (fun u => f (c.split u).1)
   refine he.trans ?_
-  letI : DecidableEq (Fin m) := Classical.decEq _
+  let : DecidableEq (Fin m) := Classical.decEq _
   have h' := mean_equiv c.split (fun u => f u.1)
   rw [mean_prod] at h'
-  simpa only [mean_const] using h'
+  simpa only [mean_const] using! h'
 
 def single (hw : k ≤ w) : Codec w (Fin (2^k)) 1 where
   spare := Fin (2^(w-k))

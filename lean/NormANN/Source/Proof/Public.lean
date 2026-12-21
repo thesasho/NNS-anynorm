@@ -62,7 +62,7 @@ theorem finish {t : Machine w} {e : Port.Env d w} {k : Nat} {l : Limits}
     rfl
   apply Walk.single (e := e) (k := k) (l := l) step trivial (i := 1) (c := 0)
   apply Exec.halt
-  rw [tick,if_neg (by simp [hu]),WordRam.step,show u.pc = t.pc+1 from rfl,hc.tail.head]
+  rw [tick,ite_eq_right (by simp [hu]),WordRam.step,show u.pc = t.pc+1 from rfl,hc.tail.head]
 
 def overhead (s : Shape) (build : Bool) := 1 + startup s build + 15 + 2
 

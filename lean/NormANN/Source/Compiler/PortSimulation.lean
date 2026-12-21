@@ -27,10 +27,10 @@ theorem implements_callExhausts
     hf.frameUpper hf.stackFits hframefit (by omega)
   have hpc := guard_decision hf.stackPointer hf.stackLimit hf.frameUpper hf.stackFits
     hframefit (exhausted := exhausted)
-  rw [if_pos (by omega)] at hpc
+  rw [ite_eq_left (by omega)] at hpc
   refine ⟨_,[],Path.terminal hs (exhausted_stackBound hguard herror hf.stackPointer hf.stackLimit
     hf.frameUpper hf.stackFits hframefit (by omega) (hf.sp_le (by omega))) ?_,?_,?_⟩
-  · simpa only [State.put,hpc] using hu
+  · simpa only [State.put,hpc] using! hu
   · exact ⟨by simp [State.put],hf.applicationMemory⟩
   · simp [AccessPolicy.AllowsTrace]
 
@@ -100,7 +100,7 @@ theorem implements_call
   have hsteps := (setup.trans body).trans spillPath
   refine ⟨_,(trace₁++trace₂)++saveTrace (2+dst) result u,?_,⟨?_,hresult⟩,?_⟩
   · have hn : ((arguments 0 args).length+8+n)+2 = (arguments 0 args).length+10+n := by omega
-    simpa only [hn,List.nil_append,List.append_nil] using hsteps
+    simpa only [hn,List.nil_append,List.append_nil] using! hsteps
   · rw [afterSave_pc,hupc]
     simp only [size]
     omega
@@ -166,11 +166,11 @@ theorem simulation {p : Program} {stmt : Stmt} {flow : Flow w} {pc : Nat}
   | whileStop test _ stop ih => exact implements_whileStop test stop (ih sep)
   | call lookup regular arguments arity room _ assign ih =>
     obtain ⟨hf,_,hc⟩ := linked.body lookup
-    rw [bodyCode,if_neg regular] at hc
+    rw [bodyCode,ite_eq_right regular] at hc
     exact implements_call hf hc.prefix fit.1 arguments arity room assign (ordinary_callee hc (ih sep))
   | @norm _ _ ptr _ _ _ _ argument room valid assign =>
     obtain ⟨hf,_,hc⟩ := linked.body p.external
-    rw [bodyCode,if_pos rfl] at hc
+    rw [bodyCode,ite_eq_left rfl] at hc
     refine implements_call (extra := 0) (values := [ptr]) hf hc.prefix fit.1 ?_ rfl room assign ?_
     · simp [List.mapM,List.mapM.loop,argument,bind,Except.bind,pure,Except.pure]
     · intro base savedFP ret s hframe _ hret hpc
@@ -181,7 +181,7 @@ theorem simulation {p : Program} {stmt : Stmt} {flow : Flow w} {pc : Nat}
       linked.failure (linked.unmarked linked.before) short
   | callBodyExhausts lookup regular arguments arity _ room _ ih =>
     obtain ⟨hf,_,hc⟩ := linked.body lookup
-    rw [bodyCode,if_neg regular] at hc
+    rw [bodyCode,ite_eq_right regular] at hc
     exact implements_callBodyExhausts hf hc.prefix fit.1 arguments arity room (ordinary_callee hc (ih sep))
   | ret hx => exact lift_plain (Compiler.implements_return hx) rfl
 

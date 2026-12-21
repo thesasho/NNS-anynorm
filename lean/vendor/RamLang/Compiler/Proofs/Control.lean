@@ -44,7 +44,7 @@ theorem condition_steps {c : Condition} {b : Bool}
       simp [conditionCost],hc.suffix.head]
     simp only [Operand.eval,hv.1,hv.2,hb,t₃,hpc,conditionCost,List.length_append]
   refine ⟨t₃,atomTrace c.left s ++ atomTrace c.right t₁,?_,?_,h₂.pc _,?_,?_⟩
-  · simpa using (pair_steps hc.prefix).trans (.cons hs (.refl _))
+  · simpa using! (pair_steps hc.prefix).trans (.cons hs (.refl _))
   · simp only [t₃,hpc]
   · rw [project_append,atom_project stack hf.framePointer (fun i hi => hf.slotInside hi) hx,
       atom_project stack h₁.framePointer (fun i hi => h₁.slotInside hi) hy]
@@ -85,7 +85,7 @@ theorem return_steps {x : Atom} (he : x.eval locals = .ok v)
     change projectTrace stack ([.dataRead (word w (base+1)) (word w returnPC)] ++
       [.dataRead (word w base) savedFP]) = []
     rw [project_append,project_stack_read (h₁.headerInside (i := 1) (by decide)),
-      project_stack_read (by simpa using h₁.headerInside (i := 0) (by decide))]
+      project_stack_read (by simpa using! h₁.headerInside (i := 0) (by decide))]
     rfl
   have hpol : (framePolicy stack base (base+2+locals.length)).AllowsTrace (returnTrace t₁) := by
     have hb₀ : base < modulus w := by have := hf.frameFits; unfold FrameFits at this; omega

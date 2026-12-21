@@ -64,7 +64,7 @@ theorem selected_eq (c : Context d w) (u : Nat) (X Y : Coords d w) (a : Digits w
   rw [if_congr ok rfl rfl]
   split <;> rename_i h
   · rfl
-  · rw [if_pos (not_not.mp h)]; rfl
+  · rw [ite_eq_left (not_not.mp h)]; rfl
 
 theorem marks_actual (lib : Library c.p) (h : Input c p x y u m X Y a) (room : 34 ≤ free)
     (ans : Results w d) (i : Fin (levels d)) (cuts : CutsAt p m b u (r i))

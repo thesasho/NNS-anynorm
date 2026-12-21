@@ -71,7 +71,7 @@ theorem Valid.answers_ram (h : S.Valid N) (hw : 10*digits d S.k ≤ w)
   refine ⟨fun _ q i => h.forest_sound P q _ i,?_⟩
   rintro q ⟨i,hi⟩
   let E := fun u => (S.query P q (S.build P u)).isSome = true
-  have law := (S.forestCodec hw hn).uniform (b := 0) (by simpa using fit)
+  have law := (S.forestCodec hw hn).uniform (b := 0) (by simpa using! fit)
     (fun u => if E u then 1 else 0)
   rw [FiniteProbability.mean_indicator E,FiniteProbability.mean_indicator] at law
   exact (h.complete P q i hi).trans law.ge

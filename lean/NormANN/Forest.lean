@@ -38,7 +38,7 @@ theorem Valid.single_tree (h : S.Valid N) (P : Fin n → Tuple d) (q : Tuple d)
       (fun u => (S.search P q (S.grow P (height n) Finset.univ u)).isSome) := by
   have hp : 0 < (n:ℝ) := by exact_mod_cast Fin.pos i
   have hk := h.hk
-  apply h.tree_success P q i hn _ _ (Finset.mem_univ _) (by simpa using enough n) (by positivity)
+  apply h.tree_success P q i hn _ _ (Finset.mem_univ _) (by simpa using! enough n) (by positivity)
   rw [Finset.card_univ,Fintype.card_fin,← Real.rpow_mul_natCast hp.le,
       div_mul_cancel₀ _ (by positivity : (S.k:ℝ) ≠ 0),Real.rpow_neg_one,mul_inv_cancel₀ hp.ne']
 
@@ -50,7 +50,7 @@ theorem Valid.complete (h : S.Valid N) (P : Fin n → Tuple d) (q : Tuple d)
   let U := repeatUnits n S.k
   have hu : 0 < (U:ℝ) := by unfold U repeatUnits; positivity
   have hg : 1/(U:ℝ) ≤ probability E := by
-    apply h.tree_success P q i hn _ _ (Finset.mem_univ _) (by simpa using enough n) (by positivity)
+    apply h.tree_success P q i hn _ _ (Finset.mem_univ _) (by simpa using! enough n) (by positivity)
     rw [Finset.card_univ,Fintype.card_fin,div_pow,one_pow,← mul_div_assoc,mul_one,
       div_le_iff₀ (by positivity),one_mul]
     exact_mod_cast units n h.hk
@@ -71,10 +71,10 @@ theorem build_size (S : Setup d) (P : Fin n → Tuple d) (u : S.Randomness n) :
     (∑ i, ∑ j ∈ Finset.range (height n), (S.build P u i).volume j) ≤
       copies n S.k*(height n*n) := by
   have h (i : Fin (copies n S.k)) :=
-    S.tree_size P (height n) Finset.univ (u i) (by simpa using enough n)
+    S.tree_size P (height n) Finset.univ (u i) (by simpa using! enough n)
   refine ⟨?_,fun i => (h i).2.1,?_⟩
-  · simpa [build] using Finset.sum_le_card_nsmul Finset.univ _ _ (fun i _ => (h i).1)
-  · simpa [build] using Finset.sum_le_card_nsmul Finset.univ _ _ (fun i _ => S.total_volume P (u i))
+  · simpa [build] using! Finset.sum_le_card_nsmul Finset.univ _ _ (fun i _ => (h i).1)
+  · simpa [build] using! Finset.sum_le_card_nsmul Finset.univ _ _ (fun i _ => S.total_volume P (u i))
 
 end Setup
 end

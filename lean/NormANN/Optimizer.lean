@@ -89,7 +89,7 @@ theorem next_failure [NeZero c.P] (hc : c.Valid d)
 theorem failed [NeZero c.P] (hc : c.Valid d)
     {K J : Vec d → ℝ} (hj : Nearby J (8*d)) (acc : Approx J K c.δ c.h) :
     probability (fun ω : c.Tape d => c.solve K ω = none) ≤ c.T * (1/4:ℝ)^c.retries := by
-  simpa [solve] using Descent.failure (by positivity : 0 ≤ (1/4:ℝ)^c.retries)
+  simpa [solve] using! Descent.failure (by positivity : 0 ≤ (1/4:ℝ)^c.retries)
     (c.next K) (c.next_inside (K := K)) (c.next_failure hc hj acc) c.T 0 (by intro i; simp)
 
 theorem solved (hc : c.Valid d) {N : John d} {K : Vec d → ℝ} {v : Vec d} {s : ℝ}

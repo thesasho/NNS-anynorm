@@ -39,7 +39,7 @@ theorem straight_prefix_register {code : List (Instr R)}
     (WordRam.run p rho k s).state.regs r = s.regs r := by
   induction code generalizing k s with
   | nil =>
-    have : k = 0 := by simpa using hk
+    have : k = 0 := by simpa using! hk
     subst k
     rfl
   | cons i rest ih =>
@@ -51,7 +51,7 @@ theorem straight_prefix_register {code : List (Instr R)}
       have hh := ih (s := t) (k := k) (by rw [hpc]; exact hc.tail)
         (fun j hj => hl j (by simp [hj])) (fun j hj => hn j (by simp [hj])) (by simp at hk; omega)
       change WordRam.step p rho s = .next t event at hs
-      simpa only [WordRam.run,hs,WordRam.RunResult.prepend] using hh.trans hreg
+      simpa only [WordRam.run,hs,WordRam.RunResult.prepend] using! hh.trans hreg
 
 /-- A natural upper bound on the physical stack pointer at every observed instruction. -/
 def StackBound (p : WordRam.Program registers) (rho : RandomMemory w)
@@ -97,7 +97,7 @@ theorem StackBound.single (hs : WordRam.Step p rho s t event)
     have : fuel = 0 := by omega
     subst fuel
     change WordRam.step p rho s = .next t event at hs
-    simpa [WordRam.run,hs,WordRam.RunResult.prepend] using hb
+    simpa [WordRam.run,hs,WordRam.RunResult.prepend] using! hb
 
 /-- Quiet templates are straight-line and preserve the physical stack pointer. -/
 def Quiet (code : Code) : Prop :=
@@ -183,7 +183,7 @@ theorem guard_stackBound {frame exhausted : Nat} (hc : CodeAt p s.pc (guardCode 
     (ha : (s.regs sp).toNat ≤ top) : StackBound p rho s 2 top := by
   apply quiet_final_stackBound (code := [.sub left (.reg limit) (.reg sp)]) hc.prefix
     (by simp [Quiet,straightInstruction,Instr.destination,Fin.ext_iff,left,sp]) (guard_steps hc) ha
-  simpa [afterGuard,State.put,update,Fin.ext_iff,sp,left] using ha
+  simpa [afterGuard,State.put,update,Fin.ext_iff,sp,left] using! ha
 
 /-- All return-template prefixes keep sp below the maximum of its old value and fp. -/
 theorem epilogue_stackBound (hc : CodeAt p s.pc epilogue)
@@ -238,7 +238,7 @@ theorem condition_stackBound {c : Condition} {target : Nat}
     (quiet_append _ _).mpr ⟨quiet_atom (by decide) _,quiet_atom (by decide) _⟩
   have he : (atom left c.left ++ atom right c.right).length = conditionCost c := by simp [conditionCost]
   have hh := quiet_final_stackBound hc.prefix hq (by rw [he]; exact hs) ha hb
-  simpa only [he] using hh
+  simpa only [he] using! hh
 
 /-- Returning a value keeps every temporary and teardown state within its frame bound. -/
 theorem return_stackBound {stack : Region} {base returnPC : Nat} {locals : Locals w}
@@ -272,10 +272,10 @@ theorem exhausted_stackBound {frame exhausted current bound : Nat}
     (hshort : bound-current < frame) (ha : (s.regs sp).toNat ≤ top) :
     StackBound p rho s 4 top := by
   have hpc := guard_decision hsp hl horder hbound hframe (exhausted := exhausted)
-  rw [if_pos hshort] at hpc
+  rw [ite_eq_left hshort] at hpc
   exact StackBound.trans (guard_steps hcode) (guard_stackBound hcode ha)
     (error_stackBound (by rw [hpc]; exact herr) (by
-      simpa [afterGuard,State.put,update,Fin.ext_iff,sp,left] using ha))
+      simpa [afterGuard,State.put,update,Fin.ext_iff,sp,left] using! ha))
 
 /-- Successful call setup respects its checked stack high-water mark at every
 instruction, including the interval before the incoming link has been saved. -/
@@ -296,14 +296,14 @@ theorem call_setup_stackBound {frame entry exhausted current bound : Nat} {args 
     split <;> omega
   have hmidCode : CodeAt p t₁.pc middle := by
     have hh : CodeAt p s.pc (guardCode frame exhausted ++ middle) := by
-      simpa only [middle,List.append_assoc] using hc.prefix
+      simpa only [middle,List.append_assoc] using! hc.prefix
     rw [hpc₁]
     exact hh.suffix
   have hmidQuiet : Quiet middle :=
     (quiet_append _ _).mpr ⟨by simp [Quiet,straightInstruction,Instr.destination],quiet_arguments args 0⟩
   obtain ⟨t₂,log,hs,hpc₂⟩ := straight_execution (rho := rho) hmidCode (fun i hi => (hmidQuiet i hi).1)
   have hsp₁ : t₁.regs sp = word w current := by
-    simpa [t₁,afterGuard,State.put,update,Fin.ext_iff,sp,left] using hsp
+    simpa [t₁,afterGuard,State.put,update,Fin.ext_iff,sp,left] using! hsp
   have hsp₂ : t₂.regs sp = word w current := by
     have hh := straight_prefix_register hmidCode (fun i hi => (hmidQuiet i hi).1)
       (fun i hi => (hmidQuiet i hi).2) (Nat.le_refl middle.length) (rho := rho)
@@ -335,6 +335,6 @@ theorem call_setup_stackBound {frame entry exhausted current bound : Nat} {args 
   have hn : 2+middle.length+3+2 = (arguments 0 args).length+8 := by
     simp only [middle,List.length_append,List.length_cons,List.length_nil]
     omega
-  simpa only [hn] using hsum
+  simpa only [hn] using! hsum
 
 end RamLang.Compiler

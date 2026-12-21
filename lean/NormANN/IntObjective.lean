@@ -40,7 +40,7 @@ theorem arg_eq (u l : ℕ) {v : Tuple d × ℤ} (hv : 0 < v.2) (y : Tuple d) :
   unfold coords
   congr 1
   simp only [config,rationalVec,lift,vec,PiLp.sub_apply,PiLp.smul_apply,
-    PiLp.toLp_apply,smul_eq_mul,D]
+    smul_eq_mul,D]
   push_cast
   rw [pow_cast u 32]
   simp only [W,Int.cast_pow,Int.cast_ofNat]

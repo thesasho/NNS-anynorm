@@ -91,7 +91,7 @@ theorem Valid.search_sound {N : John d} (h : S.Valid N) (q : Tuple d)
       simp [he] at ok
       subst j
       exact h.sound P r q _ he
-    | inr b => exact ih b (by simpa [he] using ok)
+    | inr b => exact ih b (by simpa [he] using! ok)
 
 theorem Shrinks.strict {X : Group n} {r : S.Rule n}
     (h : S.Shrinks P X r) (hx : X.Nonempty) (b : Bool) :

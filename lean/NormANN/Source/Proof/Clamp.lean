@@ -18,7 +18,7 @@ theorem clamp_run (lib : Library c.p) (hw : 5 < modulus w) (room : 14 ≤ free)
   have lo := nonnegative_run (m := m) (free := free-6) lib.objective (by omega) (word w w) (value+b)
   unfold Wide.clamp
   by_cases hb : positive (word w w) (value-b) = true
-  · rw [if_pos hb]
+  · rw [ite_eq_left hb]
     apply Run.weaken
     · run_pure
       invoke_fn lib.nonnegative from_lib lib with_frame 6 using hi
@@ -28,7 +28,7 @@ theorem clamp_run (lib : Library c.p) (hw : 5 < modulus w) (room : 14 ≤ free)
         rw [flag_true hw,hb]
       exact Run.pure (.ret rfl)
     all_goals decide
-  rw [if_neg hb]
+  rw [ite_eq_right hb]
   by_cases hl : positive (word w w) (value+b) = true
   all_goals
     apply Run.weaken
@@ -42,13 +42,13 @@ theorem clamp_run (lib : Library c.p) (hw : 5 < modulus w) (room : 14 ≤ free)
       run_pure
       invoke_fn lib.nonnegative from_lib lib with_frame 6 using lo
       first
-      | rw [if_pos hl]
+      | rw [ite_eq_left hl]
         run_stop
         apply Run.branchTrue
         · change Except.ok (flag w (positive (word w w) (value+b)) == 1) = _
           rw [flag_true hw,hl]
         exact Run.pure (.ret rfl)
-      | rw [if_neg hl]
+      | rw [ite_eq_right hl]
         apply Run.seq
         · apply Run.branchFalse
           · change Except.ok (flag w (positive (word w w) (value+b)) == 1) = _

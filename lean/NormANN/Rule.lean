@@ -60,7 +60,7 @@ variable {S} {N : John d} {P}
 
 theorem test_shrinks {X : Group n} (hx : X.Nonempty) {z : Fin n} {ω : S.Coins}
     {r : S.Rule n} (ok : S.test P X z ω = some r) : S.Shrinks P X r := by
-  letI : Nonempty X := hx.to_subtype
+  let : Nonempty X := hx.to_subtype
   intro b
   unfold child
   rw [← div_le_iff₀ (by exact_mod_cast hx.card_pos : 0 < (X.card:ℝ)),← fraction]
@@ -76,7 +76,7 @@ theorem test_shrinks {X : Group n} (hx : X.Nonempty) {z : Fin n} {ω : S.Coins}
   · split at ok
     · rename_i h
       cases ok
-      simpa [side] using h b
+      simpa [side] using! h b
     · contradiction
 
 theorem child_subset (P : Fin n → Tuple d) (X : Group n) (r : S.Rule n) (b : Bool) :

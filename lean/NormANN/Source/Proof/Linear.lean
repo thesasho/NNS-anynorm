@@ -50,7 +50,6 @@ theorem linear_run (u v : Word w) (hw : 5 < modulus w)
           run_pure
           run_pure
           run_write (ho.write _ (by decide)) eqn rfl
-          run_locals
           exact Run.pure (Eval.binary rfl rfl (word_add _ 1) rfl)
       run_locals
       exact Run.pure (.whileFalse (by
@@ -74,21 +73,21 @@ theorem copy_run (hw : 5 < modulus w) (ho : Output c o)
     Returns c free linear [word w o,word w x,1,word w x,0] m (word w o)
       (save o a m) 400 0 := by
   have eq : scale 1 a = a := by funext i; simp [scale]
-  simpa only [eq] using scale_run (free := free) 1 hw ho ha ax
+  simpa only [eq] using! scale_run (free := free) 1 hw ho ha ax
 
 theorem neg_run (hw : 5 < modulus w) (ho : Output c o)
     (ha : View c m x a) (ax : Compatible o x) :
     Returns c free linear [word w o,word w x,0-1,word w x,0] m (word w o)
       (save o (-a) m) 400 0 := by
   have eq : scale (0-1) a = -a := by funext i; simp [scale,BitVec.neg_mul]
-  simpa only [eq] using scale_run (free := free) (0-1) hw ho ha ax
+  simpa only [eq] using! scale_run (free := free) (0-1) hw ho ha ax
 
 theorem add_run (hw : 5 < modulus w) (ho : Output c o)
     (ha : View c m x a) (hb : View c m y b) (ax : Compatible o x) (ay : Compatible o y) :
     Returns c free linear [word w o,word w x,1,word w y,1] m (word w o)
       (save o (a+b) m) 400 0 := by
   have eq : combination a b 1 1 = a+b := by funext i; simp [combination]
-  simpa only [eq] using linear_run (free := free) 1 1 hw ho ha hb ax ay
+  simpa only [eq] using! linear_run (free := free) 1 1 hw ho ha hb ax ay
 
 theorem sub_run (hw : 5 < modulus w) (ho : Output c o)
     (ha : View c m x a) (hb : View c m y b) (ax : Compatible o x) (ay : Compatible o y) :
@@ -97,6 +96,6 @@ theorem sub_run (hw : 5 < modulus w) (ho : Output c o)
   have eq : combination a b 1 (0-1) = a-b := by
     funext i
     simp [combination,BitVec.neg_mul,BitVec.sub_eq_add_neg]
-  simpa only [eq] using linear_run (free := free) 1 (0-1) hw ho ha hb ax ay
+  simpa only [eq] using! linear_run (free := free) 1 (0-1) hw ho ha hb ax ay
 
 end NormANN.Source.Arithmetic

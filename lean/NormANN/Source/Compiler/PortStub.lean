@@ -92,7 +92,7 @@ theorem stub_returns (hf : FrameState e.stack base [some ptr] saved ret m s)
     simp only [returnTrace,h.framePointer,Compiler.word_add]
     rw [show ∀ (a b : Access w), [a,b] = [a] ++ [b] from fun _ _ => rfl, project_append,
       project_stack_read (h.headerInside (i := 1) (by decide)),
-      project_stack_read (by simpa using h.headerInside (i := 0) (by decide))]
+      project_stack_read (by simpa using! h.headerInside (i := 0) (by decide))]
     rfl
   have tail := Path.silent (p := image) (e := e) (top := base+3) (epilogue_steps he)
     (epilogue_stackBound he (h.sp_le le_rfl) (by

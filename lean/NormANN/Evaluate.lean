@@ -44,7 +44,7 @@ theorem abort_bound [NeZero c.P] (ha : Accurate N c.b a) (hc : c.Tuned d κ η)
 theorem complete (ha : Accurate N c.b a) (hc : c.Tuned d κ η)
     {v : Vec d} (hv : N v ≤ 1) (ω : c.Seed d) (ok : ¬ c.abort a v ω) :
     ‖c.evaluate a v ω - N.F (levels d) v‖ ≤ η/4 := by
-  rw [evaluate,if_neg ok,John.F]
+  rw [evaluate,ite_eq_right ok,John.F]
   have hp := hc.epos
   apply le_of_sq_le_sq _ (by positivity)
   rw [pack_distance]
@@ -74,7 +74,7 @@ theorem accuracy [NeZero c.P] (ha : Accurate N c.b a) (hc : c.Tuned d κ η)
   constructor
   · intro ω
     by_cases h : c.abort a v ω
-    · rw [evaluate,if_pos h]; simp
+    · rw [evaluate,ite_eq_left h]; simp
     · have hl := (N.energy (levels d) v).2
       have hu := c.complete ha hc hv ω h
       have ht := norm_sub_norm_le (c.evaluate a v ω) (N.F (levels d) v)
@@ -86,7 +86,7 @@ theorem accuracy [NeZero c.P] (ha : Accurate N c.b a) (hc : c.Tuned d κ η)
       intro ω
       split
       · rename_i h
-        rw [evaluate,if_pos h,zero_sub,norm_neg]
+        rw [evaluate,ite_eq_left h,zero_sub,norm_neg]
         nlinarith
       · rename_i h
         exact (norm_sub_le_norm_sub_add_norm_sub _ (N.F (levels d) v) _).trans

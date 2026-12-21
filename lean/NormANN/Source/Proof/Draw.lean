@@ -61,7 +61,7 @@ theorem draw_run (lib : Sampling c.p) (h : Task c p S N P m X a src dst) (room :
       Changes p d m t (patch d S.k a dst X.card) ∧
       ∀ r, S.draw P X v = some r → Selected t S P X a dst r := by
   let i := (low (Nat.clog 2 X.card) v.1).val
-  have hc : X.card ≤ n := by simpa using Finset.card_le_univ X
+  have hc : X.card ≤ n := by simpa using! Finset.card_le_univ X
   have fit := h.fitN
   have hf := Asm.mask_fit hx.card_pos (w := w) (by omega)
   have hi : i < modulus w := (low (Nat.clog 2 X.card) v.1).isLt.trans hf
@@ -120,7 +120,7 @@ theorem draw_run (lib : Sampling c.p) (h : Task c p S N P m X a src dst) (room :
         exact Run.pure (.ret rfl)
       · unfold drawWork; run_cost
       · decide
-      · omega
+      · simp
     · intro r eq
       obtain ⟨split,anchor⟩ := ok r eq
       have sel := split.select (h.after changes)

@@ -22,7 +22,7 @@ theorem abs_eq (h : Cap w u) {x : ℤ} (hx : Mag u 31 x) :
   · rename_i hz; rw [abs_of_neg (not_le.mp (mt he.mpr hz)),BitVec.ofInt_neg]
 
 theorem Qbound (h : Cap w u) : Mag u 30 (Q u) :=
-  Mag.mul (by simpa [Mag] using h.base : Mag u 1 16) (Mag.power _ _)
+  Mag.mul (by simpa [Mag] using! h.base : Mag u 1 16) (Mag.power _ _)
 
 theorem mark_eq (h : Cap w u) {x : ℤ} (hx : Mag u 31 x) (j : Fin ((2^u)^4)) :
     mark (word w w) u (BitVec.ofInt w x) (word w j.val) =
@@ -30,11 +30,11 @@ theorem mark_eq (h : Cap w u) {x : ℤ} (hx : Mag u 31 x) (j : Fin ((2^u)^4)) :
   let q := Q u
   let M := ((2^u)^4:ℕ)
   have hq : 0 < q := by unfold q Q; have := Wpos u; positivity
-  have h16 : Mag u 1 16 := by simpa [Mag] using h.base
+  have h16 : Mag u 1 16 := by simpa [Mag] using! h.base
   have h8 : Mag u 1 8 := by norm_num [Mag]; linarith [h.base]
   have hq2 : Mag u 60 (q*q) := (Qbound h).mul (Qbound h)
   have hoff := h8.mul hq2
-  have hxx := hx.mul (show Mag u 31 |x| by simpa [Mag] using hx)
+  have hxx := hx.mul (show Mag u 31 |x| by simpa [Mag] using! hx)
   have hsum := hxx.plus (hoff.incBy (by decide)) h
   have hm : Mag u 4 (M:ℤ) := by simp [Mag,M,W]
   have hj : Mag u 4 ((j.val:ℤ)+1) := by
@@ -68,7 +68,7 @@ theorem mark_eq (h : Cap w u) {x : ℤ} (hx : Mag u 31 x) (j : Fin ((2^u)^4)) :
   rw [ed]
   unfold sign
   by_cases hj' : j.val < rank q M x
-  · rw [if_pos (he.mpr hj'),if_pos hj',BitVec.ofInt_neg]; rfl
-  · rw [if_neg (mt he.mp hj'),if_neg hj']; rfl
+  · rw [ite_eq_left (he.mpr hj'),ite_eq_left hj',BitVec.ofInt_neg]; rfl
+  · rw [ite_eq_right (mt he.mp hj'),ite_eq_right hj']; rfl
 
 end NormANN.Wide

@@ -42,7 +42,7 @@ theorem bisect_eq (hw : 2 ≤ w) {a den : Num} {m n : ℤ}
     rw [Nat.add_sub_cancel]
     rw [he]
     by_cases h : mid ≤ value (radix w) a / value (radix w) den
-    · rw [if_pos (hs.mpr h)]
+    · rw [ite_eq_left (hs.mpr h)]
       cases t with
       | zero =>
         rw [pow_zero] at hu
@@ -57,7 +57,7 @@ theorem bisect_eq (hw : 2 ≤ w) {a den : Num} {m n : ℤ}
         rw [hdv]
         apply ih (by omega) mid (by unfold mid; omega) (by unfold mid; omega) h
         unfold mid; omega
-    · rw [if_neg (mt hs.mp h)]
+    · rw [ite_eq_right (mt hs.mp h)]
       cases t with
       | zero =>
         unfold mid at h; rw [pow_zero] at h

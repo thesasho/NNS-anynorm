@@ -56,7 +56,7 @@ theorem pick_mean (X : Group n) (hx : X.Nonempty) (f : X → ℝ) :
     unfold pick padded
     dsimp only
     split <;> rfl
-  have hc : X.card ≤ n := by simpa using Finset.card_le_univ X
+  have hc : X.card ≤ n := by simpa using! Finset.card_le_univ X
   rw [h,uniform_low (Nat.clog_mono_right 2 hc),mean,padded_sum (Nat.le_pow_clog (by decide) _),
     Fintype.card_fin,Nat.cast_pow,Nat.cast_ofNat,← mean_equiv (X.orderIsoOfFin rfl).toEquiv f]
   change _ = validity X.card * mean g

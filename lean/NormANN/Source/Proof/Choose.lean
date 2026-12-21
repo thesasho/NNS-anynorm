@@ -33,7 +33,7 @@ theorem choose_run (lib : Filters c.p) (h : Task c p S N P m X a src dst) (room 
   obtain ⟨s,k,first,f,out⟩ := pass_run (free := free-14) lib h (by omega) he false false 0 eq cap
   obtain ⟨hs,es,g⟩ := h.preserve he f cap
   have fit : 4096*X.card < modulus w :=
-    (Nat.mul_le_mul_left _ (show X.card ≤ n by simpa using Finset.card_le_univ X)).trans_lt h.fitN
+    (Nat.mul_le_mul_left _ (show X.card ≤ n by simpa using! Finset.card_le_univ X)).trans_lt h.fitN
   have test := le_word (w := w) (x := 2*Y.card) (y := X.card) (by omega) (by omega)
   have := h.zone.upper
   have := h.keep
@@ -41,7 +41,7 @@ theorem choose_run (lib : Filters c.p) (h : Task c p S N P m X a src dst) (room 
   have wr' := h.write (a := a+1) (by unfold stride at *; omega)
   rw [Setup.test,Asm.heavy_iff hx]
   by_cases heavy : 2*Y.card ≤ X.card
-  · rw [if_pos heavy]
+  · rw [ite_eq_left heavy]
     have er := Asm.center_empty S P X z
     have right : Packed s (dst+Y.card) (ids (S.child P X (.center z) true)) := by
       rw [er]; simp [Packed,Asm.Packed,Asm.ids]
@@ -60,11 +60,11 @@ theorem choose_run (lib : Filters c.p) (h : Task c p S N P m X a src dst) (room 
         exact Run.pure (.ret rfl)
       · unfold chooseWork; run_cost
       · decide
-      · omega
+      · simp
     · rintro r eq'
       cases eq'
       exact ⟨split,rfl⟩
-  rw [if_neg heavy]
+  rw [ite_eq_right heavy]
   let L := S.child P X (.cut z ω) false
   let R := S.child P X (.cut z ω) true
   have bound : L.card+R.card ≤ X.card := Setup.children ..

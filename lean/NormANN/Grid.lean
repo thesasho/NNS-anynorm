@@ -12,7 +12,7 @@ theorem grid_valid (b : ℕ) (z : Tuple d) (hD : 0 < D) (h : maxAbs z ≤ D) :
   intro i
   have he : (z i).natAbs ≤ D :=
     (Finset.le_sup (f := fun j => (z j).natAbs) (Finset.mem_univ i)).trans h
-  have hh : |z i| ≤ (D:ℤ) := by simpa using (Int.ofNat_le.mpr he)
+  have hh : |z i| ≤ (D:ℤ) := by simpa using! (Int.ofNat_le.mpr he)
   obtain ⟨lo,hi⟩ := abs_le.mp hh
   unfold grid
   apply abs_le.mpr
@@ -38,7 +38,7 @@ theorem grid_error {D : ℕ} (b : ℕ) (z : Tuple d) (hD : 0 < D) :
     have hi := Int.lt_ediv_add_one_mul_self (2^b*z i) hp
     rw [add_mul,one_mul] at hi
     exact abs_le.mpr ⟨by omega, by omega⟩
-  simp only [PiLp.sub_apply,PiLp.smul_apply,vec,PiLp.toLp_apply,smul_eq_mul]
+  simp only [PiLp.sub_apply,PiLp.smul_apply,vec,smul_eq_mul]
   exact_mod_cast hh
 
 /-- Avoid division in the certificate by retaining the units of the numerator. -/

@@ -124,7 +124,7 @@ theorem anchor {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (rotate (fun x y z => u y z x)).trans (rotate u)
   rw [triple_sum,triple_sum,triple_sum,triple_sum,rotate a,rot a,rotate g,rot g] at hc
   have : triple a ≤ triple g := by linarith
-  simpa [a,g,triple] using this
+  simpa [a,g,triple] using! this
 
 /-- (2.3) for an arbitrary indexed empirical distribution. -/
 theorem John.average (N : John d) {R : ℝ} (h : 0 < R) (P : I → Vec d) :

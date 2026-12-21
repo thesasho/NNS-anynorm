@@ -17,7 +17,7 @@ theorem first_lost (f : Ω → Option α) (good : α → Prop) (j : ℕ) (xs : F
   | succ j ih =>
     rw [lost,firstSome]
     cases h : f (xs 0) with
-    | none => simpa [classify,h,Option.or] using ih (fun i => xs i.succ)
+    | none => simpa [classify,h,Option.or] using! ih (fun i => xs i.succ)
     | some x => by_cases hx : good x <;> simp [classify,Option.or,hx]
 
 namespace Setup

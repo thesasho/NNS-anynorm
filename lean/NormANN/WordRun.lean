@@ -64,7 +64,7 @@ theorem all_eq {N : John d} {a : Tuple d → ℤ} {v : Tuple d × ℤ}
       solveOne (word w w) u i.val a x den (ω i) =
         (solve u i.val a v (ω i)).map (bits w) := by
     have hz : Box 2 (lift (U u) (0 : Tuple d)) := by intro j; simp
-    simpa only [bits_zero] using (h i).iterate_eq hx hd ((2^u)^14) hz (ω i)
+    simpa only [bits_zero] using! (h i).iterate_eq hx hd ((2^u)^14) hz (ω i)
   funext i
   simp only [allScales,evaluate,he,Option.isNone_map]
   split

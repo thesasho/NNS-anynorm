@@ -62,8 +62,8 @@ theorem arshift_eq (hw : 0 < w) (x count : Word w) :
   have he : arshift (word w w) x count = x.sshiftRight count.toNat := by
     simp only [arshift,positive_eq hw]
     cases h : x.msb with
-    | false => rw [if_pos rfl,unsignedShiftRight_eq,BitVec.sshiftRight_eq_of_msb_false h]
-    | true => rw [if_neg (by decide),flip_eq,flip_eq,unsignedShiftRight_eq,
+    | false => rw [ite_eq_left rfl,unsignedShiftRight_eq,BitVec.sshiftRight_eq_of_msb_false h]
+    | true => rw [ite_eq_right (by decide),flip_eq,flip_eq,unsignedShiftRight_eq,
         BitVec.sshiftRight_eq_of_msb_true h]
   rw [he,BitVec.toInt_sshiftRight,Int.shiftRight_eq_div_pow]; push_cast; rfl
 
@@ -72,7 +72,7 @@ def carry (width x y : Word w) : Word w := arshift width x (halfWidth width) + y
 theorem carry_eq (hw : 2 ≤ w) (x y : Word w) {m : ℤ} (hm : 0 ≤ m)
     (fit : 4*m < ((2^w:ℕ):ℤ)) (ha : |x.toInt| ≤ 2*m) (hb : |y.toInt| ≤ m) :
     (carry (word w w) x y).toInt = x.toInt / radix w + y.toInt := by
-  have hr : 2 ≤ radix w := by simpa only [pow_one] using pow_le_pow_right₀ (by norm_num : (1:ℤ) ≤ 2) (by omega : 1 ≤ w/2)
+  have hr : 2 ≤ radix w := by simpa only [pow_one] using! pow_le_pow_right₀ (by norm_num : (1:ℤ) ≤ 2) (by omega : 1 ≤ w/2)
   have h := carry_bound hr hm ha hb
   have he : (arshift (word w w) x (halfWidth (word w w))).toInt = x.toInt/radix w := by
     rw [arshift_eq (by omega),half_width (by omega),word_toNat_of_lt

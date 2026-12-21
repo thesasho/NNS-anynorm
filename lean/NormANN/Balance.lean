@@ -22,7 +22,7 @@ theorem unbalanced {f : I → Bool} (h : ¬Balanced f) : separated f ≤ 2/4096 
       by_cases he : f i = b
       · simp only [he,ne_eq,not_true_eq_false,ite_false,zero_add]
         exact probability_mono fun j h' => Ne.symm h'
-      · rw [if_pos he]
+      · rw [ite_eq_left he]
         exact (probability_le_one _).trans (le_add_of_nonneg_right (probability_nonneg _))
     _ ≤ _ := by
       rw [mean_add,mean_const,mean_indicator]

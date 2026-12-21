@@ -63,7 +63,6 @@ theorem fill_run (lib : Library c.p) (h : Arena c p) (room : 61 ≤ free)
         run_math (word_add _ _)
         invoke_fn lib.divFn from_lib lib with_frame 12 using div
         run_write wr eqn rfl
-        run_locals
         exact Run.pure (Eval.binary rfl rfl (word_add _ _) rfl)
       · change 2230+(429+(7+(26+(100+725*(b+2))+(5+6)))) ≤ _
         omega

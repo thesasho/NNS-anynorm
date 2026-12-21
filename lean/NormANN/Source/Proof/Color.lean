@@ -32,7 +32,7 @@ theorem finish_run (lib : Library c.p) (room : 14 ≤ free) (hw : 5 < modulus w)
   have no := nonnegative_run (m := m) (free := free-6) lib.objective (by omega) (word w w)
     (parity (fallback w u r) (levels d))
   by_cases pass : passed ans (levels d) = true
-  · rw [selected,if_pos pass]
+  · rw [selected,ite_eq_left pass]
     apply Run.weaken
     · apply Run.seq
       · apply Run.branchFalse
@@ -42,7 +42,7 @@ theorem finish_run (lib : Library c.p) (room : 14 ≤ free) (hw : 5 < modulus w)
       invoke_fn lib.nonnegative from_lib lib with_frame 6 using yes
       exact Run.pure (.ret rfl)
     all_goals decide
-  · rw [selected,if_neg pass]
+  · rw [selected,ite_eq_right pass]
     apply Run.weaken
     · apply Run.seq
       · apply Run.branchTrue
@@ -95,6 +95,6 @@ theorem color_run (lib : Library c.p) (h : Input c p x y u m X Y a) (room : 170 
     exact Run.seq run done
   · run_cost
   · decide
-  · omega
+  · simp
 
 end NormANN.Source.Solver

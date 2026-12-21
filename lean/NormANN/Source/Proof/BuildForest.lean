@@ -48,7 +48,7 @@ theorem entry_run (lib : Routines c.p) (h : Builder c p S N P m) (room : 336 ≤
         exact Run.pure (Eval.binary rfl rfl (word_add _ _) rfl)
       · unfold cost; run_cost
       · decide
-      · omega
+      · simp
     · intro j hj
       by_cases eq : j = i
       · subst j; exact placed
@@ -69,8 +69,14 @@ theorem entry_run (lib : Routines c.p) (h : Builder c p S N P m) (room : 336 ≤
     apply Run.seq
     · exact run
     exact Run.pure (.ret rfl)
-  · unfold cost work; rw [show treeWork n d S.k+40+6 = treeWork n d S.k+46 by omega]; run_cost
+  · unfold cost work
+    -- Check the loop arithmetic independently of the large formulas for
+    -- the cost of one tree and the number of trees.
+    generalize treeWork n d S.k = ticks, copies n S.k = trees
+    as_aux_lemma =>
+      rw [show ticks+40+6 = ticks+46 by rfl]
+      run_cost
   · decide
-  · omega
+  · simp
 
 end NormANN.Source.Build

@@ -26,7 +26,7 @@ theorem input_correct (hw : 2 ≤ w) {z : ℤ} (hz : |z| ≤ (2:ℤ)^(2*w)) :
     input (word w w) a = encode w x ∧ value (radix w) x = z ∧ Small (4*radix w) x := by
   refine ⟨input_eq hw _,(unpackDigits_value _).trans (unpack_correct (by omega) hz),?_⟩
   have ht : z.natAbs ≤ (2:ℕ)^(2*w) := by
-    have he : (z.natAbs:ℤ) ≤ (2:ℤ)^(2*w) := by simpa using hz
+    have he : (z.natAbs:ℤ) ≤ (2:ℤ)^(2*w) := by simpa using! hz
     exact_mod_cast he
   have hc : (encoded w z 3).toNat ≤ 1 := by
     change (z.natAbs / 2^(w*2)) % 2^w ≤ 1
@@ -57,12 +57,12 @@ theorem scale_correct (hw : 2 ≤ w) (hB : B ≤ w) :
   have hlt : 1 < modulus w := by omega
   by_cases h : B = w
   · subst B
-    rw [if_pos rfl,word_toNat,Nat.mod_self,show (1:Word w).toNat = 1 from word_toNat_of_lt hlt]
+    rw [ite_eq_left rfl,word_toNat,Nat.mod_self,show (1:Word w).toNat = 1 from word_toNat_of_lt hlt]
     refine ⟨_,rfl,by simp [parts_value],?_⟩
     apply parts_size <;> simp [one_lt_pow₀ (by norm_num : (1:ℤ) < 2) (by omega : w ≠ 0)]
   · have hn := (word_eq_iff_of_lt (hB.trans_lt ht) ht).not.mpr h
     have hp : (2:ℕ)^B < modulus w := Nat.pow_lt_pow_right (by decide) (by omega)
-    rw [if_neg hn,word_toNat_of_lt hp]
+    rw [ite_eq_right hn,word_toNat_of_lt hp]
     refine ⟨_,rfl,by simp [parts_value],?_⟩
     apply parts_size
     · exact ⟨by positivity,by exact_mod_cast hp⟩

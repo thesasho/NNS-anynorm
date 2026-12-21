@@ -6,7 +6,7 @@ namespace NormANN.Source.Sizing
 open WordRam RamLang Port
 set_option maxRecDepth 12000
 set_option exponentiation.threshold 5000
-set_option maxHeartbeats 700000
+set_option maxHeartbeats 3000000
 
 variable {p : Port.Program} {e : Port.Env d w} {free : Nat} {m : DataMemory w}
 
@@ -172,11 +172,14 @@ theorem contract (lib : Library p) (hs : s.Room) (env : Port.Env d s.w)
     unfold levels at hl
     have hg : Nat.clog 2 (s.d*s.k) ≤ s.d*s.k :=
       (Nat.clog_le_iff_le_pow (by decide)).mpr Nat.lt_two_pow_self.le
-    have := Nat.div_le_self (Nat.clog 2 s.n+s.k-1) s.k
-    have := Nat.log2_le_self s.k
+    have hdiv := Nat.div_le_self (Nat.clog 2 s.n+s.k-1) s.k
+    have hlog := Nat.log2_le_self s.k
+    clear c₁ c₂ c₃ c₄ dv pow₁ pow₂ lib input
     simp only [Compiler.primitive,Compiler.arguments,Compiler.atom,Compiler.spill,Compiler.epilogue,
       List.length_append,List.length_cons,List.length_nil,Nat.reducePow,work]
-    omega
+    simp only [Nat.reduceAdd, Nat.add_zero, Nat.zero_add]
+    have hdiv2 : (Nat.clog 2 s.n+s.k-1) / s.k ≤ Nat.clog 2 s.n+s.k := hdiv.trans (Nat.sub_le _ _)
+    linarith only [hd', hk'', hl, hg, hdiv2, hlog, Nat.zero_le (s.d*s.k), Nat.zero_le (Nat.clog 2 s.n)]
   · simp only [Nat.zero_max,Nat.max_zero]
     decide
 

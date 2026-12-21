@@ -20,7 +20,7 @@ structure Supports (J : Vec d → ℝ) (x a : Vec d) (H err : ℝ) : Prop where
 theorem John.norming (N : John d) (z : Vec d) :
     ∃ a : Vec d, inner ℝ a z = N z ∧ ‖a‖ ≤ 1 ∧ ∀ y, inner ℝ a y ≤ N y := by
   by_cases hz : z = 0
-  · subst z; exact ⟨0, by simp, by simp, fun y => by simpa using N.nonneg y⟩
+  · subst z; exact ⟨0, by simp, by simp, fun y => by simpa using! N.nonneg y⟩
   let e := LinearEquiv.toSpanNonzeroSingleton ℝ _ z hz
   let p := Submodule.span ℝ ({z} : Set (Vec d))
   let f : p →ₗ[ℝ] ℝ := (N z) • e.symm.toLinearMap
@@ -41,7 +41,7 @@ theorem John.norming (N : John d) (z : Vec d) :
   · have hh : g (e 1) = f (e 1) := ge (e 1)
     rw [eval,mul_one] at hh
     rw [he]
-    simpa [e,LinearEquiv.toSpanNonzeroSingleton_apply] using hh
+    simpa [e,LinearEquiv.toSpanNonzeroSingleton_apply] using! hh
   · have hh := (he a).le.trans ((gl a).trans (N.upper a))
     rw [real_inner_self_eq_norm_sq] at hh
     nlinarith
@@ -81,7 +81,7 @@ theorem John.nearby (N : John d) (v : Vec d) {s : ℝ} (hs : 0 ≤ s)
 
 def dir (i : Fin d) (h : ℝ) : Vec d := EuclideanSpace.single i h
 @[simp] theorem dir_val (i j : Fin d) (h : ℝ) :
-    dir i h j = if j = i then h else 0 := EuclideanSpace.single_apply _ _ _
+    dir i h j = if j = i then h else 0 := by simp [dir, PiLp.single_apply]
 
 theorem inner_dir (i : Fin d) (h : ℝ) (a : Vec d) :
     inner ℝ a (dir i h) = h * a i := by

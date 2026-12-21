@@ -62,7 +62,7 @@ theorem shift_run (lib : Library c.p) (hw : 5 < modulus w) (room : 14 ≤ free)
       · change Except.ok (flag w (positive width v) == 1) = _
         rw [flag_true hw,pos]
       run_pure
-      rw [arshift,if_pos pos]
+      rw [arshift,ite_eq_left pos]
       exact Run.pure (.ret rfl)
     all_goals decide
   · apply Run.weaken
@@ -73,7 +73,7 @@ theorem shift_run (lib : Library c.p) (hw : 5 < modulus w) (room : 14 ≤ free)
           rw [flag_true hw,Bool.eq_false_iff.mpr pos]
         exact Run.pure .skip
       iterate 5 run_pure
-      rw [arshift,if_neg pos]
+      rw [arshift,ite_eq_right pos]
       exact Run.pure (.ret rfl)
     all_goals decide
 

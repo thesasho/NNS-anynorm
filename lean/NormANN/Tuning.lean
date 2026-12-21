@@ -55,7 +55,7 @@ theorem tuning (hd : 1 ≤ d) (u : ℕ) (hw : 1024*d ≤ 2^u) :
   have hr : (1/4:ℝ)^(20*u) = 1/x^40 := by
     rw [div_pow,one_pow,show (4:ℝ) = 2^2 by norm_num,← pow_mul,
       show 2*(20*u) = u*40 by omega,pow_mul]
-  have pow (n : ℕ) (hn : 1 ≤ n) : x ≤ x^n := by simpa using pow_le_pow_right₀ h1 hn
+  have pow (n : ℕ) (hn : 1 ≤ n) : x ≤ x^n := by simpa using! pow_le_pow_right₀ h1 hn
   have cube : 162*(d:ℝ)^2 ≤ x^3 := by
     calc
       _ ≤ x*x^2 := by gcongr; linarith
@@ -106,7 +106,7 @@ theorem choose (hd : 1 ≤ d) (hk : 1 ≤ k) :
   have hl' : 16777216*k ≤ base d k := by
     have : k ≤ d*k := Nat.le_mul_of_pos_left k hd
     omega
-  refine ⟨by simpa [chosen,base] using tuning hd (digits d k) hl,?_⟩
+  refine ⟨by simpa [chosen,base] using! tuning hd (digits d k) hl,?_⟩
   have h : (1024:ℝ)*d ≤ base d k := by exact_mod_cast hl
   have h' : (16777216:ℝ)*k ≤ base d k := by exact_mod_cast hl'
   have h0 : (0:ℝ) < base d k := by unfold base; positivity

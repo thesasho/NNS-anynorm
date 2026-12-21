@@ -64,7 +64,7 @@ theorem Valid.tree_success (h : S.Valid N) (P : Fin n → Tuple d) (q : Tuple d)
     have hx : X.Nonempty := ⟨i,hi⟩
     by_cases hs : X.card ≤ 1
     · have hei := Finset.card_le_one_iff.mp hs (X.min'_mem hx) hi
-      simpa [grow,hx,hs,hei,search,h.singleton hn] using
+      simpa [grow,hx,hs,hei,search,h.singleton hn] using!
         rate_le_one hx.card_pos hp hr h.hk
     rw [probability_cons]
     apply branch_probability (S.Good P X (P i) q) _ hp (survival h.hk).1
@@ -77,13 +77,13 @@ theorem Valid.tree_success (h : S.Valid N) (P : Fin n → Tuple d) (q : Tuple d)
     | inl j =>
       have he' : (1:ℝ) ≤ 4095/4096*X.card := by
         linarith [show (2:ℝ) ≤ X.card by exact_mod_cast hh]
-      have hr' := child_rate (b := 1) h.hk hp hr (by simpa using he')
-      simpa [grow,hx,hs,he,search,e] using rate_le_one (by decide : 1 ≤ 1)
+      have hr' := child_rate (b := 1) h.hk hp hr (by simpa using! he')
+      simpa [grow,hx,hs,he,search,e] using! rate_le_one (by decide : 1 ≤ 1)
         (div_nonneg hp hl.le) hr' h.hk
     | inr b =>
       have hi' : i ∈ S.child P X r b := Finset.mem_filter.mpr ⟨hi,hsafe b e⟩
       have hr' := child_rate h.hk hp hr (hs' b)
-      simpa only [grow,dif_pos hx,if_neg hs,Fin.cons_zero,he,search,e,Fin.cons_succ] using
+      simpa only [grow,dite_eq_left hx,ite_eq_right hs,Fin.cons_zero,he,search,e,Fin.cons_succ] using!
         ih _ hi' (hs'.enough P b ht) (div_nonneg hp hl.le) hr'
 
 end Setup

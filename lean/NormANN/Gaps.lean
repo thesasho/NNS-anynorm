@@ -23,7 +23,7 @@ theorem endpoint_slopes (p : Params d P H δ h) (hx : Box 2 x) (hj : Nearby J H)
   obtain ⟨b,hb⟩ := hj _ v
   have up := ha.diff_le z
   have low := hb.diff_le z
-  have hh : ‖dir i h‖ = h := by simp [dir,EuclideanSpace.norm_single,abs_of_pos p.hh]
+  have hh : ‖dir i h‖ = h := by simp [dir,PiLp.norm_single,abs_of_pos p.hh]
   change J (z+dir i h) - J z ≤ H * ‖z-(z+dir i h)‖ at up
   change J (z-dir i h) - J z ≤ H * ‖z-(z-dir i h)‖ at low
   rw [show z-(z+dir i h) = -dir i h by abel,norm_neg,hh] at up
@@ -65,19 +65,19 @@ theorem gap_fiber (p : Params d P H δ h) (hx : Box 2 x) (hj : Nearby J H)
 
 theorem mean_gap (p : Params d P H δ h) (hx : Box 2 x) (hj : Nearby J H)
     (i : Fin d) : mean (gap (P := P) J x h i) ≤ 2*H/P := by
-  letI : NeZero P := ⟨p.positive.ne'⟩
+  let : NeZero P := ⟨p.positive.ne'⟩
   rw [← mean_equiv (Equiv.piSplitAt i (fun _ => Fin P)).symm, mean_prod, mean_swap]
   exact mean_le (gap_fiber p hx hj i)
 
 theorem failure (p : Params d P H δ h) (hx : Box 2 x) (hj : Nearby J H)
     (acc : Approx J K δ h) :
     probability (fun j : Fin d → Fin P => ¬Accept K δ h (perturb x h j)) ≤ 1/4 := by
-  letI : NeZero P := ⟨p.positive.ne'⟩
+  let : NeZero P := ⟨p.positive.ne'⟩
   let total (j : Fin d → Fin P) := ∑ i, gap J x h i j
   have he : mean total ≤ d * (2*H/P) := by
     unfold total
     rw [mean_sum]
-    simpa using Finset.sum_le_card_nsmul Finset.univ
+    simpa using! Finset.sum_le_card_nsmul Finset.univ
       (fun i => mean (gap (P := P) J x h i)) (2*H/P) (fun i _ => mean_gap p hx hj i)
   have hi (j : Fin d → Fin P) (hj' : ¬Accept K δ h (perturb x h j)) :
       δ/2 ≤ total j := by

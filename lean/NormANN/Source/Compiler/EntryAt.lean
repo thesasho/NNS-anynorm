@@ -32,12 +32,12 @@ theorem parameters_at (hc : CodeAt p s.pc (prefixCode frame arity))
   have h₁ := initial_steps (rho := rho) hc.prefix.prefix.prefix
   have hpc₁ : t₁.pc = s.pc+2 := by simp [t₁,afterInitial,State.put]
   have hsp₁ : t₁.regs sp = word w stack.base := by
-    simpa [t₁,afterInitial,State.put,update,Fin.ext_iff,status,fp,sp] using hsp
+    simpa [t₁,afterInitial,State.put,update,Fin.ext_iff,status,fp,sp] using! hsp
   have hlimit₁ : t₁.regs limit = word w (stack.base+stack.size) := by
-    simpa [t₁,afterInitial,State.put,update,Fin.ext_iff,status,fp,limit] using hlimit
+    simpa [t₁,afterInitial,State.put,update,Fin.ext_iff,status,fp,limit] using! hlimit
   have hguard : CodeAt p t₁.pc (guardCode frame 1) := by
     rw [hpc₁]
-    simpa only [initialCode,List.length_cons,List.length_nil] using hc.prefix.prefix.suffix
+    simpa only [initialCode,List.length_cons,List.length_nil] using! hc.prefix.prefix.suffix
   have h₂ := guard_steps (rho := rho) hguard
   have hbound : stack.base+stack.size < modulus w := hfit
   have hframe : frame < modulus w := by omega
@@ -45,21 +45,21 @@ theorem parameters_at (hc : CodeAt p s.pc (prefixCode frame arity))
     rw [guard_decision hsp₁ hlimit₁ (by omega) hbound hframe,hpc₁]
     split <;> omega
   have hsp₂ : t₂.regs sp = word w stack.base := by
-    simpa [t₂,afterGuard,State.put,update,Fin.ext_iff,left,sp] using hsp₁
+    simpa [t₂,afterGuard,State.put,update,Fin.ext_iff,left,sp] using! hsp₁
   have hfp₂ : t₂.regs fp = word w 0 := by
     simp [t₂,t₁,afterGuard,afterInitial,State.put,update,Fin.ext_iff,left,fp,status]
   have hlimit₂ : t₂.regs limit = word w (stack.base+stack.size) := by
-    simpa [t₂,afterGuard,State.put,update,Fin.ext_iff,left,limit] using hlimit₁
+    simpa [t₂,afterGuard,State.put,update,Fin.ext_iff,left,limit] using! hlimit₁
   have hheader : CodeAt p t₂.pc [.store (.reg sp) (.reg fp)] := by
     rw [hpc₂]
-    simpa only [initialCode,guardCode,List.length_append,List.length_cons,List.length_nil] using hc.prefix.suffix
+    simpa only [initialCode,guardCode,List.length_append,List.length_cons,List.length_nil] using! hc.prefix.suffix
   have h₃ : WordRam.Step p rho t₂ t₃ (some (.dataWrite (word w stack.base) (word w 0))) := by
-    simpa only [hsp₂,hfp₂] using header_step (rho := rho) hheader
+    simpa only [hsp₂,hfp₂] using! header_step (rho := rho) hheader
   have hpc₃ : t₃.pc = s.pc+5 := by change t₂.pc+1 = _; rw [hpc₂]
   have hsp₃ : t₃.regs sp = word w stack.base := hsp₂
   have hargs : CodeAt p t₃.pc (entryArguments arity) := by
     rw [hpc₃]
-    simpa only [initialCode,guardCode,List.length_append,List.length_cons,List.length_nil] using hc.suffix
+    simpa only [initialCode,guardCode,List.length_append,List.length_cons,List.length_nil] using! hc.suffix
   obtain ⟨t,trace,hs,htpc,hregs,harray,happ,hproj,hpol,hbelow⟩ :=
     entryArguments_steps (rho := rho) hargs hsp₃ hfit (Nat.le_refl _) (by omega)
   have hvalues : entryValues t₃ arity = entryValues s arity := by
@@ -78,7 +78,7 @@ theorem parameters_at (hc : CodeAt p s.pc (prefixCode frame arity))
   have htotal := ((h₁.trans h₂).trans (.cons h₃ (.refl _))).trans hs
   refine ⟨t,[.dataWrite (word w stack.base) (word w 0)]++trace,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · have hn : (2+2+(0+1))+2*arity = 5+2*arity := by omega
-    simpa only [hn,List.nil_append,Option.toList_some,List.append_nil] using htotal
+    simpa only [hn,List.nil_append,Option.toList_some,List.append_nil] using! htotal
   · rw [htpc,hpc₃]
   · exact (hregs fp (by decide)).trans hfp₂
   · exact (hregs sp (by decide)).trans hsp₂
@@ -96,12 +96,12 @@ theorem parameters_at (hc : CodeAt p s.pc (prefixCode frame arity))
     have hinitBound := quiet_stackBound (rho := rho) hc.prefix.prefix.prefix
       (by simp [Quiet,initialCode,straightInstruction,Instr.destination,Fin.ext_iff,status,fp,sp]) hs₀
     have hargBound : StackBound p rho t₃ (2*arity) stack.base := by
-      simpa only [entryArguments_length] using quiet_stackBound (rho := rho) hargs (quiet_entryArguments arity) hs₃
+      simpa only [entryArguments_length] using! quiet_stackBound (rho := rho) hargs (quiet_entryArguments arity) hs₃
     have hh := StackBound.trans ((h₁.trans h₂).trans (.cons h₃ (.refl _)))
       (StackBound.trans (h₁.trans h₂)
         (StackBound.trans h₁ hinitBound (guard_stackBound hguard hs₁))
         (StackBound.single h₃ hs₂ hs₃)) hargBound
-    simpa only [show 2+2+(0+1) = 5 from rfl] using hh
+    simpa only [show 2+2+(0+1) = 5 from rfl] using! hh
 
 /-- Successful entry setup reaches the shared body with a complete frame and a
 word-encoded continuation to the public success wrapper. -/
@@ -123,7 +123,7 @@ theorem setup_at {f : RamLang.Function} {entry : Nat}
     simp only [prefixCode,initialCode,guardCode,entryArguments_length,List.length_append,List.length_cons,List.length_nil]
   have hinstallCode : CodeAt p t.pc (installCode f.frameSize entry) := by
     rw [htpc]
-    simpa only [hlen,Nat.add_assoc] using hc.suffix
+    simpa only [hlen,Nat.add_assoc] using! hc.suffix
   let u := afterInstall f.frameSize entry t
   let v := afterSave 1 link u
   have hi := install_steps (rho := rho) hinstallCode
@@ -149,7 +149,7 @@ theorem setup_at {f : RamLang.Function} {entry : Nat}
     apply prologue_frame hfit (Nat.le_refl _) _ hufp _ hulimit _ hsaved hulink happ
     · rw [hslots]; unfold RamLang.Function.frameSize at hspace; omega
     · rw [hslots]
-      simpa only [RamLang.Function.frameSize,Nat.add_assoc] using husp
+      simpa only [RamLang.Function.frameSize,Nat.add_assoc] using! husp
     · exact FrameLocals.parameters harray _
   have hb : stack.base+1 < modulus w := by
     have hh := hfit
@@ -163,7 +163,7 @@ theorem setup_at {f : RamLang.Function} {entry : Nat}
   have htotal := (hs.trans hi).trans hsave
   have hn : (5+2*f.parameters.length)+3+2 = 10+2*f.parameters.length := by omega
   refine ⟨v,trace++saveTrace 1 link u,?_,rfl,hframe,?_,?_⟩
-  · simpa only [hn,List.append_nil] using htotal
+  · simpa only [hn,List.append_nil] using! htotal
   · rw [project_append,hproj,hsaveProj]; rfl
   · have hend : stack.base+f.frameSize < modulus w := by have := hfit; unfold Region.Fits at this; omega
     have htb : (t.regs sp).toNat ≤ stack.base+f.frameSize := by
@@ -175,6 +175,6 @@ theorem setup_at {f : RamLang.Function} {entry : Nat}
         rw [htsp,WordRam.word_add,word_toNat_of_lt hend])))
       (quiet_stackBound (s := u) (code := prologue) hentry
         (by simp [Quiet,prologue,straightInstruction,Instr.destination,Fin.ext_iff,address,sp]) hub)
-    simpa only [prologue,List.length_cons,List.length_nil,hn] using hh
+    simpa only [prologue,List.length_cons,List.length_nil,hn] using! hh
 
 end NormANN.Source.Adapter

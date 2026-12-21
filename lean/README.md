@@ -14,19 +14,36 @@ a point within $O(\varepsilon^{-2}\log(2d))$ with probability at least 99%.
 
 ## Verify the proofs
 
-Run this from the repository root.
+For the **paranoid check**, run this from the repository root on Linux with
+[Bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`) installed and
+permitted to create a sandbox.
 
 ```sh
-./lean/check.sh
+./lean/check.sh --paranoid
 ```
 
-[`check.sh`](check.sh) uses the pinned Lean toolchain and Mathlib revision.
-On first use it downloads dependencies and installs Elan if needed.
-It builds `NormANN.Source.BuildQuery` with warnings treated as errors, then checks
-the transitive axioms of **every declaration** in the local and vendored Lean files.
-It rejects files outside the import graph, `sorryAx` (including `sorry` and `admit`),
-and any axiom beyond `propext`, `Quot.sound` and `Classical.choice`.
+[`check.sh`](check.sh) uses Lean 4.35.0 and the pinned Mathlib revision. It
+downloads dependencies and installs Elan if needed. Both modes build
+`NormANN.Source.BuildQuery` with warnings treated as errors and audit the
+transitive axioms of **every declaration** in the local and vendored Lean files.
+The audit rejects files outside the import graph, `sorryAx` (including `sorry`
+and `admit`), and any axiom beyond `propext`, `Quot.sound` and `Classical.choice`.
 The two compiled program definitions must also be free of `Classical.choice`.
+
+With `--paranoid`, the script also exports the following three theorems and all
+their dependencies, including both compiled programs.
+
+- [`NormANN.Source.Listing.correct`](NormANN/Source/BuildQuery.lean#L791-L798) proves the guarantee for the listing.
+- [`NormANN.Source.verified`](NormANN/Source/Correctness.lean#L33-L34) proves the existence of a data structure meeting the specification.
+- [`NormANN.Source.standard_width`](NormANN/Source/Correctness.lean#L42) gives the storage bound for the chosen word width.
+
+The script runs `lake check --paranoid --from-export` on this fresh export.
+All six bundled checkers must accept it, including Lean's default and paranoid
+kernels, Lean4Lean, nanoda, con-leche and con-ron. Lake also checks the axioms
+used in the export.
+
+For the build and axiom audit alone, run `./lean/check.sh`. This faster check
+does not require Bubblewrap.
 
 ## How to read the listing
 

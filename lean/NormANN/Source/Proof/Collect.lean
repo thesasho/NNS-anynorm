@@ -69,7 +69,7 @@ theorem collect_loop (lib : Filters c.p) (h : Builder c p S N P m) (room : 219 �
     dsimp only
     rw [List.filter_cons] at cap sep ⊢
     cases keep : (Asm.judgePred S P z ω cut side) i
-    · simp only [keep,Bool.false_eq_true,if_false] at cap sep ⊢
+    · simp only [keep,Bool.false_eq_true,ite_false] at cap sep ⊢
       have f : Changes p d m s' (fun _ => False) := frame.mono (fun _ e => e.1)
       have h' := h.after f (by simp)
       have he' := (Codec.agrees (S.sampleCodec hw) (x := s') (y := m) (off := a+3)
@@ -93,8 +93,8 @@ theorem collect_loop (lib : Filters c.p) (h : Builder c p S N P m) (room : 219 �
         · exact rest
       · rw [List.length_cons,Nat.mul_succ]; unfold more; run_cost
       · decide
-      · omega
-    · simp only [keep,if_true,List.length_cons] at cap sep ⊢
+      · simp
+    · simp only [keep,ite_true,List.length_cons] at cap sep ⊢
       let mem := update s' (word w (dst+count)) (word w i.val)
       have f : Changes p d m mem (span (dst+count) 1) :=
         (show Changes p d m s' _ from frame.mono (fun _ e => e.1)).store (by omega)
@@ -114,7 +114,6 @@ theorem collect_loop (lib : Filters c.p) (h : Builder c p S N P m) (room : 219 �
               · exact congrArg Except.ok (test.trans keep)
               run_math (word_add _ _)
               run_write (h.write (a := dst+count) (by omega)) eqn rfl
-              run_locals
               exact Run.pure (Eval.binary rfl rfl (word_add _ _) rfl)
             run_math (word_add _ _)
             run_locals
@@ -122,7 +121,7 @@ theorem collect_loop (lib : Filters c.p) (h : Builder c p S N P m) (room : 219 �
           · exact rest
         · rw [Nat.mul_succ]; unfold more; run_cost
         · decide
-        · omega
+        · simp
       · rw [←Nat.add_assoc] at out
         exact out
       · exact (change'.atLow h.fit (i := dst+count) (by omega)
@@ -151,7 +150,7 @@ theorem pass_run (lib : Filters c.p) (h : Task c p S N P m X a src dst) (room : 
     exact run
   · unfold passWork; run_cost
   · decide
-  · omega
+  · simp
 
 theorem Task.preserve (h : Task c p S N P m X a src dst)
     (he : (S.sampleCodec hw).get m (a+3) = ω)

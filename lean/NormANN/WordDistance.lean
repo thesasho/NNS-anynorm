@@ -19,7 +19,7 @@ theorem Cap.reply (h : Cap w u) (ha : Accurate N (32*u) a) (hd : (d:ℤ) ≤ W u
   have he := h.base
   have ht : (d:ℤ)*W u^32 ≤ W u^33 := (mul_le_mul_of_nonneg_right hd
     (pow_nonneg (Wpos _).le 32)).trans (pow_succ' (W u) 32).symm.le
-  have hw : W u ≤ W u^33 := by simpa using pow_le_pow_right₀ (inc u) (by decide : 1 ≤ 33)
+  have hw : W u ≤ W u^33 := by simpa using! pow_le_pow_right₀ (inc u) (by decide : 1 ≤ 33)
   have hm := mul_le_mul_of_nonneg_right he (pow_nonneg (Wpos u).le 33)
   rw [← pow_succ'] at hm
   norm_num only [Nat.reduceAdd] at hm

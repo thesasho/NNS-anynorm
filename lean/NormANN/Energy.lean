@@ -25,7 +25,7 @@ theorem H_nonneg (s : ℝ) (v : Vec d) : 0 ≤ N.H s v :=
   add_nonneg (N.nonneg _) (by positivity)
 
 theorem H_upper (s : ℝ) (v : Vec d) : N.H s v ≤ N v := by
-  simpa [J] using N.minimal s v 0
+  simpa [J] using! N.minimal s v 0
 
 theorem scale_left (s : ℝ) (v : Vec d) :
     N.H (s/2) v - N.H s v ≤ 3/2 * ‖N.prox s v‖^2 := by

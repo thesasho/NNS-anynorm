@@ -82,6 +82,6 @@ theorem scan_run (lib : Library c.p) (h : Arena c p) (room : 61 ≤ free)
     · decide
     · simp
   · simpa only [partialMax,List.take_of_length_le (show (List.finRange d).length ≤ d by simp)]
-      using ht
+      using! ht
 
 end NormANN.Source.Distance

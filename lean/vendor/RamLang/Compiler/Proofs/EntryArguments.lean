@@ -107,7 +107,7 @@ theorem entryArguments_steps (hc : CodeAt p s.pc (entryArguments n))
   | succ n ih =>
     rw [entryArguments_succ] at hc
     obtain ⟨t,trace,hs,hpc,hregs,harray,happ,hproj,hpol,hbelow⟩ := ih hc.prefix (by omega)
-    have hcopy : CodeAt p t.pc (entryCopy n) := by rw [hpc]; simpa only [entryArguments_length] using hc.suffix
+    have hcopy : CodeAt p t.pc (entryCopy n) := by rw [hpc]; simpa only [entryArguments_length] using! hc.suffix
     have htsp : t.regs sp = word w current := (hregs sp (by decide)).trans hsp
     have hvalue : t.regs (entryArgument n) = s.regs (entryArgument n) := hregs _ (entryArgument_ne_address n)
     have haeq : t.regs sp+word w (2+n) = word w (current+2+n) := by rw [htsp,word_add]; congr 1; omega
@@ -121,7 +121,7 @@ theorem entryArguments_steps (hc : CodeAt p s.pc (entryArguments n))
     refine ⟨afterEntryCopy n t,trace++[.dataWrite (word w (current+2+n)) (s.regs (entryArgument n))],?_,?_,?_,?_,?_,?_,?_,?_⟩
     · have hh := hs.trans (entryCopy_steps hcopy)
       rw [hlog] at hh
-      simpa only [Nat.mul_add,Nat.mul_one] using hh
+      simpa only [Nat.mul_add,Nat.mul_one] using! hh
     · simp only [afterEntryCopy,hpc]; omega
     · intro r hr
       simp only [afterEntryCopy,State.put,update_other _ _ _ _ hr]
@@ -132,7 +132,7 @@ theorem entryArguments_steps (hc : CodeAt p s.pc (entryArguments n))
       have hlen : (entryValues s n).length = n := by simp [entryValues]
       have hh := harray.push (v := s.regs (entryArgument n)) (by
         rw [hlen]; unfold Region.Fits at hfit; omega)
-      simpa only [hlen] using hh
+      simpa only [hlen] using! hh
     · intro a hout
       rw [hmem,update_other]
       · exact happ a hout

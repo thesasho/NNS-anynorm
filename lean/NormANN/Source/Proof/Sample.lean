@@ -85,7 +85,7 @@ theorem sample_run (lib : Library c.p) (h : Arena c p) (room : 8 ≤ free)
         | apply Run.branchFalse
           · exact congrArg Except.ok (Bool.eq_false_iff.mpr (mt eq.mp same))
           exact Run.pure .skip
-      simp only [sample,same,if_true,if_false]
+      simp only [sample,same,ite_true,ite_false]
       exact Run.pure (.ret rfl)
     all_goals decide
 

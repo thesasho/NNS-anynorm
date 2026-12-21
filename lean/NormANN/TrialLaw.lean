@@ -23,7 +23,7 @@ theorem Valid.heavy (h : S.Valid N)
 
 theorem Valid.accept (h : S.Valid N) (P : Fin n → Tuple d) (X : Group n) (hx : X.Nonempty) :
     1/1024 ≤ probability (fun w : X × S.Coins => S.test P X w.1.val w.2 ≠ none) := by
-  letI : Nonempty X := hx.to_subtype
+  let : Nonempty X := hx.to_subtype
   by_cases hd : S.Diffuse N (fun i : X => P i.val)
   · refine (h.balance _ hd).trans (probability_mono fun w hw => ?_)
     simp only [test,hw]
@@ -41,7 +41,7 @@ theorem Valid.unsafe (h : S.Valid N) (P : Fin n → Tuple d) (X : Group n)
     (hx : X.Nonempty) {p q : Tuple d} (hn : N (S.point q-S.point p) ≤ 1) :
     probability (fun w : X × S.Coins =>
       ∃ r, S.test P X w.1.val w.2 = some r ∧ ¬ S.Safe P r p q) ≤ 3*θ S.k/4 := by
-  letI : Nonempty X := hx.to_subtype
+  let : Nonempty X := hx.to_subtype
   rw [probability_prod]
   refine mean_le fun i => le_trans (probability_mono ?_) (h.near q p (P i.val) hn)
   rintro ω ⟨r,hr,hu⟩
@@ -53,7 +53,7 @@ theorem Valid.unsafe (h : S.Valid N) (P : Fin n → Tuple d) (X : Group n)
   · split at hr
     · cases hr
       intro b hb
-      simpa only [route,side,he,Sum.inr.injEq,Option.some.injEq] using hb
+      simpa only [route,side,he,Sum.inr.injEq,Option.some.injEq] using! hb
     · contradiction
 
 abbrev Draw (S : Setup d) (n : ℕ) := Selector n × S.Coins

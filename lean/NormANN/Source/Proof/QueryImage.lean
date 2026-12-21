@@ -7,7 +7,12 @@ open WordRam RamLang Port
 set_option maxRecDepth 60000
 set_option maxHeartbeats 25000000
 
-def queryTable := Port.link Algorithm.query "query"
+def queryTable := Port.link Algorithm.query "query" (acyclic := by
+  unfold Stack.analyze
+  dsimp only
+  rw [ite_eq_left]
+  · rfl
+  · decide +kernel)
 def queryStack := 244
 def queryProgram := Adapter.image queryTable false queryStack
 
@@ -27,7 +32,9 @@ theorem library : Routines queryTable := by
 theorem entry : queryTable.table.functions[queryTable.table.entry]? = some entryFn := by rfl
 theorem regular : queryTable.table.entry ≠ queryTable.id := by decide +kernel
 theorem capacity :
-    (Stack.analyze queryTable.table).toOption.map (·[37]?) = some (some queryStack) := by rfl
+    (Stack.analyze queryTable.table).toOption.map (·[37]?) = some (some queryStack) := by
+  rw [queryTable.acyclic]
+  decide +kernel
 
 theorem small : queryProgram.code.size ≤ 65536 ∧
     (queryTable.layout 3).all (fun l => l.frameWords ≤ 65536) = true := by decide +kernel

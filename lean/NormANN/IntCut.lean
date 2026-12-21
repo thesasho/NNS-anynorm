@@ -19,8 +19,8 @@ theorem evaluate_eq (u : ℕ) (a : Tuple d → ℤ) {v : Tuple d × ℤ} (hv : 0
   unfold Config.evaluate evaluate
   dsimp only
   by_cases h : (config u).abort a (rationalVec v) ω
-  · rw [if_pos h,if_pos (ha.mp h)]; simp
-  · rw [if_neg h,if_neg (mt ha.mpr h)]
+  · rw [ite_eq_left h,ite_eq_left (ha.mp h)]; simp
+  · rw [ite_eq_right h,ite_eq_right (mt ha.mpr h)]
     simp only [pack,PiLp.toLp_apply,he]
     cases solve u i.1.val a v (ω i.1) <;> simp [lift,vec]
 

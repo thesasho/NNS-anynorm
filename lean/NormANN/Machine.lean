@@ -47,14 +47,14 @@ theorem Exec.no_random (h : Exec p oracle ρ b r l s t m c)
     unfold tick at hs ⊢
     split at hs <;> rename_i hp
     · contradiction
-    · rw [if_neg hp, step_random_agreement p.code ρ ρ' s]; exact hs
+    · rw [ite_eq_right hp, step_random_agreement p.code ρ ρ' s]; exact hs
       simp [hs, StepResult.accesses]
   | @next s t u event _ _ hs mem port _ ih =>
     refine Exec.next (event := event) ?_ mem port ih
     unfold tick at hs ⊢
     split at hs <;> rename_i hp
-    · rw [if_pos hp]; exact hs
-    · rw [if_neg hp, step_random_agreement p.code ρ ρ' s]; exact hs
+    · rw [ite_eq_left hp]; exact hs
+    · rw [ite_eq_right hp, step_random_agreement p.code ρ ρ' s]; exact hs
       cases event with
       | none => simp [hs, StepResult.accesses]
       | some ev => cases ev <;> simp_all [Permitted, StepResult.accesses]

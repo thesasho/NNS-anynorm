@@ -9,7 +9,7 @@ def unpack (a : Fin 4 → Word w) : ℤ :=
 
 theorem unpack_correct (hw : 0 < w) (hz : |z| ≤ (2:ℤ)^(2*w)) : unpack (encoded w z) = z := by
   have ha : z.natAbs ≤ (2:ℕ)^(2*w) := by
-    have he : (z.natAbs:ℤ) ≤ (2:ℤ)^(2*w) := by simpa using hz
+    have he : (z.natAbs:ℤ) ≤ (2:ℤ)^(2*w) := by simpa using! hz
     exact_mod_cast he
   have hm : 1 < (2:ℕ)^w := one_lt_pow₀ (by decide) hw.ne'
   have hq : z.natAbs / 2^(w*2) < 2^w := by

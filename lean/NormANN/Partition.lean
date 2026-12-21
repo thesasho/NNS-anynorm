@@ -68,7 +68,7 @@ theorem Valid.split (h : S.Valid N) (x y z : Tuple d) :
   have hq := Cut.one_bit (x := S.map (x-z)) (y := S.map (y-z))
     (M := bins d S.k) (τ := θ S.k)
     (len (S.point x - S.point z)) (len (S.point y - S.point z)) hx.1 hy.1
-    (hx.2.trans he) (hy.2.trans he) (by simpa using hm) (by linarith [h.small])
+    (hx.2.trans he) (hy.2.trans he) (by simpa using! hm) (by linarith [h.small])
   have iff (ω : S.Coins) : (S.paint z ω x ≠ S.paint z ω y) ↔
       Cut.bit (bins d S.k) (S.map (x-z) ω.1) ω.2 ≠ Cut.bit (bins d S.k) (S.map (y-z) ω.1) ω.2 := by
     have hh (u : Tuple d) :

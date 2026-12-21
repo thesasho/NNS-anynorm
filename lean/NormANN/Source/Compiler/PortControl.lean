@@ -40,7 +40,7 @@ theorem Path.jump {s t : Machine w} {trace : List (Access w)} {top pc : Nat}
   have hstep := jump_step (rho := e.ρ) hc
   have ht : Path p e top false 1 t {t with pc} [] [] :=
     .next hstep (.inl h.finish) (.done h.finish)
-  simpa only [List.append_nil] using h.trans ht
+  simpa only [List.append_nil] using! h.trans ht
 
 /-- Sequencing combines exact work by addition and stack peaks by maximum. -/
 theorem implements_sequence
@@ -52,8 +52,8 @@ theorem implements_sequence
   intro base savedFP returnPC s hf hfree hret hc
   obtain ⟨t,trace₁,h₁⟩ := ha base savedFP returnPC s hf hfree hret hc.prefix
   obtain ⟨hpc₁,hf₁⟩ := h₁.post
-  obtain ⟨u,trace₂,h₂⟩ := hb base savedFP returnPC t hf₁ (by simpa only [hlen] using hfree) hret (by
-    rw [hpc₁]; simpa only [lower_length] using hc.suffix)
+  obtain ⟨u,trace₂,h₂⟩ := hb base savedFP returnPC t hf₁ (by simpa only [hlen] using! hfree) hret (by
+    rw [hpc₁]; simpa only [lower_length] using! hc.suffix)
   refine ⟨u,trace₁++trace₂,⟨?_,?_,?_⟩⟩
   · exact (h₁.execution.mono (by omega)).trans (h₂.execution.mono (by omega))
   · have he : s.pc+size (.seq a b) = t.pc+size b := by rw [hpc₁]; simp [size,Nat.add_assoc]
@@ -91,7 +91,7 @@ theorem implements_ifTrue {c : Condition} (htest : c.eval locals = .ok true)
       simp only [List.length_append,List.length_cons,List.length_nil,lower_length]
       dsimp [yesPC,noPC]
       omega
-    simpa only [he] using hc.suffix
+    simpa only [he] using! hc.suffix
   obtain ⟨u,trace₂,h₂⟩ := ha base savedFP returnPC t hf₁ hfree hret hyes
   refine ⟨u,trace₁++trace₂,?_,?_,?_⟩
   · exact (Path.silent hs (condition_stackBound hc.prefix.prefix.prefix hs
@@ -116,10 +116,10 @@ theorem implements_ifFalse {c : Condition} (htest : c.eval locals = .ok false)
     lower frames entries exhausted yesPC a) at hc
   obtain ⟨t,trace₁,hs,hpc,hf₁,hproj,hpol⟩ := condition_steps htest hf hc.prefix.prefix.prefix
   simp at hpc
-  have htpc : t.pc = noPC := by simpa [noPC,test,conditionCost] using hpc
+  have htpc : t.pc = noPC := by simpa [noPC,test,conditionCost] using! hpc
   have hno : CodeAt p.code t.pc (lower frames entries exhausted t.pc b) := by
     rw [htpc]
-    simpa only [List.length_append,List.length_singleton,Nat.add_assoc] using hc.prefix.prefix.suffix
+    simpa only [List.length_append,List.length_singleton,Nat.add_assoc] using! hc.prefix.prefix.suffix
   obtain ⟨u,trace₂,h₂⟩ := hb base savedFP returnPC t hf₁ hfree hret hno
   have hpref := (Path.silent (p := p) (e := e) hs
     (condition_stackBound hc.prefix.prefix.prefix hs
@@ -131,7 +131,7 @@ theorem implements_ifFalse {c : Condition} (htest : c.eval locals = .ok false)
     obtain ⟨hupc,huframe⟩ := h₂.post
     have hjump : CodeAt p.code u.pc [.jump (yesPC+size a)] := by
       rw [hupc,htpc]
-      simpa only [List.length_append,List.length_singleton,lower_length,noPC,Nat.add_assoc] using hc.prefix.suffix
+      simpa only [List.length_append,List.length_singleton,lower_length,noPC,Nat.add_assoc] using! hc.prefix.suffix
     refine ⟨{u with pc := yesPC+size a},trace₁++trace₂,?_,⟨?_,huframe.pc _⟩,hpolicy⟩
     · exact hpref.jump hjump
     · simp only [size,yesPC,noPC,test,List.length_append]; omega
@@ -153,7 +153,7 @@ theorem implements_whileContinue {c : Condition} (htest : c.eval locals = .ok tr
   obtain ⟨hupc,huframe⟩ := h₂.post
   have hjump : CodeAt p.code u.pc [.jump s.pc] := by rw [hupc,hpc]; exact hbackCode
   let v : State w registers := {u with pc := s.pc}
-  obtain ⟨z,trace₃,h₃⟩ := hb base savedFP returnPC v (huframe.pc _) (by simpa only [hlen] using hfree) hret hc
+  obtain ⟨z,trace₃,h₃⟩ := hb base savedFP returnPC v (huframe.pc _) (by simpa only [hlen] using! hfree) hret hc
   let top := base+2+locals.length+max extra₁ extra₂
   have hpref : Path p e top false (conditionCost c+2+n) s v (trace₁++trace₂) log₁ := by
     have ht := Path.silent (p := p) (e := e) (top := top) hs

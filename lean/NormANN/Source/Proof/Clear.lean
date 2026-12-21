@@ -38,7 +38,6 @@ theorem clear_run (h : Input c p x y u m X Y a) (free : Nat) :
       run_write (h.arena.write (x := p-3*d+i.val) (by omega) (by omega)) eqn rfl
       run_math (word_add _ _)
       run_write (h.arena.write (x := p-4*d+i.val) (by omega) (by omega)) eqn rfl
-      run_locals
       exact Run.pure (Eval.binary rfl rfl (word_add _ _) rfl)
     all_goals decide
   obtain ⟨t,b,run,vec⟩ := steps step

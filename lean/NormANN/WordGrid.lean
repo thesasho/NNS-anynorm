@@ -24,7 +24,7 @@ theorem scan_eq {start : Digits w} {x : Point w d} {z : Tuple d} {s : ℕ}
       Rep u p (l.foldl (fun a i => maxWord (word w w) a (absWord (word w w) (x i))) b)
         (max m (l.toFinset.sup (fun i => (z i).natAbs)) : ℕ) := by
     induction l generalizing b m with
-    | nil => simpa using hb
+    | nil => simpa using! hb
     | cons i l ih =>
       rw [List.foldl_cons,List.toFinset_cons,Finset.sup_insert]
       erw [← max_assoc]
@@ -32,7 +32,7 @@ theorem scan_eq {start : Digits w} {x : Point w d} {z : Tuple d} {s : ℕ}
       rw [Nat.cast_max,Int.natCast_natAbs]
       exact hb.max ((hx i).abs h hp) h hp
   have he : (List.finRange d).toFinset = Finset.univ := by ext; simp
-  simpa only [scan,he,maxAbs] using aux (List.finRange d) start s hs
+  simpa only [scan,he,maxAbs] using! aux (List.finRange d) start s hs
 
 theorem radius_bound (hd : 1 ≤ d) (hk : 1 ≤ k) :
     |(radius d k:ℤ)| ≤ W (digits d k)^5 := by

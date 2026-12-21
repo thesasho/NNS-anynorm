@@ -48,14 +48,14 @@ theorem cut_run {right : Nat} (lib : Library c.p) (h : Input c p S N P q m) (roo
       invoke_fn lib.paintFn from_lib lib with_frame 34 using paint
       unfold tmp
       first
-      | rw [if_pos go,if_pos go]
+      | rw [ite_eq_left go,ite_eq_left go]
         apply Run.branchTrue
         · change Except.ok (flag w dir == 1) = _
           rw [flag_true big,go]
         run_math (word_add _ _)
         run_locals
         exact Run.read rfl (h.read (by omega)) address rfl
-      | rw [if_neg go,if_neg go]
+      | rw [ite_eq_right go,ite_eq_right go]
         apply Run.branchFalse
         · change Except.ok (flag w dir == 1) = _
           rw [flag_true big,Bool.eq_false_iff.mpr go]
@@ -64,6 +64,6 @@ theorem cut_run {right : Nat} (lib : Library c.p) (h : Input c p S N P q m) (roo
     · unfold hopWork
       run_cost
     · decide
-    · omega
+    · simp
 
 end NormANN.Source.Query

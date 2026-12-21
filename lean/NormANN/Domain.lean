@@ -57,7 +57,7 @@ theorem box {y : Tuple d} (hy : Box 3 (lift (D u) y)) (i : Fin d) :
   have := Wpos u
   have hm : 0 < D u := by unfold D; positivity
   have hx := hy i
-  simp only [lift,vec,PiLp.smul_apply,PiLp.toLp_apply,smul_eq_mul ,inv_mul_eq_div,abs_div,
+  simp only [lift,vec,PiLp.smul_apply,smul_eq_mul ,inv_mul_eq_div,abs_div,
     abs_of_pos (by positivity : 0 < (D u:ℝ))] at hx
   have he : |y i| ≤ 3*D u := by
     rw [div_le_iff₀ (by positivity)] at hx
@@ -68,7 +68,7 @@ theorem box {y : Tuple d} (hy : Box 3 (lift (D u) y)) (i : Fin d) :
 
 theorem sum_sq {y : Tuple d} (hy : Box 3 (lift (D u) y)) : |square y| ≤ W u^43 := by
   have ht := Finset.sum_le_card_nsmul Finset.univ (fun i => y i ^ 2) ((W u^21)^2)
-    (fun i _ => by simpa using pow_le_pow_left₀ (abs_nonneg _) (h.box hy i) 2)
+    (fun i _ => by simpa using! pow_le_pow_left₀ (abs_nonneg _) (h.box hy i) 2)
   rw [Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,← pow_mul] at ht
   unfold square
   rw [abs_of_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)]

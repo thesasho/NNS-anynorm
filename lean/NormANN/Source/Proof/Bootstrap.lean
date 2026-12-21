@@ -106,7 +106,7 @@ theorem size_steps (lib : Library source) (hs : s.Room)
     omega
   · apply transport ready
     intro i ilt
-    rw [values _ ilt,From,if_pos rfl,vmem]
+    rw [values _ ilt,From,ite_eq_left rfl,vmem]
   · intro a ha
     rw [frame _ (.inl (by omega)),vmem,app a,writeFields_frame]
     · change s.inputWords+5+9 ≤ modulus s.w
@@ -128,7 +128,7 @@ theorem prepare_steps (lib : Library source) (hs : s.Room)
     · change context s false + 6 ≤ l.words
       omega
     · have gap := temp_before s
-      simp only [initialBase,if_true,temp] at *
+      simp only [initialBase,ite_true,temp] at *
       omega
   obtain ⟨u,h,pc,base,inputs,kept,liveMem⟩ :=
     begin_steps (e := e) hc.prefix regs bound (words ▸ e.fit)

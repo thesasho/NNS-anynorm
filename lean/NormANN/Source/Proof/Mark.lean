@@ -50,18 +50,18 @@ theorem mark_run (lib : Library c.p) (hw : 5 < modulus w) (room : 14 ≤ free)
       apply Run.seq
       · refine Run.pure (Eval.binary (v := diff u value j) rfl rfl ?_ rfl)
         unfold diff absolute
-        first | rw [if_pos hv] | rw [if_neg hv]
+        first | rw [ite_eq_left hv] | rw [ite_eq_right hv]
         rfl
       invoke_fn lib.nonnegative from_lib lib with_frame 6 using cmp
       first
-      | rw [if_pos hc]
+      | rw [ite_eq_left hc]
         run_stop
         apply Run.branchTrue
         · change Except.ok (flag w (positive width (diff u value j)) == 1) = _
           rw [flag_true hw,hc]
         run_math (show (0 : Word w) - 1 = -1 by simp)
         exact Run.pure (.ret rfl)
-      | rw [if_neg hc]
+      | rw [ite_eq_right hc]
         apply Run.seq
         · apply Run.branchFalse
           · change Except.ok (flag w (positive width (diff u value j)) == 1) = _

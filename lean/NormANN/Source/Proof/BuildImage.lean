@@ -7,7 +7,12 @@ open WordRam RamLang Port
 set_option maxRecDepth 60000
 set_option maxHeartbeats 25000000
 
-def buildTable := Port.link Algorithm.builder "build"
+def buildTable := Port.link Algorithm.builder "build" (acyclic := by
+  unfold Stack.analyze
+  dsimp only
+  rw [ite_eq_left]
+  · rfl
+  · decide +kernel)
 def buildStack := 345
 def buildProgram := Adapter.image buildTable true buildStack
 
@@ -28,7 +33,9 @@ theorem library : Routines buildTable := by
 theorem entry : buildTable.table.functions[buildTable.table.entry]? = some entryFn := by rfl
 theorem regular : buildTable.table.entry ≠ buildTable.id := by decide +kernel
 theorem stack_bound :
-    (Stack.analyze buildTable.table).toOption.map (·[49]?) = some (some buildStack) := by rfl
+    (Stack.analyze buildTable.table).toOption.map (·[49]?) = some (some buildStack) := by
+  rw [buildTable.acyclic]
+  decide +kernel
 
 theorem small : buildProgram.code.size ≤ 65536 ∧
     (buildTable.layout 3).all (fun l => l.frameWords ≤ 65536) = true := by decide +kernel

@@ -23,7 +23,7 @@ theorem Mag.plus {x y : ℤ} (h : Mag u p x) (k : Mag u p y) (hc : Cap w u) :
 
 theorem Mag.minus {x y : ℤ} (h : Mag u p x) (k : Mag u p y) (hc : Cap w u) :
     Mag u (p+1) (x-y) := by
-  rw [sub_eq_add_neg]; exact h.plus (by simpa [Mag] using k) hc
+  rw [sub_eq_add_neg]; exact h.plus (by simpa [Mag] using! k) hc
 
 theorem Mag.div {x y : ℤ} (h : Mag u p x) (hy : 0 < y) : Mag u p (x/y) := by
   have hp : 0 ≤ W u^p := pow_nonneg (Wpos _).le _
@@ -109,7 +109,7 @@ theorem num_bound (hy : Box 3 (lift (D u) y)) :
     unfold Mag
     norm_num
     exact le_trans (by decide : (512:ℤ) ≤ 16^3) (pow_le_pow_left₀ (by norm_num) h.cap.base _)
-  have h16 : Mag u 1 16 := by simpa [Mag] using h.cap.base
+  have h16 : Mag u 1 16 := by simpa [Mag] using! h.cap.base
   have ha := (h.cap.reply h.oracle h.hd (h.valid hy)).1
   have hx := (hb.mul (Mag.power u 7)).mul (show Mag u 34 _ from ha)
   have hh := hx.plus ((show Mag u 43 _ from h.sum_sq hy).incBy (by decide)) h.cap

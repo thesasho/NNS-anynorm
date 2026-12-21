@@ -44,7 +44,7 @@ theorem FrameLocals.set (h : FrameLocals mem base locals) (hf : FrameFits w base
     simp only [List.getElem?_set_self hd, Option.some.injEq] at hi
     cases hi
     exact update_same _ _ _
-  · rw [List.getElem?_set, if_neg he] at hi
+  · rw [List.getElem?_set, ite_eq_right he] at hi
     have hb : i < locals.length := (List.getElem?_eq_some_iff.mp hi).1
     rw [update_other _ _ _ _ (hf.slot_ne hb hd (Ne.symm he))]
     exact h i v hi

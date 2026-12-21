@@ -43,7 +43,7 @@ theorem temp_before : (temp s).base+(temp s).size ≤ context s true := by
       exact Nat.mul_le_mul (show 4 ≤ stride s.d s.k by unfold stride; omega)
         (show 4 ≤ 4*s.n by have := s.hn; omega)
     exact (by decide : 80 ≤ 16*7).trans (Nat.mul_le_mul ht hc)
-  simp only [temp,context,vectors,if_true,Shape.inputWords,Shape.keep,retained,root]
+  simp only [temp,context,vectors,ite_true,Shape.inputWords,Shape.keep,retained,root]
   omega
 
 def limits (s : Shape) (build : Bool) := if build then s.budget.build else s.budget.query

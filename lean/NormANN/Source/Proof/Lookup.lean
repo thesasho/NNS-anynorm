@@ -88,7 +88,7 @@ theorem lookup_loop (lib : Routines c.p) (h : Input c p S N P q m) (room : 224 �
         unfold oneTree more
         run_cost
       · decide
-      · omega
+      · simp
 
 theorem lookup_run (lib : Routines c.p) (h : Input c p S N P q m) (room : 224 ≤ free)
     {idx : S.Index n} (placed : Asm.Indexed (Codec.raw m) S hw P idx)
@@ -109,6 +109,6 @@ theorem lookup_run (lib : Routines c.p) (h : Input c p S N P q m) (room : 224 �
   · unfold forestWork
     run_cost
   · decide
-  · omega
+  · simp
 
 end NormANN.Source.Query

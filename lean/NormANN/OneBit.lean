@@ -17,7 +17,7 @@ theorem mass_bound {x y : E I} (hx : ‖x‖ ≤ 2) (hy : ‖y‖ ≤ 2) :
   unfold mass sign sigma
   rw [Finset.sum_div,← Finset.sum_sub_distrib]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  simpa [mul_one_div] using (Finset.sum_le_sum (s := Finset.univ)
+  simpa [mul_one_div] using! (Finset.sum_le_sum (s := Finset.univ)
     (fun i _ => coord (M := M) (h i) (h' i)))
 
 theorem bound {a b x y : E I} (ha : ‖a‖ ≤ 2) (hb : ‖b‖ ≤ 2)

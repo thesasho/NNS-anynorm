@@ -5,8 +5,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! Finite uniform averages, with an explicit bridge to the uniform PMF. No
-stream, resampling, or infinite stopping-time model is introduced. -/
+/-! Finite uniform averages, with an explicit bridge to the discrete uniform measure.
+No stream, resampling, or infinite stopping-time model is introduced. -/
 namespace FiniteProbability
 noncomputable section
 open scoped BigOperators Classical
@@ -130,7 +130,7 @@ theorem probability_union_finset (indices : Finset ι) (events : ι → α → P
     have he : ∀ a, (∃ j ∈ insert i indices, events j a) ↔
         events i a ∨ ∃ j ∈ indices, events j a := by intro a; simp
     rw [probability_congr he, Finset.sum_insert hi]
-    exact (probability_union _ _).trans (add_le_add_left ih _)
+    exact (probability_union _ _).trans (add_le_add_right ih _)
 
 /-- A single coordinate of a uniformly sampled finite function is uniform. -/
 theorem mean_apply {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty α]
@@ -154,17 +154,20 @@ theorem probability_ge_le (f : α → ℝ) (hf : ∀ a, 0 ≤ f a) (ht : 0 < thr
   apply (le_div_iff₀ ht).mpr
   simpa [mul_comm] using markov f hf
 
-/-- Cardinality and PMF bridges keep this average on the same finite uniform law. -/
+/-- Cardinality and measure formulas keep this average on the same finite uniform law. -/
 theorem probability_card (event : α → Prop) :
     probability event = (Nat.card {a // event a} : ℝ) / Fintype.card α := by
   classical
   simp [probability, mean, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 theorem probability_pmf [Nonempty α] (event : α → Prop) :
-    probability event = ((PMF.uniformOfFintype α).toOuterMeasure {a | event a}).toReal := by
+    let _ : MeasurableSpace α := ⊤
+    probability event = (MeasureTheory.Measure.uniformOfFinset Finset.univ {a | event a}).toReal := by
   classical
-  rw [probability_card, PMF.toOuterMeasure_uniformOfFintype_apply]
-  simp [ENNReal.toReal_div, Nat.card_eq_fintype_card]
+  intro m
+  let _ : MeasurableSingletonClass α := ⟨fun _ => trivial⟩
+  rw [probability_card, MeasureTheory.Measure.uniformOfFinset_apply]
+  simp [ENNReal.toReal_div, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 end
 end FiniteProbability

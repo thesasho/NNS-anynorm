@@ -49,7 +49,7 @@ private theorem solve_loop (lib : Library c.p) (h : Data c p x y u level m X Y a
   | succ n ih =>
     have := h.arena.fit
     have := h.arena.protect
-    have first : Draws p m draw u (ω 0) := by simpa using tape 0
+    have first : Draws p m draw u (ω 0) := by simpa using! tape 0
     obtain ⟨s₁,k,retry,bd,frame,slopes⟩ := retry_run (free := free-13) lib h (by omega) hz hv first
     have fixed₁ := frame.mono (Q := fixed p d) (by unfold live fixed; omega)
     have guard : test.eval (state p x y level draw d w u (n+1) r s) = .ok true :=

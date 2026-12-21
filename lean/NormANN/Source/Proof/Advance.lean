@@ -66,7 +66,6 @@ theorem advance_run (lib : Library c.p) (h : Input c p x y u m X Y a) (room : 24
       run_pure
       invoke_fn lib.clampFn from_lib lib with_frame 10 using project
       run_write wr eqn rfl
-      run_locals
       exact Run.pure (Eval.binary rfl rfl (word_add _ _) rfl)
     all_goals decide
   obtain ⟨t,b,run,vec⟩ := steps step

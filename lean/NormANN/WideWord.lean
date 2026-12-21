@@ -31,7 +31,7 @@ theorem sign_correct (hw : 2 ≤ w) {x : Num} {m : ℤ} (hs : Small m x)
     (fit : 4*m < ((2^w:ℕ):ℤ)) :
     signTest (word w w) (encode w x) ↔ 0 ≤ value (radix w) x := by
   have hm := (abs_nonneg _).trans (hs 0)
-  have hr : 2 ≤ radix w := by simpa using pow_le_pow_right₀ (by norm_num : (1:ℤ) ≤ 2) (show 1 ≤ w/2 by omega)
+  have hr : 2 ≤ radix w := by simpa using! pow_le_pow_right₀ (by norm_num : (1:ℤ) ≤ 2) (show 1 ≤ w/2 by omega)
   have he (i : Fin 5) : (encode w x i).toInt = x i := port_value (by linarith [hs i])
   have c {z : Word w} {a : ℤ} (i : Fin 5) (h : z.toInt = a ∧ |a| ≤ 2*m) :
       (carry (word w w) z (encode w x i)).toInt = a / radix w + x i ∧

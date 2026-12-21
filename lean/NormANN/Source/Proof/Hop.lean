@@ -78,7 +78,7 @@ theorem near_run (lib : Library c.p) (h : Input c p S N P q m) (room : 204 ≤ f
   obtain ⟨t,b,run,frame,eq⟩ := Solver.check_stored (free := free-12) lib.solver h.toProblem
     (by omega) h.params h.query (h.row i) h.inBox (h.legal i) (by decide : 5 ≤ 5)
   have check := run.release
-  have ans : b = true ↔ S.answers (P i) q := by simpa only [Setup.answers,Nat.cast_ofNat] using eq
+  have ans : b = true ↔ S.answers (P i) q := by simpa only [Setup.answers,Nat.cast_ofNat] using! eq
   let tmp : Temp w := ![some (word w k),some (word w i.val),some (word w (a+1)),
       some (word w (4*d*i.val)),r 4,r 5,r 6,some (flag w b),r 8]
   refine ⟨t,tmp,?_,frame⟩
@@ -86,7 +86,7 @@ theorem near_run (lib : Library c.p) (h : Input c p S N P q m) (room : 204 ≤ f
   have ne := tag_ne (i := k) (j := 0) hw (by omega) (by omega) (by omega)
   have cut := tag_ne (i := k) (j := 3) hw (by omega) (by omega) (by omega)
   by_cases hit : S.answers (P i) q
-  · rw [if_pos hit]
+  · rw [ite_eq_left hit]
     apply Run.weaken
     · read_node h bound_by hi tag_is tag id_is id nonzero_by ne
       apply Run.branchFalse
@@ -101,7 +101,7 @@ theorem near_run (lib : Library c.p) (h : Input c p S N P q m) (room : 204 ≤ f
     · unfold hopWork
       run_cost
     all_goals decide
-  rw [if_neg hit]
+  rw [ite_eq_right hit]
   by_cases leaf : k = 1
   all_goals
     apply Run.weaken
@@ -115,13 +115,13 @@ theorem near_run (lib : Library c.p) (h : Input c p S N P q m) (room : 204 ≤ f
           rw [flag_true hw,Bool.eq_false_iff.mpr (mt ans.mp hit)]
         exact Run.pure .skip
       first
-      | rw [if_pos leaf]
+      | rw [ite_eq_left leaf]
         run_stop
         apply Run.branchTrue
         · change Except.ok (word w k == word w 1) = _
           simp [leaf]
         exact Run.pure (.ret rfl)
-      | rw [if_neg leaf]
+      | rw [ite_eq_right leaf]
         apply Run.seq
         · apply Run.branchFalse
           · exact congrArg Except.ok (tag_ne (i := k) (j := 1) hw (by omega) (by omega) leaf)

@@ -111,7 +111,7 @@ theorem Linked.unmarked (h : Linked p pc fail image) (hi : id < pc) : isPort ima
 
 theorem Linked.marked (h : Linked p pc fail image) : isPort image (p.mark pc) := by
   have hb := (h.body p.external).2.2
-  simp only [bodyCode,if_true] at hb
+  simp only [bodyCode,ite_true] at hb
   have ht : image.code[p.mark pc]? = some .halt := hb.suffix 3 _ rfl
   simp [isPort,h.ports,ht]
 

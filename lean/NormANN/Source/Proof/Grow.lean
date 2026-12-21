@@ -44,7 +44,7 @@ theorem grow_run (lib : Trees c.p) (h : Queued c p S N P m X a src dst j next) (
       · exact leaf_run lib h room hw hx (by assumption) _
       rename_i hl
       have size : 2 ≤ X.card := by omega
-      have first : BlockAt c S j (tape 0) := by simpa only [Fin.val_zero,mul_zero,add_zero] using hd 0
+      have first : BlockAt c S j (tape 0) := by simpa only [Fin.val_zero,mul_zero,add_zero] using! hd 0
       obtain ⟨s,k,sample,f,ok⟩ := sample_run (free := free-17-19) lib.sampling h.toTask
         (by omega) hx first
       have task := h.toTask.after f
@@ -83,7 +83,7 @@ theorem grow_run (lib : Trees c.p) (h : Queued c p S N P m X a src dst j next) (
             exact Run.pure (.ret rfl)
           · run_cost
           · decide
-          · omega
+          · simp
         have cost : nodeWork d S.k X.card+1000+40 ≤ growWork d S.k X.card (depth+1) :=
           (node_price ..).trans (Nat.mul_le_mul_right _ (by nlinarith))
         exact ⟨v,(Progress.one lib h.toTask room step).weaken cost,
@@ -114,7 +114,7 @@ theorem grow_run (lib : Trees c.p) (h : Queued c p S N P m X a src dst j next) (
             exact Run.pure (.ret rfl)
           · run_cost
           · decide
-          · omega
+          · simp
         have writes := frame.trans g
         have children := combine (sub := fun b => S.grow P depth (S.child P X r b)
             (fun i => tape i.succ))
@@ -124,6 +124,6 @@ theorem grow_run (lib : Trees c.p) (h : Queued c p S N P m X a src dst j next) (
         exact (Built.prepend children (Progress.one lib h.toTask room step) writes).weaken
           (grow_price d S.k depth size hc)
     · rename_i hx
-      exact empty_run lib h room hw (by simpa using hx) _
+      exact empty_run lib h room hw (by simpa using! hx) _
 
 end NormANN.Source.Build

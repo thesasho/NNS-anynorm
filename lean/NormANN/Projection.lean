@@ -25,11 +25,11 @@ theorem clamp_eq (h : Cap w u) {x b : ℤ} (hx : Mag u 48 x) (hb : Mag u 48 b) (
     omega
   unfold clamp
   by_cases ha : b ≤ x
-  · rw [if_pos (a.mpr ha),min_eq_left ha,max_eq_right (by omega)]
-  rw [if_neg (mt a.mp ha),min_eq_right (by omega)]
+  · rw [ite_eq_left (a.mpr ha),min_eq_left ha,max_eq_right (by omega)]
+  rw [ite_eq_right (mt a.mp ha),min_eq_right (by omega)]
   by_cases hc : -b ≤ x
-  · rw [if_pos (c.mpr hc),max_eq_right hc]
-  rw [if_neg (mt c.mp hc),max_eq_left (by omega),BitVec.ofInt_neg]
+  · rw [ite_eq_left (c.mpr hc),max_eq_right hc]
+  rw [ite_eq_right (mt c.mp hc),max_eq_left (by omega),BitVec.ofInt_neg]
 
 theorem small_32 (h : Cap w u) : Mag u 2 32 := by
   unfold Mag; norm_num
@@ -43,7 +43,7 @@ theorem box_U (h : Cap w u) {z : Tuple d} (hz : Box 2 (lift (U u) z)) (i : Fin d
     Mag u 17 (z i) := by
   have hh := hz i
   have h1 : 0 < U u := by have := Wpos u; unfold U; positivity
-  simp only [lift,vec,PiLp.smul_apply,PiLp.toLp_apply,smul_eq_mul,inv_mul_eq_div,abs_div,
+  simp only [lift,vec,PiLp.smul_apply,smul_eq_mul,inv_mul_eq_div,abs_div,
     abs_of_pos (by positivity : 0 < (U u:ℝ)),div_le_iff₀ (by positivity : 0 < (U u:ℝ))] at hh
   have ht : |z i| ≤ 2*U u := by exact_mod_cast hh
   exact ht.trans ((le_abs_self _).trans (bounds_U h))
@@ -70,7 +70,7 @@ theorem advance_eq (hx : ∀ i, Rep u 34 (x i) (v.1 i)) (hd : Rep u 40 den v.2)
     {z : Tuple d} (hz : Box 2 (lift (U u) z)) (ω : (config u).Block d) :
     advance (word w w) u (objective (word w w) u l a x den) (bits w z) ω =
       (IntMap.step u (cost u l a v) z ω).map (bits w) := by
-  rw [advance,IntMap.step,first_map (h.attempt_eq hx hd hz)]
+  erw [advance,IntMap.step,first_map (h.attempt_eq hx hd hz)]
   cases he : firstSome (tryStep u (cost u l a v) z) (20*u) ω with
   | none => rfl
   | some g =>

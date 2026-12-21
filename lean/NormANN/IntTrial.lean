@@ -72,7 +72,7 @@ theorem trial_eq {u : ℕ} {K : Vec d → ℝ} {f : Tuple d → ℤ}
   dsimp only
   rw [shift_eq]
   by_cases h : ∀ i, ahead f y i - back f y i ≤ 12
-  · rw [if_pos (ha.mpr h),if_pos h,Option.map_some,hg]
-  · rw [if_neg (mt ha.mp h),if_neg h,Option.map_none]
+  · rw [ite_eq_left (ha.mpr h),ite_eq_left h,Option.map_some,hg]
+  · rw [ite_eq_right (mt ha.mp h),ite_eq_right h,Option.map_none]
 
 end NormANN.IntMap

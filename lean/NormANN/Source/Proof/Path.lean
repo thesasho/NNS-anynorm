@@ -42,9 +42,9 @@ theorem loop_run (lib : Library c.p) (h : Input c p S N P q m) (room : 204 ≤ f
       refine ⟨t,1,finish ?_,frame⟩
       rw [Setup.search]
       split <;> rename_i hit
-      · rw [if_pos hit] at run
+      · rw [ite_eq_left hit] at run
         exact run
-      · rw [if_neg hit,if_pos rfl] at run
+      · rw [ite_eq_right hit,ite_eq_left rfl] at run
         exact run
   | fork size rule sub ih =>
     have follow (b : Bool) {j k : Nat} {s : DataMemory w} {tmp : Temp w}
@@ -72,10 +72,10 @@ theorem loop_run (lib : Library c.p) (h : Input c p S N P q m) (room : 204 ≤ f
         obtain ⟨t,_,run,frame⟩ := near_run lib h room hi i id (.inr rfl) tag r
         rw [Setup.search,Setup.route]
         by_cases hit : S.answers (P i) q
-        · rw [if_pos hit] at run ⊢
+        · rw [ite_eq_left hit] at run ⊢
           exact ⟨t,1,finish run,frame⟩
-        · rw [if_neg hit] at run ⊢
-          rw [if_neg (by decide : ¬(2:Nat) = 1)] at run
+        · rw [ite_eq_right hit] at run ⊢
+          rw [ite_eq_right (by decide : ¬(2:Nat) = 1)] at run
           exact follow false child run frame
     | cut i coins =>
       cases placed with
@@ -83,9 +83,9 @@ theorem loop_run (lib : Library c.p) (h : Input c p S N P q m) (room : 204 ≤ f
         obtain ⟨t,tmp,k,run,frame⟩ := cut_run lib h room hi i id tag ptr seed r
         rw [Setup.search,Setup.route]
         cases dir : S.paint (P i) coins q
-        · rw [dir,if_neg (by decide : ¬false = true)] at run
+        · rw [dir,ite_eq_right (by decide : ¬false = true)] at run
           exact follow false lc run frame
-        · rw [dir,if_pos rfl] at run
+        · rw [dir,ite_eq_left rfl] at run
           exact follow true rc run frame
 
 theorem path_run (lib : Library c.p) (h : Input c p S N P q m) (room : 204 ≤ free)
@@ -108,6 +108,6 @@ theorem path_run (lib : Library c.p) (h : Input c p S N P q m) (room : 204 ≤ f
     unfold pathWork
     run_cost
   · decide
-  · omega
+  · simp
 
 end NormANN.Source.Query

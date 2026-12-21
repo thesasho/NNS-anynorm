@@ -15,7 +15,7 @@ noncomputable def standardFor (buildProgram queryProgram : Program) {n d B : ℕ
   hd := hd
   hk := by
     have h : (1:ℝ) < 2/ε := (lt_div_iff₀ he).mpr (by linarith)
-    have h' : (1:ℕ) < ⌈2/ε⌉₊ := Nat.lt_ceil.mpr (by simpa using h)
+    have h' : (1:ℕ) < ⌈2/ε⌉₊ := Nat.lt_ceil.mpr (by simpa using! h)
     omega
   hB := hB
   bw := le_max_left ..

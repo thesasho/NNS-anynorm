@@ -35,9 +35,11 @@ theorem J_min (s : ℝ) (v : Vec d) : ∃ x, ∀ y, N.J s v x ≤ N.J s v y := b
   have hn := N.nonneg v
   have hz : (0 : Vec d) ∈ Metric.closedBall 0 (N v + 1) :=
     Metric.mem_closedBall_self (by linarith)
-  have hc : Continuous (N.J s v) :=
-    (N.continuous.comp (continuous_const.sub (continuous_const.smul continuous_id))).add
-      ((continuous_id.norm.pow 2).div_const 2)
+  have hc : Continuous (N.J s v) := by
+    unfold J
+    apply Continuous.add
+    · exact N.continuous.comp (show Continuous (fun u : Vec d => v - s • u) by fun_prop)
+    · fun_prop
   obtain ⟨x,_,hx⟩ := (isCompact_closedBall _ _).exists_isMinOn ⟨_,hz⟩ hc.continuousOn
   refine ⟨x,fun y => ?_⟩
   by_cases hy : y ∈ Metric.closedBall 0 (N v + 1)

@@ -41,7 +41,7 @@ private theorem loop_run (lib : Library c.p) (h : Data c p x y u level m X Y a N
     have := h.arena.fit
     have := h.arena.protect
     have first : Objective.Trial c p x y u draw m X Y a (bits w z) (ω 0) :=
-      ⟨h.toInput,hv,by simpa using draws 0⟩
+      ⟨h.toInput,hv,by simpa using! draws 0⟩
     obtain ⟨s,run,frame,slopes,_⟩ := attempt_correct (free := free-25) lib.objective first
       (by omega) h.domain h.num h.denom hz
     have guard : test.eval (state p x y level draw d w u (n+1) r) = .ok true :=

@@ -37,14 +37,14 @@ theorem implements_primitive {op : Primitive} {locals' : Locals w} {event : Opti
   intro base savedFP returnPC s hf hfree hret hc
   obtain ⟨t,trace,hs,hpc,hf',hproj,hpol⟩ := primitive_steps he hsep hf hc
   refine ⟨t,trace,⟨hs,⟨hpc,hf'⟩,hproj,?_,primitive_stackBound hf hc (by omega)⟩⟩
-  simpa only [Primitive.length he,Nat.add_zero] using hpol
+  simpa only [Primitive.length he,Nat.add_zero] using! hpol
 
 theorem implements_return {x : Atom} {v : Word w} (hx : x.eval locals = .ok v) :
     Implements code rho frames entries exhausted stack free (.ret x) locals mem (.returned v) mem []
       ((atom result x).length+epilogue.length) 0 := by
   intro base savedFP returnPC s hf hfree hret hc
   obtain ⟨t,trace,hs,hpc,hfp,hsp,hv,hl,hm,hproj,hpol⟩ := return_steps hx hf hret hc
-  exact ⟨t,trace,⟨hs,⟨hpc,hfp,hsp,hv,hl,hm⟩,hproj,by simpa only [Nat.add_zero] using hpol,return_stackBound hf hc (by omega)⟩⟩
+  exact ⟨t,trace,⟨hs,⟨hpc,hfp,hsp,hv,hl,hm⟩,hproj,by simpa only [Nat.add_zero] using! hpol,return_stackBound hf hc (by omega)⟩⟩
 
 /-- A false loop test takes the explicit loop-exit jump. -/
 theorem implements_whileFalse {c : Condition} (htest : c.eval locals = .ok false) :
@@ -58,23 +58,23 @@ theorem implements_whileFalse {c : Condition} (htest : c.eval locals = .ok false
   have hcond : CodeAt code s.pc (test ++ [.branch c.comparison (.reg left) (.reg right) bodyPC]) := by
     have hh := hc.prefix.prefix
     have hh' : CodeAt code s.pc ((test ++ [.branch c.comparison (.reg left) (.reg right) bodyPC]) ++
-      [.jump (bodyPC+size a+1)]) := by simpa only [List.append_assoc] using hh
+      [.jump (bodyPC+size a+1)]) := by simpa only [List.append_assoc] using! hh
     exact hh'.prefix
   obtain ⟨t,trace,hs,hpc,hf₁,hproj,hpol⟩ := condition_steps htest hf hcond
   have hjump : CodeAt code t.pc [.jump (bodyPC+size a+1)] := by
     rw [hpc]
     have hh := hc.prefix.prefix
     have hh' : CodeAt code s.pc ((test ++ [.branch c.comparison (.reg left) (.reg right) bodyPC]) ++
-      [.jump (bodyPC+size a+1)]) := by simpa only [List.append_assoc] using hh
-    simpa only [conditionCost,test,List.length_append,List.length_singleton,Nat.add_assoc] using hh'.suffix
+      [.jump (bodyPC+size a+1)]) := by simpa only [List.append_assoc] using! hh
+    simpa only [conditionCost,test,List.length_append,List.length_singleton,Nat.add_assoc] using! hh'.suffix
   refine ⟨{t with pc := bodyPC+size a+1},trace,⟨?_,⟨?_,hf₁.pc _⟩,hproj,?_,?_⟩⟩
-  · simpa [TargetRun,Nat.add_assoc] using hs.trans (.cons (jump_step hjump) (.refl _))
+  · simpa [TargetRun,Nat.add_assoc] using! hs.trans (.cons (jump_step hjump) (.refl _))
   · simp only [size,bodyPC,test,List.length_append]; omega
-  · simpa only [Nat.add_zero] using hpol
+  · simpa only [Nat.add_zero] using! hpol
   · have hh := StackBound.trans hs
       (condition_stackBound (top := base+2+locals.length+0) hcond hs (hf.sp_le (by omega)) (hf₁.sp_le (by omega)))
       (StackBound.single (jump_step hjump) (hf₁.sp_le (by omega)) (hf₁.sp_le (by omega)))
-    simpa only [Nat.add_assoc] using hh
+    simpa only [Nat.add_assoc] using! hh
 
 /-- Final-address loop layout: a test, an exit jump, one body, and one back edge. -/
 theorem while_parts {c : Condition} {pc : Nat}
@@ -93,10 +93,10 @@ theorem while_parts {c : Condition} {pc : Nat}
   have hpre : CodeAt code pc ((test ++
       [.branch c.comparison (.reg left) (.reg right) (pc+conditionCost c+2)]) ++
         [.jump (pc+conditionCost c+2+size a+1)]) := by
-    simpa only [List.append_assoc] using hc.prefix.prefix
+    simpa only [List.append_assoc] using! hc.prefix.prefix
   refine ⟨hpre.prefix,?_,?_⟩
-  · simpa only [List.length_append,List.length_cons,List.length_nil,he,Nat.add_assoc] using hc.prefix.suffix
-  · simpa only [List.length_append,List.length_cons,List.length_nil,he,lower_length,Nat.zero_add,Nat.reduceAdd,Nat.add_assoc] using hc.suffix
+  · simpa only [List.length_append,List.length_cons,List.length_nil,he,Nat.add_assoc] using! hc.prefix.suffix
+  · simpa only [List.length_append,List.length_cons,List.length_nil,he,lower_length,Nat.zero_add,Nat.reduceAdd,Nat.add_assoc] using! hc.suffix
 
 variable {dst callee : Nat} {args : List Atom}
 
@@ -112,6 +112,6 @@ theorem call_parts {pc : Nat}
   refine ⟨hc.prefix,?_⟩
   have hlen : (callSetup (frames callee) (entries callee) exhausted args).length =
       (arguments 0 args).length+6 := by simp [callSetup,guardCode,installCode]
-  simpa only [hlen,Nat.add_assoc] using hc.suffix
+  simpa only [hlen,Nat.add_assoc] using! hc.suffix
 
 end RamLang.Compiler

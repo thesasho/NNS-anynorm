@@ -79,7 +79,6 @@ theorem copy_run (h : Builder c p S N P m) {x y len : Nat}
         run_math (word_add _ _)
         run_random rand
         run_write wr eqn rfl
-        run_locals
         exact Run.pure (Eval.binary rfl rfl (word_add _ _) rfl)
       all_goals decide
     · intro j hj

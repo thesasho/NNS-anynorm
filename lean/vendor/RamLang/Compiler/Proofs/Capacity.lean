@@ -69,7 +69,7 @@ theorem guard_exhausted {current bound : Nat}
     WordRam.TerminatesIn p rho s 4
       ((afterGuard frame exhausted s).put status (word w 2)) [] := by
   have hpc := guard_decision hsp hl horder hbound hframe (exhausted := exhausted)
-  simp only [if_pos hshort] at hpc
+  simp only [ite_eq_left hshort] at hpc
   have ht : WordRam.TerminatesIn p rho (afterGuard frame exhausted s) 2
       ((afterGuard frame exhausted s).put status (word w 2)) [] :=
     error_terminates (by rw [hpc]; exact herr)

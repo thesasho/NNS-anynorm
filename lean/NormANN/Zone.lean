@@ -32,7 +32,7 @@ theorem cap_children (d k : ℕ) (h : x+y ≤ s) (hx : x < s) (hy : y < s) (hs :
     stride d k + capacity d k x + capacity d k y ≤ capacity d k s := by
   have hq : 1+quota x+quota y ≤ quota s := by
     unfold quota; split_ifs <;> omega
-  simpa only [mul_add,mul_one] using Nat.mul_le_mul_left (stride d k) hq
+  simpa only [mul_add,mul_one] using! Nat.mul_le_mul_left (stride d k) hq
 
 structure Zone (n d k a src dst sz : ℕ) : Prop where
   lo : 4*d*n ≤ a

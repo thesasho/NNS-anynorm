@@ -64,7 +64,6 @@ theorem buffer_run (lib : Library c.p) (h : Trial c p x y u draw m X Y a v j)
         run_math (word_add _ _)
         invoke_fn lib.objectiveWord from_lib lib with_frame 26 using compute
         run_write wr eqn rfl
-        run_locals
         exact Run.pure (Eval.binary rfl rfl (word_add _ _) rfl)
       · change 258+(7+(7+(7+(54+wordWork u+(5+6))))) ≤ _
         omega
@@ -77,6 +76,6 @@ theorem buffer_run (lib : Library c.p) (h : Trial c p x y u draw m X Y a v j)
         rw [update_other _ _ _ _ ((word_eq_iff_of_lt (by omega) (by omega)).not.mpr (by omega)),
           preserve _ (by omega) (by unfold tempLive; omega),hs.2 k lt]
   obtain ⟨t,r,run,frame,get⟩ := steps step
-  exact ⟨t,r,by simpa only [Nat.zero_mul] using run,fun i => get i i.isLt,frame⟩
+  exact ⟨t,r,by simpa only [Nat.zero_mul] using! run,fun i => get i i.isLt,frame⟩
 
 end NormANN.Source.Objective

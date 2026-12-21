@@ -111,7 +111,7 @@ theorem call_setup {args : List Atom} {values : List (Word w)} {f : Function}
   let t₁ := afterGuard f.frameSize exhausted s
   let t₂ := afterHeader t₁
   have hbound : stack.base+stack.size < modulus w := hf.stackFits
-  have hframe : f.frameSize < modulus w := by dsimp [current,top] at *; omega
+  have hframe : f.frameSize < modulus w := by omega
   have hcurrent : current < modulus w := by have := hf.frameFits; exact this
   have hpc₁ : t₁.pc = s.pc+2 := by
     rw [guard_decision hf.stackPointer hf.stackLimit hf.frameUpper hbound hframe]
@@ -176,7 +176,7 @@ theorem call_setup {args : List Atom} {values : List (Word w)} {f : Function}
     apply prologue_frame hf.stackFits (by have := hf.baseLower; dsimp [current]; omega)
       (by rw [hslots]; simpa [Function.frameSize,current,Nat.add_assoc] using hspace) hfp₄
       (by rw [hslots]; simpa [Function.frameSize,top,Nat.add_assoc] using hsp₄) hlimit₄ _ hsaved₄ hlink₄ h₃.applicationMemory
-    exact FrameLocals.parameters (by simpa [current] using harray) _
+    exact FrameLocals.parameters (by simpa [current] using! harray) _
   have hfinalMem : t₅.mem = update t₃.mem (word w (current+1))
       (word w (s.pc+(arguments 0 args).length+6)) := by
     rw [afterSave_mem (by decide),hfp₄,word_add,hlink₄]

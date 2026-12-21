@@ -77,7 +77,8 @@ private theorem loop_run (lib : Library c.p) (h : Trial c p x y u draw m X Y a v
         exact Run.pure (Eval.binary rfl rfl (word_add _ _) rfl)
       · simp only [Compiler.primitive,Compiler.spill,Compiler.arguments,Compiler.atom,
           List.length_append,List.length_nil,List.length_cons]
-        omega
+        simp only [Nat.reduceAdd, Nat.add_zero, Nat.zero_add]
+        linarith only [Nat.zero_le (evalWork d u)]
       all_goals decide
     · exact (hs.1.trans (keep.mono restrict)).store (by unfold addr; omega)
         (by unfold live addr; omega)
@@ -125,7 +126,8 @@ theorem attempt_run (lib : Library c.p) (h : Trial c p x y u draw m X Y a v j)
     exact Run.seq run (Run.pure (.ret rfl))
   · simp only [Compiler.primitive,Compiler.spill,Compiler.arguments,Compiler.atom,Compiler.epilogue,
       List.length_append,List.length_nil,List.length_cons,attemptWork]
-    omega
+    simp only [Nat.reduceAdd, Nat.add_zero, Nat.zero_add]
+    linarith only [Nat.zero_le (evalWork d u), Nat.zero_le d]
   · decide
   · omega
 
