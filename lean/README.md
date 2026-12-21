@@ -47,10 +47,6 @@ The two compiled program definitions must also be free of `Classical.choice`.
   stack reservations and [norm port](NormANN/Source/BuildQuery.lean#L51), with the
   programs proved correct in [`Source.uniform`](NormANN/Source/Correctness.lean#L20).
 
-The formalization derives from `ann` at `d461177`. The [vendored code](vendor)
-is a trimmed subset of the word RAM, RamLang and finite probability libraries
-from `verifiable_algorithms` at `8001c32` adapted to the [norm port and entry adapters](NormANN/Source/Compiler).
-
 ## Assumptions
 
 Let $n,d,B$ be positive integers, $0<\varepsilon<1$, $k=\lceil 2/\varepsilon\rceil$
