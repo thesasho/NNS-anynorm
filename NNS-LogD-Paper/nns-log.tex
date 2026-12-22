@@ -285,8 +285,7 @@ a \(1\)-Lipschitz map \(f:X^{1/2}\to\ell_2^d\) satisfying
 The map has a \(\poly(d)\)-bit description and can be evaluated to
 error \(2^{-b}\) in \(\poly(d,b)\) time, assuming the data diameter is
 at least \(2^{-\poly(d)}\). The construction takes \(n^2\poly(d)\)
-time, or \(n\poly(d)\) time with the variant in
-Appendix~\ref{sec:fastmap}.
+time.%, or \(n\poly(d)\) time with the variant inAppendix~\ref{sec:fastmap}.
 \end{theorem}
 
 Theorem~\ref{thm:two} is a computatinally efficient variant of Naor's
@@ -499,10 +498,11 @@ and minimize over \(y\) to derive the second assertion.
 \end{proof}
 
 \subsection{A Discrete Proximal Map Construction}\label{sec:prox}
-We next give a version that can be computed from norm values alone.
+We next give a discrete version of the construction, which is more
+amenable to implementation as an efficient algorithm. 
 For each time \(t\), take one implicit Euler step of length \(t\)
 starting at \(v\). The endpoint \(w\) solves
-\(v-w\in t\partial\nrm{w}\). This is the optimality condition
+\(v-w\in t\partial\nrm{w}\). Notice that this is the optimality condition
 for the minimum in Lemma~\ref{lem:flow}. With the notation of
 Parikh and Boyd~\cite[Sections~1.1 and 3.1]{PB14}, \(M_t=M_{t\nrm{\cdot}}\) is the
 Moreau envelope~\cite{Moreau65}, and
@@ -587,52 +587,87 @@ We have \(\eu{G_t(v)}\le\sqrt t\), and for all \(u,v,y\),
 \end{align}
 \end{lemma}
 \begin{proof}
-The objective in~\eqref{eq:scaled} is \(1\)-strongly convex, giving
-\eqref{eq:sc}. Shortening a vector of length \(s>\sqrt t\) to
-length \(\sqrt t\) increases the norm term by at most
-\(\sqrt t(s-\sqrt t)\), and saves strictly more in the quadratic
-term. This proves the length bound. For a fixed \(y\), the change in the
-objective from \(u\) to \(v\) is at most \(\nrm{u-v}\), proving
-\eqref{eq:envelope} by minimization. Apply~\eqref{eq:sc} at \(v\) with
-trial point \(G_t(u)\), then at \(u\) with trial point \(G_t(v)\).
-Adding the two inequalities and using the fixed-\(y\) bound twice
-gives~\eqref{eq:holder}.
+  The objective function $\Psi_{t,v}$ in~\eqref{eq:scaled} is
+  \(1\)-strongly convex because $\frac12 \nrm{\cdot}_2^2$ is, and this implies
+  \eqref{eq:sc}.
+
+  To prove the bound on $\nrm{G_t(v)}$, recall that $y$ is a minimizer
+  of $\Psi_{t,v}$ if and only if 
+  \[
+    0 \in \partial \Psi_{t,v}(y)= y -\sqrt{t} \partial \|v-\sqrt{t}y\|.
+  \]
+  (This follows easily from the subgradient inequality.) Pick a $p \in
+  \partial \|v-\sqrt{t}y\|$ such that $y - \sqrt{t}p = 0$. Then,
+  \[
+    0 = \ip{y}{y-\sqrt{t}p} = \|y\|_2^2 - \sqrt{t} \ip{y}{p} \ge
+    \|y\|_2^2 - \sqrt{t}\nrm{y} \ge \|y\|_2^2 - \sqrt{t}\|y\|_2.
+  \]
+  Rearranging gives $\eu{y} \le \sqrt{t}$.
+
+  To prove \eqref{eq:holder} and \eqref{eq:envelope}, notice that for
+  any fixed $y$, by the triangle inequality,
+  \begin{equation}
+    \label{eq:fixed-y}
+     |\Psi_{t,u}(y) - \Psi_{t,v}(y)| \le \|u-v\|. 
+  \end{equation}
+  Minimizing over $y$ gives \eqref{eq:envelope}. Applying
+  \eqref{eq:sc} twice (once with $v$ and $y = G_t(u)$ and once with
+  $u$ and $y = G_t(v)$), and adding the inequalities gives
+  \[
+    \|G_t(u) - G_t(v)\|_2^2 \le
+    (\Psi_{t,v}(G_t(u)) - M_t(u))
+    +     (\Psi_{t,u}(G_t(v)) - M_t(v)).
+  \]
+  By \eqref{eq:fixed-y} both terms on the right are bounded by
+  $\|u-v\|$, giving~\eqref{eq:holder}.
 \end{proof}
 
 
 \subsection{The Sphere Map}\label{sec:sphproof}
 Take \(t_j=4^j\) for \(0\le j\le J\), where \(J\) is the least index
-with \(t_J\ge4d\), and put \(L=J+1=O(\log(2d))\).
+with \(t_J\ge4d\). Clearly we have $J=O(\log d)$.
 Let \(W_t(v)\) denote either
-\(u_v(t)\) or \(\prox_{t\nrm{\cdot}}(v)\). Form
+\(u_v(t)\) or \(\prox_{t\nrm{\cdot}}(v)\). Define
 \begin{equation}\label{eq:F}
  F(v)=\left(\frac{v-W_{t_j}(v)}{\sqrt{t_j}}\right)_{j=0}^J
-       \in\ell_2^{dL}.
+       \in\ell_2^{d(J+1)}.
 \end{equation}
 For the algorithm we use the proximal version. In either case
-\(\eu{F(v)-F(w)}^2\le4L \nrm{v-w}\). We claim that
+\(\eu{F(v)-F(w)}^2\le4(J+1) \nrm{v-w}\). We claim that
 \begin{equation}\label{eq:energy}
- \eu{F(v)}^2\ge 3/8\qquad(v\in S_X).
+ \eu{F(v)}^2\ge 3/8\qquad(\forall v\in S_X).
 \end{equation}
 Indeed \(\nrm{W_t(v)}\le M_t(v)\), by Lemma~\ref{lem:flow} or the
-definition of the proximal operator. Use \(W_t(v)\) as a trial point
-for the envelope at time \(t/4\) to get
+definition of the proximal operator. We can then plug in $y = W_t(v)$
+into the normalization defining $M_{t/4}(v)$, and get
 \[
- M_{t/4}(v)-M_t(v)\le 2\eu{v-W_t(v)}^2/t .
+ M_{t/4}(v)-M_t(v)\le \frac{2\eu{v-W_t(v)}^2}{t}.
 \]
-Summing makes the left side telescope. At the fine endpoint,
-\(\nrm{y}\ge \nrm{v}-\eu{v-y}\) gives \(M_t(v)\ge \nrm{v}-t/2\).
-At the coarse endpoint use the trial point zero. For \(v\in S_X\),
-we have \(\eu v^2\le d\) by~\eqref{eq:position}, so
+We can now sum these inequalities over $t = t_j$, $0 \le j \le J$, and
+the left hand side telescopes to
 \[
- 2\eu{F(v)}^2\ge M_{1/4}(v)-M_{t_J}(v)
- \ge 7/8-\eu v^2/(2t_J)\ge3/4 .
+  M_{1/4}(v) - M_{t_J}(v) \le 2\|F(v)\|_2^2.  
 \]
-This proves~\eqref{eq:energy}. For the proximal version one can also
-read the upper bound directly from the energies. With the same trial
-point at time \(4t\),
-\(M_t(v)-M_{4t}(v)\ge(3/8)\eu{G_t(v)}^2\).
-Thus \(\eu{F(v)}^2\le(8/3)\nrm{v}\).
+Since
+\(\nrm{y}\ge \nrm{v}-\eu{v-y}\), we have
+\[
+  M_{1/4}(v)\ge \nrm{v} + \eu{v-y}(2\eu{v-y} - 1) \ge \nrm{v} - \frac18.
+\]
+For $t_J$ we can plug in $y = 0$ into the minimization and get
+$M_{t_J}(v) \le \eu{v}^2/(2t_J)$. Since, for \(v\in S_X\),
+we have \(\eu v^2\le d\) by~\eqref{eq:position}, we get 
+\[
+  %2\eu{F(v)}^2\ge
+  M_{1/4}(v)-M_{t_J}(v)
+ \ge 7/8-\frac{\eu v^2}{2t_J}\ge3/4 .
+\]
+This proves~\eqref{eq:energy}.
+
+For the proximal version one can also get an upper bound on
+$\|F(v)\|_2$ in a similar way. Plug in $y = W_t(v)$
+into the normalization defining $M_{4t}(v)$,
+to get \(M_t(v)-M_{4t}(v)\ge(3/8)\eu{G_t(v)}^2\).
+Then a similar argument to the above gives \(\eu{F(v)}^2\le(8/3)\nrm{v}\).
 
 Let \(\Pi\) be Euclidean projection onto the closed unit ball, and set
 \begin{equation}\label{eq:phi}
@@ -641,11 +676,11 @@ Let \(\Pi\) be Euclidean projection onto the closed unit ball, and set
 This odd map is defined everywhere, has length at most one, and has
 length exactly one on \(S_X\). Since projection is nonexpanding,
 \begin{equation}\label{eq:modulus}
- \eu{\Phi(v)-\Phi(w)}\le4\sqrt L\,\nrm{v-w}^{1/2}.
+ \eu{\Phi(v)-\Phi(w)}\le4\sqrt{J+1}\,\nrm{v-w}^{1/2}.
 \end{equation}
 Taking \(\varphi=\Phi|_{S_X}\) proves the geometric assertion of
-Theorem~\ref{thm:sphere}. The extension to the ball will allow us to
-cut by a hyperplane even when a query coincides with the center \(z\).
+Theorem~\ref{thm:sphere}. Having the map defined on the entire ball
+will be helpful in our data structure.
 
 \begin{samepage}
   \paragraph{Connection with real interpolation.}
@@ -686,9 +721,11 @@ For \(v\in S_X\), these intervals together contribute
 On \(S_X\), the bound \(\sum_j\eu{G_{t_j}(v)}^2\lesssim1\) is
 van Handel's interpolation estimate~\cite[Lemma~5.9]{vH18b} with
 \(\alpha=1\) and the dyadic scales reversed.
-We retain the error vectors as coordinates. Testing \(\pi_s(v)\) at
-\(2s\) gives \(M_{t/4}(v)-M_t(v)\le\tfrac32\eu{G_t(v)}^2\),
-yielding the lower bound~\eqref{eq:energy} for the proximal map.\par
+We retain the vectors $G_{t_j}(v)$ as blocks of coordinates in our map
+$F$. %Testing \(\pi_s(v)\) at\(2s\) gives
+     %\(M_{t/4}(v)-M_t(v)\le\tfrac32\eu{G_t(v)}^2\),yielding the lower
+     %bound~\eqref{eq:energy} for the proximal map.
+\par
 \end{samepage}
 
 \paragraph{Why use oddness?}
@@ -718,7 +755,7 @@ We adapt the radial extension argument
 in~\cite[proof of Lemma~22]{KNT21} to the bounded maps \(G_{t_j}\).
 Let \(a=\nrm{v}\ge b=\nrm{w}>0\) and \(\delta=\nrm{v-w}\).
 The triangle inequality gives
-\(b \nrm{v/a-w/b}\le2\delta\). Testing zero in~\eqref{eq:scaled} gives
+\(b \nrm{v/a-w/b}\le2\delta\). Plugging $y = 0$ in~\eqref{eq:sc} gives
 \(\eu{G_t(x)}\le\sqrt2\) on \(\nrm{x}=1\). By~\eqref{eq:holder},
 \[
  \eu{h_j(v)-h_j(w)}
@@ -735,14 +772,15 @@ Let \(\mu=\pairs\nrm{x-y}\). Applying Lemma~\ref{lem:center} to each \(h_j\) giv
  \E_z\sum_{j=0}^J\E_{x,y}\eu{h_j(x-z)-h_j(y-z)}^2
  \ge\E_{x,z}\sum_{j=0}^J\eu{h_j(x-z)}^2\ge3\mu/8 .
 \end{equation}
-Consequently there are \(z\in P\) and \(j\) with mean squared
-separation at least \(3\mu/(8L)\). Even \(\mu/(8L)\) suffices.
+Consequently there are \(z\in P\) and \(j\) with average squared
+distance at least \(3\mu/(8(J+1))\). Even \(\mu/(8(J+1))\) suffices.
 Return \(f(x)=h_j(x-z)/4\). This proves~\eqref{eq:john} with target
 dimension exactly \(d\). For a singleton take the zero map.
-For fixed \(z,j\) the score is twice the empirical variance, so an
-exhaustive search needs \(O(n^2L)\) block evaluations.
-Appendix~\ref{sec:fastmap} gives a second selection method using moving
-centers. Neither selection procedure is needed at nodes of a search tree.
+
+An
+exhaustive search gives an algorithm with \(O(n^2J)\) block evaluations.
+%Appendix~\ref{sec:fastmap} gives a computationally more efficient
+%construction using moving centers.
 
 \section{Balanced Partitions and Near Neighbor Search}\label{sec:nns}
 
@@ -813,9 +851,9 @@ All choices can be made by enumerating centers and pairs in exact arithmetic.
 
 Thus the generic theorem gives \(O(D(1+\log D)/\varepsilon)\) in
 \(\dm\). For \(D=O(\sqrt{\log(2d)})\), squaring this factor gives approximation
-\[
- O\!\left(\frac{\log(2d)\log^2(2+\log d)}{\varepsilon^2}\right)
-\]
+\(
+ O\!\left({\log(2d)\log^2(2+\log d)}/{\varepsilon^2}\right)
+\)
 in the original norm.  Using Lemma~10 and the proof of Lemma~16
 of~\cite{KNT21} with the weak average distortion estimate gives
 \(O(D/\varepsilon)\) in \(\dm\), or \(O(D^2/\varepsilon^2)\) in the norm.
@@ -1405,170 +1443,171 @@ in Section~\ref{sec:model}. The space bound is \(n^{1+\varepsilon}\poly(d)\)
 bits. Together with the distance guarantee, this proves
 Theorem~\ref{thm:nns}.
 
-\appendix
-\section{The Average Embedding in Linear Time for Fixed Dimension}
-\label{sec:fastmap}
-
-We prove the \(n\poly(d)\) construction time in Theorem~\ref{thm:two}.
-Moving the center by the mean displacement at each scale lets us bound
-the decrease of the Moreau envelope by the \emph{variance} of that displacement.
-
-\subsection{Centering and scaling the data}
-Suppose \(n\ge2\). Let \(x,y\) be independent uniform points of \(P\)
-and \(i\) a uniform index in \(\{1,\ldots,n\}\). Put \(D_P=\pairs\nrm{x-y}\)
-and take \(\tau=\mu_0/128\) from~\eqref{eq:scale}. Thus \(\tau\le D_P/128\).
-Compute a dyadic approximation \(a\) to the mean \(\bar x=\av x_i\)
-with \(\nrm{a-\bar x}\le\tau\). To do this, approximate the input
-coordinates and the final mean on a common grid, with total error
-in coordinate \(j\) at most \(\tau/(d b_{e_j})\), using the estimates
-from Lemma~\ref{lem:basis}. Each sum uses only \(O(\log(2n))\)
-additional bits. Compute positive dyadic numbers
-\[
- \nrm{x_i-a}\le b_i\le\nrm{x_i-a}+2\tau,\qquad R=\av b_i .
-\]
-The triangle inequality gives \(D_P\le 2R\), and convexity gives
-\(R\le\av\nrm{x_i-\bar x}+3\tau\le D_P+3\tau\le2D_P\).
-
-Apply Lemma~\ref{lem:basis} to the vectors \(x_i-a\) with the
-upper bounds \(b_i\). In the resulting coordinates
-\(\nrm v\le\eu v\) for all \(v\) and
-\(\eu{x_i-a}\le2d\sqrt d\,b_i\). Put
-\(z(x)=(x-a)/R\) and \(z_i=z(x_i)\). Thus
-\begin{equation}\label{eq:appnorm}
- \av\eu{z_i}\le K=4d^2,\qquad
- \tfrac12\le\pairs\nrm{z(x)-z(y)}=D_P/R\le2 .
-\end{equation}
-For a map \(g\), write \(\bar g=\av g(z_i)\) and
-\[
- \vmap(g)=\pairs\eu{g(z(x))-g(z(y))}^2=2\av\eu{g(z_i)-\bar g}^2 .
-\]
-
-\subsection{Choosing the centers}
-Let \(\lambda_j=4^j/4\), and let \(m\) be the least index with
-\(\lambda_m\ge8K^2\). Start with \(c_m=0\). For \(j=m,m-1,\ldots,1\),
-form the map \(g_j\) and update the center by
-\begin{equation}\label{eq:update}
- g_j(u)=G_{\lambda_j}(u-c_j),\qquad
- Y_i=g_j(z_i),\qquad \bar Y=\av Y_i,\qquad
- c_{j-1}=c_j+\sqrt{\lambda_j}\,\bar Y.
-\end{equation}
-
-
-\begin{lemma}\label{lem:telescoping}
-Let \(A_j=\av\env{\lambda_j}(z_i-c_j)\). Then
-\begin{equation}\label{eq:tel}
- A_0-A_m\le\tfrac34\sum_{j=1}^m\vmap(g_j).
-\end{equation}
-\end{lemma}
-\begin{proof}
-At the finer scale \(\lambda_{j-1}=\lambda_j/4\), use
-\(2(Y_i-\bar Y)\) as the trial point in~\eqref{eq:scaled}. The argument
-of the norm stays exactly the same, since
-\[
- z_i-c_{j-1}-2\sqrt{\lambda_{j-1}}(Y_i-\bar Y)
- =z_i-c_j-\sqrt{\lambda_j}Y_i.
-\]
-Only the quadratic term changes. Consequently
-\begin{align*}
- A_{j-1}-A_j
- &\le 2\av\eu{Y_i-\bar Y}^2-\tfrac12\av\eu{Y_i}^2\\
- &=\tfrac32\av\eu{Y_i-\bar Y}^2-\tfrac12\eu{\bar Y}^2
- \le\tfrac34\vmap(g_j).
-\end{align*}
-Summing over \(j\) proves the claim.
-\end{proof}
-
-\paragraph{The endpoints.}
-As in Section~\ref{sec:sphproof}, \(\env{\lambda}(v)\ge\nrm v-\lambda/2\).
-The triangle inequality at \(c_0\) gives
-\begin{equation}\label{eq:fine}
- A_0\ge\tfrac12\pairs \nrm{z(x)-z(y)}-\lambda_0/2\ge\tfrac18.
-\end{equation}
-
-At the coarsest scale, \(\env{\lambda_m}(u)\le\eu u^2/(2\lambda_m)\).
-We control only the first moment of \(\eu{z_i}\), so use one more map
-\(g_0(u)=\sqrt{\env{\lambda_m}(u)}\,e_1\).
-By~\eqref{eq:envelope}, \(\eu{g_0(u)-g_0(v)}^2\le \nrm{u-v}\).
-Since \(c_m=0\), the variance identity and~\eqref{eq:appnorm} give
-\begin{equation}\label{eq:coarse}
- A_m=\av\eu{g_0(z_i)}^2=\tfrac12\vmap(g_0)+\eu{\av g_0(z_i)}^2
- \le\tfrac12\vmap(g_0)+\frac{K^2}{2\lambda_m}
- \le\tfrac12\vmap(g_0)+\tfrac1{16}.
-\end{equation}
-Thus \(g_0\) has large variance whenever \(A_m\) is large. Combining~\eqref{eq:tel}, \eqref{eq:fine}, and~\eqref{eq:coarse} yields
-\[
- \tfrac12\vmap(g_0)+\tfrac34\sum_{j=1}^m\vmap(g_j)\ge\tfrac1{16}.
-\]
-Thus \(\max_g\vmap(g)\ge1/(16M)\) over the \(M=m+1=O(\log(2d))\)
-candidates. Choose any \(g\) with \(\vmap(g)\ge1/(64M)\) and return
-\begin{equation}\label{eq:output}
- f(x)=\sqrt{R/2}\,g(z(x)).
-\end{equation}
-By~\eqref{eq:holder} and the bound for \(g_0\),
-\(\eu{f(x)-f(y)}^2\le R \nrm{z(x)-z(y)}=\nrm{x-y}\).
-The mean squared separation is at least \(R/(128M)\ge D_P/(256M)\).
-This proves~\eqref{eq:john} with target dimension \(d\).
-
-\subsection{Implementation}
-Use Section~\ref{sec:genbits} for all proximal maps. To compute \(g_0\)
-to error \(u\), minimize and evaluate the same objective to total
-error \(u^2/4\), clip at zero and take the square root to error \(u/2\).
-
-\paragraph{Rounding center updates.}
-Put \(\delta=1/(128M)\). In~\eqref{eq:update} compute each \(Y_i\)
-to Euclidean error \(\delta/(2\sqrt{\lambda_j})\), including rounding
-to a common dyadic grid. Round the new center to error \(\delta/2\).
-Thus the update differs from the prescribed one at the \emph{current}
-center by at most \(\delta\). The bound~\eqref{eq:envelope} implies
-\[
- A_{j-1}-A_j\le\tfrac34\vmap(g_j)+\delta
-\]
-for the maps at the actual stored centers. There is no need to approximate
-the sequence of exact centers. Also
-\(\eu{c_j}\le\sum_{i=1}^m(\lambda_i+\delta)=O(K^2)\).
-
-\paragraph{Selecting and evaluating the map.}
-The total loss in~\eqref{eq:tel} is at most \(m\delta\le1/128\).
-Hence the best candidate has \(\vmap\ge1/(32M)\). Evaluate each
-candidate on the data to Euclidean error \(\eta=1/(128M)\).
-By the triangle inequality in \(L_2(P\times P)\), this changes
-\(\sqrt{\vmap(g)}\) by at most \(2\eta\).
-For the maximizer of the computed statistic, the true root mean square
-is at least \(1/\sqrt{32M}-4\eta\ge1/(8\sqrt M)\), as required
-in~\eqref{eq:output}. Compute each statistic by summing coordinates
-and squared lengths on a common dyadic grid. In total this takes
-\(O(nM)\) minimizations and \(n\poly(d)\) time.
-
-Store \(a,R,B\), the candidate index and any needed center.
-Evaluation requires a single minimization. Since \(R,1/R\le 2^{\poly(d)}\),
-\(b+\poly(d)\) bits suffice before scaling to achieve error \(2^{-b}\).
-
-\paragraph{Optional exact outputs on a finite query universe.}
-Suppose a finite
-query universe \(\mathcal U\supseteq P\) has a known lower bound
-\(\rho\ge2^{-\poly(d)}\) on nonzero norm distances. The singleton
-case is immediate. Fix a deterministic dyadic approximation \(\wh f(q)\)
-of~\eqref{eq:output} of error at most \(\eta\le\sqrt{\rho}/(128\sqrt M)\)
-on canonically encoded inputs. Define on all of \(X\)
-\[
- f_{\mathcal U}(x)=\frac12\left(f(x)+\sum_{q\in\mathcal U}
- \pos{1-3\nrm{x-q}/\rho}\big(\wh f(q)-f(q)\big)\right).
-\]
-At most one summand is nonzero at any point. For \(s=\nrm{x-y}\)
-the difference between the two correction sums has length at most
-\(\min\{2\eta,6\eta s/\rho\}\le\sqrt{12}\eta\sqrt{s/\rho}\le\sqrt s\).
-Thus \(f_{\mathcal U}\) is \(1\)-Lipschitz on \(X^{1/2}\). On \(P\)
-the root mean squared separation of \(\wh f\) decreases by at most
-\(2\eta\) from at least \(\sqrt{D_P}/(16\sqrt M)\), and \(D_P\ge\rho/2\).
-Hence~\eqref{eq:john} still holds up to a constant. Return \(\wh f(q)/2\) exactly without enumerating \(\mathcal U\).
-
-
 \clearpage
 \phantomsection
 \addcontentsline{toc}{section}{References}
 \small\raggedright
 \bibliographystyle{alpha}
 \bibliography{nns}
+
+% \appendix
+% \section{The Average Embedding in Linear Time for Fixed Dimension}
+% \label{sec:fastmap}
+
+% We prove the \(n\poly(d)\) construction time in Theorem~\ref{thm:two}.
+% Moving the center by the mean displacement at each scale lets us bound
+% the decrease of the Moreau envelope by the \emph{variance} of that displacement.
+
+% \subsection{Centering and scaling the data}
+% Suppose \(n\ge2\). Let \(x,y\) be independent uniform points of \(P\)
+% and \(i\) a uniform index in \(\{1,\ldots,n\}\). Put \(D_P=\pairs\nrm{x-y}\)
+% and take \(\tau=\mu_0/128\) from~\eqref{eq:scale}. Thus \(\tau\le D_P/128\).
+% Compute a dyadic approximation \(a\) to the mean \(\bar x=\av x_i\)
+% with \(\nrm{a-\bar x}\le\tau\). To do this, approximate the input
+% coordinates and the final mean on a common grid, with total error
+% in coordinate \(j\) at most \(\tau/(d b_{e_j})\), using the estimates
+% from Lemma~\ref{lem:basis}. Each sum uses only \(O(\log(2n))\)
+% additional bits. Compute positive dyadic numbers
+% \[
+%  \nrm{x_i-a}\le b_i\le\nrm{x_i-a}+2\tau,\qquad R=\av b_i .
+% \]
+% The triangle inequality gives \(D_P\le 2R\), and convexity gives
+% \(R\le\av\nrm{x_i-\bar x}+3\tau\le D_P+3\tau\le2D_P\).
+
+% Apply Lemma~\ref{lem:basis} to the vectors \(x_i-a\) with the
+% upper bounds \(b_i\). In the resulting coordinates
+% \(\nrm v\le\eu v\) for all \(v\) and
+% \(\eu{x_i-a}\le2d\sqrt d\,b_i\). Put
+% \(z(x)=(x-a)/R\) and \(z_i=z(x_i)\). Thus
+% \begin{equation}\label{eq:appnorm}
+%  \av\eu{z_i}\le K=4d^2,\qquad
+%  \tfrac12\le\pairs\nrm{z(x)-z(y)}=D_P/R\le2 .
+% \end{equation}
+% For a map \(g\), write \(\bar g=\av g(z_i)\) and
+% \[
+%  \vmap(g)=\pairs\eu{g(z(x))-g(z(y))}^2=2\av\eu{g(z_i)-\bar g}^2 .
+% \]
+
+% \subsection{Choosing the centers}
+% Let \(\lambda_j=4^j/4\), and let \(m\) be the least index with
+% \(\lambda_m\ge8K^2\). Start with \(c_m=0\). For \(j=m,m-1,\ldots,1\),
+% form the map \(g_j\) and update the center by
+% \begin{equation}\label{eq:update}
+%  g_j(u)=G_{\lambda_j}(u-c_j),\qquad
+%  Y_i=g_j(z_i),\qquad \bar Y=\av Y_i,\qquad
+%  c_{j-1}=c_j+\sqrt{\lambda_j}\,\bar Y.
+% \end{equation}
+
+
+% \begin{lemma}\label{lem:telescoping}
+% Let \(A_j=\av\env{\lambda_j}(z_i-c_j)\). Then
+% \begin{equation}\label{eq:tel}
+%  A_0-A_m\le\tfrac34\sum_{j=1}^m\vmap(g_j).
+% \end{equation}
+% \end{lemma}
+% \begin{proof}
+% At the finer scale \(\lambda_{j-1}=\lambda_j/4\), use
+% \(2(Y_i-\bar Y)\) as the trial point in~\eqref{eq:scaled}. The argument
+% of the norm stays exactly the same, since
+% \[
+%  z_i-c_{j-1}-2\sqrt{\lambda_{j-1}}(Y_i-\bar Y)
+%  =z_i-c_j-\sqrt{\lambda_j}Y_i.
+% \]
+% Only the quadratic term changes. Consequently
+% \begin{align*}
+%  A_{j-1}-A_j
+%  &\le 2\av\eu{Y_i-\bar Y}^2-\tfrac12\av\eu{Y_i}^2\\
+%  &=\tfrac32\av\eu{Y_i-\bar Y}^2-\tfrac12\eu{\bar Y}^2
+%  \le\tfrac34\vmap(g_j).
+% \end{align*}
+% Summing over \(j\) proves the claim.
+% \end{proof}
+
+% \paragraph{The endpoints.}
+% As in Section~\ref{sec:sphproof}, \(\env{\lambda}(v)\ge\nrm v-\lambda/2\).
+% The triangle inequality at \(c_0\) gives
+% \begin{equation}\label{eq:fine}
+%  A_0\ge\tfrac12\pairs \nrm{z(x)-z(y)}-\lambda_0/2\ge\tfrac18.
+% \end{equation}
+
+% At the coarsest scale, \(\env{\lambda_m}(u)\le\eu u^2/(2\lambda_m)\).
+% We control only the first moment of \(\eu{z_i}\), so use one more map
+% \(g_0(u)=\sqrt{\env{\lambda_m}(u)}\,e_1\).
+% By~\eqref{eq:envelope}, \(\eu{g_0(u)-g_0(v)}^2\le \nrm{u-v}\).
+% Since \(c_m=0\), the variance identity and~\eqref{eq:appnorm} give
+% \begin{equation}\label{eq:coarse}
+%  A_m=\av\eu{g_0(z_i)}^2=\tfrac12\vmap(g_0)+\eu{\av g_0(z_i)}^2
+%  \le\tfrac12\vmap(g_0)+\frac{K^2}{2\lambda_m}
+%  \le\tfrac12\vmap(g_0)+\tfrac1{16}.
+% \end{equation}
+% Thus \(g_0\) has large variance whenever \(A_m\) is large. Combining~\eqref{eq:tel}, \eqref{eq:fine}, and~\eqref{eq:coarse} yields
+% \[
+%  \tfrac12\vmap(g_0)+\tfrac34\sum_{j=1}^m\vmap(g_j)\ge\tfrac1{16}.
+% \]
+% Thus \(\max_g\vmap(g)\ge1/(16M)\) over the \(M=m+1=O(\log(2d))\)
+% candidates. Choose any \(g\) with \(\vmap(g)\ge1/(64M)\) and return
+% \begin{equation}\label{eq:output}
+%  f(x)=\sqrt{R/2}\,g(z(x)).
+% \end{equation}
+% By~\eqref{eq:holder} and the bound for \(g_0\),
+% \(\eu{f(x)-f(y)}^2\le R \nrm{z(x)-z(y)}=\nrm{x-y}\).
+% The mean squared separation is at least \(R/(128M)\ge D_P/(256M)\).
+% This proves~\eqref{eq:john} with target dimension \(d\).
+
+% \subsection{Implementation}
+% Use Section~\ref{sec:genbits} for all proximal maps. To compute \(g_0\)
+% to error \(u\), minimize and evaluate the same objective to total
+% error \(u^2/4\), clip at zero and take the square root to error \(u/2\).
+
+% \paragraph{Rounding center updates.}
+% Put \(\delta=1/(128M)\). In~\eqref{eq:update} compute each \(Y_i\)
+% to Euclidean error \(\delta/(2\sqrt{\lambda_j})\), including rounding
+% to a common dyadic grid. Round the new center to error \(\delta/2\).
+% Thus the update differs from the prescribed one at the \emph{current}
+% center by at most \(\delta\). The bound~\eqref{eq:envelope} implies
+% \[
+%  A_{j-1}-A_j\le\tfrac34\vmap(g_j)+\delta
+% \]
+% for the maps at the actual stored centers. There is no need to approximate
+% the sequence of exact centers. Also
+% \(\eu{c_j}\le\sum_{i=1}^m(\lambda_i+\delta)=O(K^2)\).
+
+% \paragraph{Selecting and evaluating the map.}
+% The total loss in~\eqref{eq:tel} is at most \(m\delta\le1/128\).
+% Hence the best candidate has \(\vmap\ge1/(32M)\). Evaluate each
+% candidate on the data to Euclidean error \(\eta=1/(128M)\).
+% By the triangle inequality in \(L_2(P\times P)\), this changes
+% \(\sqrt{\vmap(g)}\) by at most \(2\eta\).
+% For the maximizer of the computed statistic, the true root mean square
+% is at least \(1/\sqrt{32M}-4\eta\ge1/(8\sqrt M)\), as required
+% in~\eqref{eq:output}. Compute each statistic by summing coordinates
+% and squared lengths on a common dyadic grid. In total this takes
+% \(O(nM)\) minimizations and \(n\poly(d)\) time.
+
+% Store \(a,R,B\), the candidate index and any needed center.
+% Evaluation requires a single minimization. Since \(R,1/R\le 2^{\poly(d)}\),
+% \(b+\poly(d)\) bits suffice before scaling to achieve error \(2^{-b}\).
+
+% \paragraph{Optional exact outputs on a finite query universe.}
+% Suppose a finite
+% query universe \(\mathcal U\supseteq P\) has a known lower bound
+% \(\rho\ge2^{-\poly(d)}\) on nonzero norm distances. The singleton
+% case is immediate. Fix a deterministic dyadic approximation \(\wh f(q)\)
+% of~\eqref{eq:output} of error at most \(\eta\le\sqrt{\rho}/(128\sqrt M)\)
+% on canonically encoded inputs. Define on all of \(X\)
+% \[
+%  f_{\mathcal U}(x)=\frac12\left(f(x)+\sum_{q\in\mathcal U}
+%  \pos{1-3\nrm{x-q}/\rho}\big(\wh f(q)-f(q)\big)\right).
+% \]
+% At most one summand is nonzero at any point. For \(s=\nrm{x-y}\)
+% the difference between the two correction sums has length at most
+% \(\min\{2\eta,6\eta s/\rho\}\le\sqrt{12}\eta\sqrt{s/\rho}\le\sqrt s\).
+% Thus \(f_{\mathcal U}\) is \(1\)-Lipschitz on \(X^{1/2}\). On \(P\)
+% the root mean squared separation of \(\wh f\) decreases by at most
+% \(2\eta\) from at least \(\sqrt{D_P}/(16\sqrt M)\), and \(D_P\ge\rho/2\).
+% Hence~\eqref{eq:john} still holds up to a constant. Return \(\wh f(q)/2\) exactly without enumerating \(\mathcal U\).
+
+
 \end{document}
 
 %%% Local Variables:
