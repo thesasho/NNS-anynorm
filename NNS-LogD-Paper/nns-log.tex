@@ -111,7 +111,7 @@ with \(\dm(x^*,q)\le r\) for some \(x^*\in P\), the data structure returns,
 with probability at least \(2/3\), a point \(x\in P\) with \(\dm(x,q)\le cr\).
 \end{definition}
 
-\subsection{Near neighbor search}
+\subsection{Near Neighbor Search}
 
 The following theorem is our main result. We assume polynomial-bit
 inputs and polynomial-time norm evaluation to requested
@@ -171,7 +171,9 @@ normed spaces. This approach had a precendent in data structures for
 $\ell_p$~\cite{NR06,BG15,spectral}. Our results also rely on constructing a similar map.
 However, whereas prior work generally required the homeomorphisms to
 have a continuous inverse, with quantitative bounds on its modulus of
-continuity, we only require the map to be odd.
+continuity, we only require the map to be odd. Below, and elsewhere in
+the paper, $S_X$ is the unit sphere of the normed space $X = (\R^d, \|\cdot\|)$, i.e. the
+set $\{x: \|x\| = 1\}$.
 
 \begin{theorem}[Odd sphere map]\label{thm:sphere}
 For every \(d\)-dimensional normed space \(X\) there is an odd map
@@ -329,7 +331,7 @@ The expander Poincar\'e inequality bounds the mean squared image distance by
 \(O(L^2)\). Applying~\eqref{eq:def} with \(q=2\) gives
 \(D=\Omega(\sqrt{\log d})\).
 
-\subsection{From odd maps to balanced search trees}
+\subsection{From Odd Maps to NNS}
 
 Kush, Nikolov, and Tang~\cite{KNT21}, and, independently, Andoni and
 Cheikhi~\cite{AC21}, showed how to construct efficient NNS data
@@ -356,8 +358,9 @@ inside.
 
 Section~\ref{sec:general} constructs the sphere map and the average
 distortion embedding.
-Section~\ref{sec:nns} describes the NNS data structure, and compares them with
-the reduction in~\cite{KNT21}. We first use exact arithmetic and rounded coordinates.
+Section~\ref{sec:nns} describes the NNS data structure and compares it with
+the reduction in~\cite{KNT21}. In both sections we assume John position
+and use exact arithmetic.
 Sections~\ref{sec:model} and~\ref{sec:computing} give the change of
 coordinates, finite-precision algorithms, and worst-case running times.
 
@@ -378,9 +381,14 @@ mostly written by GPT 6.3 Astra, steered by the authors, with some human
 editing. The authors assume responsibility for the correctness of the
 results.
 
-\section{Odd Maps for General Norms}\label{sec:general}
+\section{The Odd H\"older Map Construction}\label{sec:general}
+Throughout this section and Section~\ref{sec:nns}, we work in John position.
+That is, we choose coordinates in which the ellipsoid of maximum volume
+contained in the unit ball of \(X\) is the Euclidean unit ball.
+We write \(\nrm{\cdot}\) for the given norm in these coordinates and
+\(\eu{\cdot}\) for the Euclidean norm.
 
-\subsection{How a random center gives separation}\label{sec:center}
+\subsection{How a Random Center Gives Separation}\label{sec:center}
 We use the following elementary fact both to construct the embedding
 and to partition the data. All expectations and probabilities over a set
 use independent uniform samples, with replacement.
@@ -416,34 +424,22 @@ for which the fraction of pairs at image distance at least \(2t/3\) is
 at least \(\tfrac13\Pr_{x,y}[\nrm{x-y}\ge t^2]\). The centers may differ.
 The algorithm can sample a center and test the resulting partition directly.
 
-\subsection{Sampling the gradient flow of a norm}
-Choose coordinates in which
+\subsection{The Gradient Flow Construction}
+Since we assumed that $X$ is in John position, by John's theorem~\cite{J48}, we have
 \begin{equation}\label{eq:position}
- \nrm v\le\eu v\quad(v\in\R^d),\qquad
- \eu v\le K\nrm v\quad\text{for the directions specified below}.
+ \nrm v\le\eu v\le\sqrt d\,\nrm v\qquad(v\in\R^d).
 \end{equation}
-John's theorem~\cite{J48} gives these inequalities for every vector
-with \(K=\sqrt d\) by taking the ellipsoid of maximum volume in the
-unit ball to be the Euclidean unit ball. The algorithms will only need
-the second inequality on a finite list, where Section~\ref{sec:rounding}
-obtains it with \(K=\poly(d)\) using norm values. We always write
-\(\nrm{\cdot}\) for the given norm in the current coordinates and
-\(\eu{\cdot}\) for the Euclidean norm in those coordinates.
-We will map the directions
-\[
- \mathcal U_K=\{v:\nrm{v}=1,\ \eu v\le K\}
-\]
-to the Euclidean unit sphere, with control on the whole space.
+We will map the unit sphere $S_X$ of $X$ to the Euclidean unit sphere.
 
-Think of the norm as an energy and let \(u_v(t)\) flow downhill from \(v\)
-using the Euclidean inner product. The energy can have corners, so we
+Think of the norm $\|\cdot\|$ as an energy and let \(u_v(t)\) flow downhill from \(v\)
+using the Euclidean inner product. The norm may not be everywhere differentiable, so we
 use its convex subdifferential
 \[
- \partial\nrm{\cdot}(x)=\{p:\nrm{y}\ge \nrm{x}+\ip p{y-x}\text{ for every }y\}.
+ \partial\nrm{x}=\{p:\nrm{y}\ge \nrm{x}+\ip p{y-x}\text{ for every }y\}.
 \]
 The subgradient flow is the solution of
 \begin{equation}\label{eq:flow}
- u_v(0)=v,\qquad -\dot u_v(t)=p_v(t)\in\partial\nrm{\cdot}(u_v(t))
+ u_v(0)=v,\qquad -\dot u_v(t)=p_v(t)\in\partial\nrm{(u_v(t))}
  \quad\text{for almost every }t>0 .
 \end{equation}
 By the theorem of Br\'ezis~\cite[Theorem~3.2]{Brezis73}, see also
@@ -452,19 +448,19 @@ zero and locally absolutely continuous at positive times, and
 \[
  \frac{d}{dt}\nrm{u_v(t)}=-\eu{p_v(t)}^2 \quad\text{a.e.}
 \]
-Here the norm is finite, convex, and continuous. Each subgradient \(p\)
-satisfies \(|\ip p h|\le \nrm{h}\le\eu h\), by the triangle inequality.
-Thus the speed is bounded by one and we can integrate from time zero.
-Uniqueness and symmetry give \(u_{-v}(t)=-u_v(t)\).
+Each subgradient \(p \in \partial\nrm{x}\) satisfies
+\(|\ip p h|\le \nrm{h}\le\eu h\), by the triangle inequality. Thus the
+speed at which $\nrm{u_v(t)}$ decreases is bounded by one.  Uniqueness
+and symmetry give \(u_{-v}(t)=-u_v(t)\).
 
 We sample the \emph{displacement} from the starting point, with the
-normalization suggested by the energy identity. Put
+normalization chosen to satisfy a H\"older continuity bound. Put
 \[
  D_t(v)=v-u_v(t),\qquad Q_t(v)=D_t(v)/\sqrt t .
 \]
 For example, if the norm is Euclidean and \(\nrm{v}=1\), then
 \(u_v(t)=(1-t)_+v\) and \(\eu{Q_t(v)}=\min\{\sqrt t,1/\sqrt t\}\).
-For a general norm the useful time can depend on the direction.
+% For a general norm the useful time can depend on the direction.
 
 \begin{lemma}\label{lem:flow}
 For \(t>0\), \(\eu{Q_t(v)-Q_t(w)}^2\le4\nrm{v-w}\). Moreover,
@@ -474,28 +470,39 @@ For \(t>0\), \(\eu{Q_t(v)-Q_t(w)}^2\le4\nrm{v-w}\). Moreover,
 \]
 \end{lemma}
 \begin{proof}
-The subdifferential is monotone, as follows by adding the two
-subgradient inequalities. Thus almost everywhere
+The subdifferential satisfies the following monotonicity property,
+which is easily proved by adding the subgradient inequalities at $x$
+and $y$: for all $x$ and $y$ in $\R^d$, and all $p \in
+\partial\nrm{x}$ and all $q \in \partial\nrm{y}$, we have
+\[
+  \ip{x-y}{p-q} \ge 0.
+\]
+Thus, almost everywhere
 \begin{align*}
  \tfrac12\frac{d}{dt}\eu{D_t(v)-D_t(w)}^2
  &=\ip{v-w-(u_v(t)-u_w(t))}{p_v(t)-p_w(t)}\\
  &\le\ip{v-w}{p_v(t)-p_w(t)}\le2\nrm{v-w}.
 \end{align*}
-Integrating proves the first assertion. For a fixed \(y\), the
-subgradient inequality also gives
+Integrating proves the first assertion.
+
+The subdifferential also satisfies that for any $x \in \R^d$ and $p
+\in \partial\nrm{x}$, $\ip{x}{p} = \|x\|$. We can see this from the
+subgradient inequality with $y = 0$ and $y = 2x$. 
+For any fixed \(y\), we then have
 \[
- \tfrac12\frac{d}{dt}\eu{u_v(t)-y}^2
+  \tfrac12\frac{d}{dt}\eu{u_v(t)-y}^2
+  = \ip{y - u_v(t)}{p_v(t)}
  \le \nrm{y}-\nrm{u_v(t)}.
 \]
 Integrate, use that \(\nrm{u_v(s)}\ge \nrm{u_v(t)}\) for \(s\le t\),
-and minimize over \(y\).
+and minimize over \(y\) to derive the second assertion. 
 \end{proof}
 
-\subsection{One proximal step at each time}\label{sec:prox}
+\subsection{A Discrete Proximal Map Construction}\label{sec:prox}
 We next give a version that can be computed from norm values alone.
 For each time \(t\), take one implicit Euler step of length \(t\)
 starting at \(v\). The endpoint \(w\) solves
-\(v-w\in t\partial\nrm{\cdot}(w)\). This is the optimality condition
+\(v-w\in t\partial\nrm{w}\). This is the optimality condition
 for the minimum in Lemma~\ref{lem:flow}. With the notation of
 Parikh and Boyd~\cite[Sections~1.1 and 3.1]{PB14}, \(M_t=M_{t\nrm{\cdot}}\) is the
 Moreau envelope~\cite{Moreau65}, and
@@ -554,7 +561,8 @@ and can be computed independently.
   \foreach \dx in {0,2.48}
     \fill ({1.8+\dx},.8) circle[radius=1.9pt];
 \end{tikzpicture}
-\caption{For \(\nrm{x}=\sqrt{x_1^2/9+x_2^2}\) the flow from \(v=(9/5,4/5)\)
+\caption{We illustrate the two constructions for \(\nrm{x}=\sqrt{x_1^2/9+x_2^2}\)
+before the change to John position. The flow from \(v=(9/5,4/5)\)
 crosses the gray level sets orthogonally. Each step from \(v\) to
 \(w_t=\prox_{t\nrm{\cdot}}(v)\) is normal to the level set at \(w_t\).}
 \label{fig:flow-prox}
@@ -592,9 +600,10 @@ gives~\eqref{eq:holder}.
 \end{proof}
 
 
-\subsection{The sphere map}\label{sec:sphproof}
+\subsection{The Sphere Map}\label{sec:sphproof}
 Take \(t_j=4^j\) for \(0\le j\le J\), where \(J\) is the least index
-with \(t_J\ge4K^2\), and put \(L=J+1\). Let \(W_t(v)\) denote either
+with \(t_J\ge4d\), and put \(L=J+1=O(\log(2d))\).
+Let \(W_t(v)\) denote either
 \(u_v(t)\) or \(\prox_{t\nrm{\cdot}}(v)\). Form
 \begin{equation}\label{eq:F}
  F(v)=\left(\frac{v-W_{t_j}(v)}{\sqrt{t_j}}\right)_{j=0}^J
@@ -603,7 +612,7 @@ with \(t_J\ge4K^2\), and put \(L=J+1\). Let \(W_t(v)\) denote either
 For the algorithm we use the proximal version. In either case
 \(\eu{F(v)-F(w)}^2\le4L \nrm{v-w}\). We claim that
 \begin{equation}\label{eq:energy}
- \eu{F(v)}^2\ge 3/8\qquad(v\in\mathcal U_K).
+ \eu{F(v)}^2\ge 3/8\qquad(v\in S_X).
 \end{equation}
 Indeed \(\nrm{W_t(v)}\le M_t(v)\), by Lemma~\ref{lem:flow} or the
 definition of the proximal operator. Use \(W_t(v)\) as a trial point
@@ -613,8 +622,8 @@ for the envelope at time \(t/4\) to get
 \]
 Summing makes the left side telescope. At the fine endpoint,
 \(\nrm{y}\ge \nrm{v}-\eu{v-y}\) gives \(M_t(v)\ge \nrm{v}-t/2\).
-At the coarse endpoint use the trial point zero. Hence for
-\(v\in\mathcal U_K\),
+At the coarse endpoint use the trial point zero. For \(v\in S_X\),
+we have \(\eu v^2\le d\) by~\eqref{eq:position}, so
 \[
  2\eu{F(v)}^2\ge M_{1/4}(v)-M_{t_J}(v)
  \ge 7/8-\eu v^2/(2t_J)\ge3/4 .
@@ -630,12 +639,11 @@ Let \(\Pi\) be Euclidean projection onto the closed unit ball, and set
  \Phi(v)=\Pi(2F(v))=\frac{2F(v)}{\max\{1,2\eu{F(v)}\}}.
 \end{equation}
 This odd map is defined everywhere, has length at most one, and has
-length exactly one on \(\mathcal U_K\). Since projection is nonexpanding,
+length exactly one on \(S_X\). Since projection is nonexpanding,
 \begin{equation}\label{eq:modulus}
  \eu{\Phi(v)-\Phi(w)}\le4\sqrt L\,\nrm{v-w}^{1/2}.
 \end{equation}
-In John position \(\mathcal U_K=S_X\). Taking
-\(\varphi=\Phi|_{S_X}\) proves the geometric assertion of
+Taking \(\varphi=\Phi|_{S_X}\) proves the geometric assertion of
 Theorem~\ref{thm:sphere}. The extension to the ball will allow us to
 cut by a hyperplane even when a query coincides with the center \(z\).
 
@@ -672,7 +680,7 @@ This is the infinite-time limit of the identity obtained by De Giorgi's
 interpolation argument~\cite[Theorem~3.1.4, (3.1.12)]{AGS05}. It explains the geometric
 sampling in~\eqref{eq:F}. The measure
 \(dt/t=d\log t\) gives equal weight to each interval \([t_j/4,t_j]\).
-For \(v\in\mathcal U_K\), these intervals together contribute
+For \(v\in S_X\), these intervals together contribute
 \(M_{1/4}(v)-M_{t_J}(v)\ge3/4\) of the unit norm.
 
 On \(S_X\), the bound \(\sum_j\eu{G_{t_j}(v)}^2\lesssim1\) is
@@ -698,10 +706,9 @@ Summing the squares over the remaining geometric sequence yields
 \(\|x-y\|_\infty=1/2\). Lemma~\ref{lem:center} bypasses the need to
 separate every such pair.
 
-\subsection{Keeping one block for average distortion}\label{sec:oneblock}
+\subsection{The  Average Distortion Embedding}\label{sec:oneblock}
 Use the proximal construction and let \(P\) have at least two points.
-For this proof it suffices that every nonzero data difference \(v\)
-satisfy \(v/\nrm{v}\in\mathcal U_K\). Define the maps
+Define the maps
 \begin{equation}\label{eq:block}
  h_j(v)=\sqrt{\nrm{v}}\,G_{t_j}\big(v/\nrm{v}\big)\quad(v\ne0),
  \qquad h_j(0)=0 .
@@ -719,7 +726,11 @@ The triangle inequality gives
  \le (2+\sqrt2)\sqrt\delta .
 \]
 The zero case follows from the same length bound.
-Let \(\mu=\pairs\nrm{x-y}\). By Lemma~\ref{lem:center} and~\eqref{eq:energy},
+For every nonzero \(v\), we have \(v/\nrm v\in S_X\), so~\eqref{eq:energy} gives
+\[
+ \sum_{j=0}^J\eu{h_j(v)}^2=\nrm v\,\eu{F(v/\nrm v)}^2\ge 3\nrm v/8 .
+\]
+Let \(\mu=\pairs\nrm{x-y}\). Applying Lemma~\ref{lem:center} to each \(h_j\) gives
 \begin{equation}\label{eq:score}
  \E_z\sum_{j=0}^J\E_{x,y}\eu{h_j(x-z)-h_j(y-z)}^2
  \ge\E_{x,z}\sum_{j=0}^J\eu{h_j(x-z)}^2\ge3\mu/8 .
@@ -861,10 +872,8 @@ alternative choice
  B_R(v)=\Phi(C_R(v)),\qquad H=6\sqrt L .
 \end{equation}
 The bound on \(H\) follows from~\eqref{eq:modulus} and the Lipschitz
-bound for \(C_R\). The length conclusion for \(\nrm v\ge R\) requires only that
-\(\eu v\le K\nrm v\). The upper bound~\eqref{eq:close} holds for every
-pair, including directions for which the reverse norm inequality is
-unavailable.
+bound for \(C_R\). If \(\nrm v\ge R\), then \(C_R(v)=v/\nrm v\in S_X\),
+so \(\eu{B_R(v)}=1\).
 
 \subsection{A random affine hyperplane}\label{sec:hyperplane}
 A random translation will give us average squared separation.
@@ -1041,11 +1050,11 @@ one tree costs \(O(n\log(2n)U)\) expected time, uses \(O(nW)\)
 space and takes \(O(\log(2n)U)\) worst-case time to query.
 
 %\subsection{Application to general norms}\label{sec:apply}
-For norms in John position,~\eqref{eq:searchmaps} and~\eqref{eq:params} give
+Combining~\eqref{eq:searchmaps} and~\eqref{eq:params} gives
 \(R/r=O(L/\varepsilon^2)=O(\log(2d)/\varepsilon^2)\). In exact
 coordinates a hash stores a center, \(dL\) signs and a threshold.
-Thus the trees take \(O(n^{1+\varepsilon}d\log(2d))\) words if
-the data are already in John position and a word holds a real number.
+Thus the trees take \(O(n^{1+\varepsilon}d\log(2d))\) words
+when each word holds a real number.
 The change of coordinates and finite precision in
 Sections~\ref{sec:model} and~\ref{sec:computing} preserve the approximation
 factor up to an absolute constant. Including the storage for the
@@ -1053,6 +1062,10 @@ changes of basis, the data structure uses \(n^{1+\varepsilon}\poly(d)\) bits.
 
 
 \section{Norm Access and Choice of Coordinates}\label{sec:model}
+We now drop the assumption that \(X\) is in John position. We show how to
+choose coordinates using only approximate norm values on a finite list
+of vectors.
+
 \subsection{Input model}
 We use the finite encoding convention of~\cite[Section~1.2]{KNT21}
 and specify the precision needed by the algorithms. The coordinates of
@@ -1096,9 +1109,26 @@ The first inequality follows by summing the triangle inequality for
 \(x_1,x,x_2\) over \(x\in P\).
 
 \subsection{Rounding a finite list of directions}\label{sec:rounding}
-We now show how to implement the geometric assumptions
-in~\eqref{eq:position}. We use the same norm throughout. A change of
-basis only changes the coordinate vector supplied to the norm oracle.
+We keep the bound \(\nrm v\le\eu v\) for every \(v\). The reverse
+bound in~\eqref{eq:position} enters the construction only in the
+estimate of \(M_{t_J}\) in the proof of~\eqref{eq:energy}.
+Fix \(K\ge1\) polynomially bounded in \(d\) and take \(J\) least
+with \(t_J=4^J\ge4K^2\) in~\eqref{eq:F}. We still have
+\(L=J+1=O(\log(2d))\). For any nonzero \(v\) with \(\eu v\le K\nrm v\),
+put \(u=v/\nrm v\). Then
+\[
+ M_{t_J}(u)\le\frac{\eu u^2}{2t_J}\le\frac{K^2}{2t_J}\le\frac18.
+\]
+Thus \(\eu{F(u)}^2\ge3/8\) and \(\eu{\Phi(u)}=1\) in each such direction.
+
+Both~\eqref{eq:score} and~\eqref{eq:splitsep} bound averages over the data.
+For the embedding, it suffices that the reverse bound hold for differences
+accounting for a constant fraction of the mean distance. For search,
+suppose the ball test succeeds with probability less than \(1/2\).
+It suffices that \(v=x-z\) satisfy both \(\nrm v>R\) and \(\eu v\le K\nrm v\)
+with constant probability. Oddness and the upper bounds
+in~\eqref{eq:modulus} and~\eqref{eq:close} hold everywhere, so we need
+no reverse bound for differences involving a query.
 
 \begin{lemma}\label{lem:basis}
 Given a list of \(m\) vectors and positive upper bounds \(b_v\ge\nrm v\),
@@ -1140,7 +1170,8 @@ Cramer's rule also bounds the bit length of the inverse.
 For the construction in Section~\ref{sec:oneblock} list all data
 differences and take \(b_v\in[\nrm v,\nrm v+\mu_0/64]\) positive
 and dyadic. If \(\nrm v\ge\mu_0/64\), we have \(b_v\le2\nrm v\),
-so \(\eu v\le4d^2\nrm v\). Use \(K=4d^2\).
+so \(\eu v\le4d^2\nrm v\). Taking \(K=4d^2\) therefore gives
+\(\sum_{j=0}^J\eu{h_j(v)}^2\ge3\nrm v/8\) for these differences.
 The smaller differences contribute at most \(\mu/64\) to the mean.
 Dropping just their contributions on the right of~\eqref{eq:score}
 gives the lower bound \((3/8)(63/64)\mu\ge\mu/3\).
@@ -1157,9 +1188,9 @@ In these coordinates we have
  \nrm v\le\eu v\quad\text{for all }v,\qquad
  \eu{x-a}\le2d\sqrt d\,(\nrm{x-a}+r)\quad(x\in S).
 \]
-Use \(K=8d^2\) to set the number of scales in~\eqref{eq:F}.
-This choice is independent of the sampled points and still gives
-\(L=O(\log(2d))\).
+For search we take \(K=8d^2\). This fixes \(L\),
+and hence \(H\) and \(R\) in~\eqref{eq:searchmaps} and~\eqref{eq:params},
+independently of the sampled points.
 
 Suppose the ball step succeeds with probability less than \(1/2\).
 As in Lemma~\ref{lem:accept}, the probability of
@@ -1174,7 +1205,8 @@ On this event,
  \le 2d\sqrt d\big(\nrm{x-a}+\nrm{z-a}+2r\big)
  \le K\nrm{x-z},
 \]
-since \(\nrm{x-z}>R\ge r\). Thus \(C_R(x-z)\in\mathcal U_K\) and the image has length one.
+since \(\nrm{x-z}>R\ge r\). On this event \(C_R(x-z)=(x-z)/\nrm{x-z}\),
+so the estimate in Section~\ref{sec:rounding} gives \(\eu{B_R(x-z)}=1\).
 
 Conditional on \(a\), our coordinates and our odd map are fixed and
 \(x,y,z\) are still independent and uniform. Apply Lemma~\ref{lem:center}
