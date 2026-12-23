@@ -56,14 +56,14 @@
 We give a randomized data structure for approximate near neighbor search
 in any \(d\)-dimensional normed space with an efficiently computable norm.
 For \(n\) data points and \(0<\varepsilon\le1\), the approximation factor is
-\(O(\log(2d)/\varepsilon^2)\), preprocessing time and space are
+\(O(\log(d)/\varepsilon^2)\), preprocessing time and space are
 \(n^{1+\varepsilon}\poly(d)\), and query time is \(n^\varepsilon\poly(d)\).
 
 The main geometric tool we use is an odd, \(\frac12\)-H\"older map
 from the unit sphere of the norm to a Euclidean unit sphere, with
-H\"older constant \(O(\sqrt{\log(2d)})\). We construct such a map by
+H\"older constant \(O(\sqrt{\log(d)})\). We construct such a map by
 sampling displacements along the Euclidean subgradient flow of the
-norm at \(O(\log(2d))\) times. An efficient implementation of the flow
+norm at \(O(\log(d))\) times. An efficient implementation of the flow
 uses a single proximal step from the initial point at each time
 step. Oddness is used as a weak version of invertibility: an
 elementary argument shows that a lower bound on the norms of images
@@ -177,7 +177,7 @@ set $\{x: \|x\| = 1\}$.
 
 \begin{theorem}[Odd sphere map]\label{thm:sphere}
 For every \(d\)-dimensional normed space \(X\) there is an odd map
-\(\varphi:S_X\to S_{\ell_2^k}\), with \(k=O(d\log(2d))\), such that
+\(\varphi:S_X\to S_{\ell_2^k}\), with \(k=O(d\log(d))\), such that
 \begin{equation}\label{eq:sphere}
  \eu{\varphi(u)-\varphi(v)}\lesssim
  \sqrt{\log(2d)}\,\nrm{u-v}^{1/2}\qquad(u,v\in S_X).
@@ -272,7 +272,7 @@ embedding result.
 % is odd and \(\eu{B(v)}^2=\nrm v\),~\eqref{eq:center-intro} and the
 % Lipschitz estimate in Section~\ref{sec:kush} give an embedding
 % \(x\mapsto B(x-z)\) of \(X^{1/2}\) into \(\ell_2^k\) with quadratic
-% average distortion \(O(\sqrt{\log(2d)})\) for some \(z\in P\).  We can
+% average distortion \(O(\sqrt{\log(d)})\) for some \(z\in P\).  We can
 % also reduce the target dimension.
 
 \begin{theorem}[Constructive average John theorem]\label{thm:two}
@@ -296,7 +296,7 @@ Euclidean space with bi-Lipschitz distortion at most \(\sqrt
 d\). Naor's average John theorem~\cite[Theorem~1]{Naor21} instead
 gives an embedding of the $\frac12$-snowflake $X^{1/2}$ into a Hilbert
 space with quadratic average distortion only
-\(O(\sqrt{\log(2d)})\).\footnote{Naor's theorem is stated for average
+\(O(\sqrt{\log(d)})\).\footnote{Naor's theorem is stated for average
   distortion with respect to a Borel measure, but this more general
   version can be deduced from the restriction to uniform measures on a
   finite set of points.}  Naor's proof uses complex interpolation, and
@@ -311,7 +311,7 @@ constructive proof of his average John theorem. Theorem~\ref{thm:two}
 gives one for finite data sets and solves Problem~2 of~\cite{KNT21} in
 the model of Section~\ref{sec:model}.
 %The map in Theorem~\ref{thm:sphere} is obtained by normalizing a
-%concatenation of \(O(\log(2d))\) vectors in \(\R^d\). Applying
+%concatenation of \(O(\log(d))\) vectors in \(\R^d\). Applying
 %\eqref{eq:center-intro} before normalization lets us retain a single
 %block and a single center. The search algorithm uses the full concatenation to get balanced partitions.
 
@@ -365,7 +365,7 @@ coordinates, finite-precision algorithms, and worst-case running times.
 
 \subsection{Lean Formalization}
 We give an end-to-end verification in Lean~4~\cite{dMU21} of our data structure for
-\((c,1)\)-NNS in general norms, where \(c=O(\log(2d)/\varepsilon^2)\).
+\((c,1)\)-NNS in general norms, where \(c=O(\log(d)/\varepsilon^2)\).
 We assume dyadic coordinates and a norm in John position. We use the
 word-RAM model with a unit-cost oracle that evaluates the norm of an
 integer vector to within additive error one. We prove correctness and
@@ -591,7 +591,7 @@ We have \(\eu{G_t(v)}\le\sqrt t\), and for all \(u,v,y\),
   \(1\)-strongly convex because $\frac12 \nrm{\cdot}_2^2$ is, and this implies
   \eqref{eq:sc}.
 
-  To prove the bound on $\nrm{G_t(v)}$, recall that $y$ is a minimizer
+  To prove the bound on $\eu{G_t(v)}$, recall that $y$ is a minimizer
   of $\Psi_{t,v}$ if and only if 
   \[
     0 \in \partial \Psi_{t,v}(y)= y -\sqrt{t} \partial \|v-\sqrt{t}y\|.
@@ -625,9 +625,10 @@ We have \(\eu{G_t(v)}\le\sqrt t\), and for all \(u,v,y\),
 
 \subsection{The Sphere Map}\label{sec:sphproof}
 Take \(t_j=4^j\) for \(0\le j\le J\), where \(J\) is the least index
-with \(t_J\ge4d\). Clearly we have $J=O(\log d)$.
+with \(t_J\ge4d\). Thus \(J=O(\log(d))\).
 Let \(W_t(v)\) denote either
-\(u_v(t)\) or \(\prox_{t\nrm{\cdot}}(v)\). Define
+\(u_v(t)\) or \(\prox_{t\nrm{\cdot}}(v)\), so that
+$(v-W_t(v))/\sqrt{t}$ is either $Q_t(v)$ or $G_t(v)$. Define
 \begin{equation}\label{eq:F}
  F(v)=\left(\frac{v-W_{t_j}(v)}{\sqrt{t_j}}\right)_{j=0}^J
        \in\ell_2^{d(J+1)}.
@@ -639,7 +640,7 @@ For the algorithm we use the proximal version. In either case
 \end{equation}
 Indeed \(\nrm{W_t(v)}\le M_t(v)\), by Lemma~\ref{lem:flow} or the
 definition of the proximal operator. We can then plug in $y = W_t(v)$
-into the normalization defining $M_{t/4}(v)$, and get
+into the minimization defining $M_{t/4}(v)$, and get
 \[
  M_{t/4}(v)-M_t(v)\le \frac{2\eu{v-W_t(v)}^2}{t}.
 \]
@@ -651,7 +652,7 @@ the left hand side telescopes to
 Since
 \(\nrm{y}\ge \nrm{v}-\eu{v-y}\), we have
 \[
-  M_{1/4}(v)\ge \nrm{v} + \eu{v-y}(2\eu{v-y} - 1) \ge \nrm{v} - \frac18.
+  M_{1/4}(v)\ge \nrm{v} + \min_{r\ge0}(2r^2-r) = \nrm{v} - \frac18.
 \]
 For $t_J$ we can plug in $y = 0$ into the minimization and get
 $M_{t_J}(v) \le \eu{v}^2/(2t_J)$. Since, for \(v\in S_X\),
@@ -665,7 +666,7 @@ This proves~\eqref{eq:energy}.
 
 For the proximal version one can also get an upper bound on
 $\|F(v)\|_2$ in a similar way. Plug in $y = W_t(v)$
-into the normalization defining $M_{4t}(v)$,
+into the minimization defining $M_{4t}(v)$,
 to get \(M_t(v)-M_{4t}(v)\ge(3/8)\eu{G_t(v)}^2\).
 Then a similar argument to the above gives \(\eu{F(v)}^2\le(8/3)\nrm{v}\).
 
@@ -777,8 +778,14 @@ distance at least \(3\mu/(8(J+1))\). Even \(\mu/(8(J+1))\) suffices.
 Return \(f(x)=h_j(x-z)/4\). This proves~\eqref{eq:john} with target
 dimension exactly \(d\). For a singleton take the zero map.
 
-An
-exhaustive search gives an algorithm with \(O(n^2J)\) block evaluations.
+For fixed \(z,j\), let \(Y=h_j(x-z)\) for \(x\) uniform in \(P\), and
+let \(Y'\) be an independent copy of \(Y\). The average squared distance
+is twice the variance,
+\[
+ \E\eu{Y-Y'}^2=2\bigl(\E\eu{Y}^2-\eu{\E Y}^2\bigr).
+\]
+This takes \(n\) block evaluations per pair \((z,j)\), or \(O(n^2J)\)
+for the exhaustive search.
 %Appendix~\ref{sec:fastmap} gives a computationally more efficient
 %construction using moving centers.
 
@@ -791,7 +798,7 @@ We state the reduction for an odd map
  \qquad u,v\in S_X.
 \end{equation}
 In John position, the map of Section~\ref{sec:sphproof} satisfies
-\eqref{eq:assumption} with \(D=4\sqrt L\).
+\eqref{eq:assumption} with \(D=4\sqrt{J+1}\).
 We first compare with the general framework of~\cite{KNT21}.
 The direct construction in Section~\ref{sec:direct} needs only a bounded
 extension of the sphere map and a single random center at a time.
@@ -840,7 +847,7 @@ The bound holds also at zero. By Lemma~\ref{lem:center},
 \]
 Integrating over \(t\) and choosing a good center gives the claimed
 first-moment result. The map of Theorem~\ref{thm:sphere} thus gives
-\(O(\sqrt{\log(2d)})\) average distortion in \(O(d\log(2d))\)
+\(O(\sqrt{\log(d)})\) average distortion in \(O(d\log(d))\)
 coordinates.
 
 For weak average distortion~\cite[Definition~6]{KNT21},
@@ -850,9 +857,9 @@ fraction of the weak first moment before Lipschitz rescaling.
 All choices can be made by enumerating centers and pairs in exact arithmetic.
 
 Thus the generic theorem gives \(O(D(1+\log D)/\varepsilon)\) in
-\(\dm\). For \(D=O(\sqrt{\log(2d)})\), squaring this factor gives approximation
+\(\dm\). For \(D=O(\sqrt{\log(d)})\), squaring this factor gives approximation
 \(
- O\!\left({\log(2d)\log^2(2+\log d)}/{\varepsilon^2}\right)
+ O\!\left({\log(d)\log^2(2+\log d)}/{\varepsilon^2}\right)
 \)
 in the original norm.  Using Lemma~10 and the proof of Lemma~16
 of~\cite{KNT21} with the weak average distortion estimate gives
@@ -907,7 +914,7 @@ Thus one choice satisfying~\eqref{eq:unit}--\eqref{eq:close} is
 For our construction, the map \(\Phi\) of~\eqref{eq:phi} gives the
 alternative choice
 \begin{equation}\label{eq:searchmaps}
- B_R(v)=\Phi(C_R(v)),\qquad H=6\sqrt L .
+ B_R(v)=\Phi(C_R(v)),\qquad H=6\sqrt{J+1} .
 \end{equation}
 The bound on \(H\) follows from~\eqref{eq:modulus} and the Lipschitz
 bound for \(C_R\). If \(\nrm v\ge R\), then \(C_R(v)=v/\nrm v\in S_X\),
@@ -1089,9 +1096,9 @@ space and takes \(O(\log(2n)U)\) worst-case time to query.
 
 %\subsection{Application to general norms}\label{sec:apply}
 Combining~\eqref{eq:searchmaps} and~\eqref{eq:params} gives
-\(R/r=O(L/\varepsilon^2)=O(\log(2d)/\varepsilon^2)\). In exact
-coordinates a hash stores a center, \(dL\) signs and a threshold.
-Thus the trees take \(O(n^{1+\varepsilon}d\log(2d))\) words
+\(R/r=O(J/\varepsilon^2)=O(\log(d)/\varepsilon^2)\). In exact
+coordinates a hash stores a center, \(d(J+1)\) signs and a threshold.
+Thus the trees take \(O(n^{1+\varepsilon}d\log(d))\) words
 when each word holds a real number.
 The change of coordinates and finite precision in
 Sections~\ref{sec:model} and~\ref{sec:computing} preserve the approximation
@@ -1152,7 +1159,7 @@ bound in~\eqref{eq:position} enters the construction only in the
 estimate of \(M_{t_J}\) in the proof of~\eqref{eq:energy}.
 Fix \(K\ge1\) polynomially bounded in \(d\) and take \(J\) least
 with \(t_J=4^J\ge4K^2\) in~\eqref{eq:F}. We still have
-\(L=J+1=O(\log(2d))\). For any nonzero \(v\) with \(\eu v\le K\nrm v\),
+\(J=O(\log(d))\). For any nonzero \(v\) with \(\eu v\le K\nrm v\),
 put \(u=v/\nrm v\). Then
 \[
  M_{t_J}(u)\le\frac{\eu u^2}{2t_J}\le\frac{K^2}{2t_J}\le\frac18.
@@ -1226,7 +1233,7 @@ In these coordinates we have
  \nrm v\le\eu v\quad\text{for all }v,\qquad
  \eu{x-a}\le2d\sqrt d\,(\nrm{x-a}+r)\quad(x\in S).
 \]
-For search we take \(K=8d^2\). This fixes \(L\),
+For search we take \(K=8d^2\). This fixes the number of scales \(J+1\),
 and hence \(H\) and \(R\) in~\eqref{eq:searchmaps} and~\eqref{eq:params},
 independently of the sampled points.
 
@@ -1317,9 +1324,9 @@ Its evaluation uses the norm oracle and rational arithmetic.
 By~\eqref{eq:sc} a value gap at most \(\delta^2/2\) yields error
 at most \(\delta\) in the minimizer. Lemma~\ref{lem:oracle}
 therefore computes \(G_t(v)\) in time polynomial in \(d\), the
-argument length and \(\log(1/\delta)\). Concatenating \(L\) such
-approximations with per-block error \(\delta/\sqrt L\) costs only
-\(O(\log L)\) extra bits of accuracy. Euclidean projection in
+argument length and \(\log(1/\delta)\). Concatenating \(J+1\) such
+approximations with per-block error \(\delta/\sqrt{J+1}\) costs only
+\(O(\log J)\) extra bits of accuracy. Euclidean projection in
 \eqref{eq:phi} is nonexpanding and computable with rational arithmetic
 and a square root to the requested accuracy. This proves the evaluation
 claim of Theorem~\ref{thm:sphere}.
@@ -1344,11 +1351,11 @@ Together with~\eqref{eq:holder} this permits evaluation to error
 
 \paragraph{Choosing a block and a center.}
 Take \(n\ge2\) and use \(\mu_0\) from~\eqref{eq:scale}. Evaluate the candidates in~\eqref{eq:score}
-to Euclidean error \(\eta\le\sqrt{\mu_0/L}/100\) on the data.
+to Euclidean error \(\eta\le\sqrt{\mu_0/(J+1)}/100\) on the data.
 The root mean squared separation of each changes by at most \(2\eta\).
 The maximizer of the computed scores therefore has true root mean
 squared separation at least
-\(\sqrt{\mu/(3L)}-4\eta\ge\sqrt{\mu/(8L)}\).
+\(\sqrt{\mu/(3(J+1))}-4\eta\ge\sqrt{\mu/(8(J+1))}\).
 Using common dyadic grids, compute the squared separations via the
 variance identity. The total cost is \(n^2\poly(d)\).
 The stored map needs just the basis, center, and scale. This proves
@@ -1544,7 +1551,7 @@ Theorem~\ref{thm:nns}.
 % \[
 %  \tfrac12\vmap(g_0)+\tfrac34\sum_{j=1}^m\vmap(g_j)\ge\tfrac1{16}.
 % \]
-% Thus \(\max_g\vmap(g)\ge1/(16M)\) over the \(M=m+1=O(\log(2d))\)
+% Thus \(\max_g\vmap(g)\ge1/(16M)\) over the \(M=m+1=O(\log(d))\)
 % candidates. Choose any \(g\) with \(\vmap(g)\ge1/(64M)\) and return
 % \begin{equation}\label{eq:output}
 %  f(x)=\sqrt{R/2}\,g(z(x)).
