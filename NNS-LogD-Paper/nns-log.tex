@@ -102,7 +102,7 @@ problem to the fixed-radius one. Independently, Kushilevitz,
 Ostrovsky, and Rabani~\cite{KOR98} solved the fixed-radius problem on
 the Hamming cube and used binary search over the radius to find an
 approximate nearest neighbor.  We give the now standard formulation of
-the fixed radius problem below. 
+the fixed-radius problem below.
 
 \begin{definition}[\((c,r)\)-near neighbor search (NNS)]
 Fix \(c\ge 1\) and \(r>0\). Given a set \(P\) of \(n\) points in a metric space
@@ -148,8 +148,8 @@ were the first to give positive results for approximate near neighbor
 search in general $d$-dimensional normed spaces, beyond the
 $O(\sqrt{d})$ approximation implied by John's theorem and NNS in
 $\ell_2$. They used a nonlinear spectral gap bound of
-Naor~\cite{Naor17} to construct data-dependent locality sensitive hash
-functions. They then used these hash finctions to obtain approximation
+Naor~\cite{Naor17} to construct data-dependent locality-sensitive hash
+functions. They then used these hash functions to obtain approximation
 \(O((\log d)/\varepsilon^2)\) for general norms in the cell-probe
 model, with \(n^{1+\varepsilon}\poly(d)\) space and
 \(n^\varepsilon\poly(d)\) probes. This result gave no bound on the
@@ -167,7 +167,7 @@ version]{spectral}.
 
 The data structure for general norms in~\cite{daher} relied on
 constructing a H\"older-continuous homeomorphism between spheres of
-normed spaces. This approach had a precendent in data structures for
+normed spaces. This approach had a precedent in data structures for
 $\ell_p$~\cite{NR06,BG15,spectral}. Our results also rely on constructing a similar map.
 However, whereas prior work generally required the homeomorphisms to
 have a continuous inverse, with quantitative bounds on its modulus of
@@ -288,7 +288,7 @@ at least \(2^{-\poly(d)}\). The construction takes \(n^2\poly(d)\)
 time.%, or \(n\poly(d)\) time with the variant inAppendix~\ref{sec:fastmap}.
 \end{theorem}
 
-Theorem~\ref{thm:two} is a computatinally efficient variant of Naor's
+Theorem~\ref{thm:two} is a computationally efficient variant of Naor's
 average John theorem~\cite{Naor21}. Recall that John's
 theorem~\cite{J48} gives a
 linear embedding of any \(d\)-dimensional normed space $X$ into
@@ -300,7 +300,7 @@ space with quadratic average distortion only
   distortion with respect to a Borel measure, but this more general
   version can be deduced from the restriction to uniform measures on a
   finite set of points.}  Naor's proof uses complex interpolation, and
-comparisons between non-linear spectral gaps.
+comparisons between nonlinear spectral gaps.
 Naor~\cite[Remark~31]{Naor21} also sketched a proof avoiding complex
 interpolation. Eskenazis~\cite[Section~4]{Eskenazis22} gives the
 details of this spectral gap argument. Both proofs yield the embedding
@@ -335,17 +335,18 @@ The expander Poincar\'e inequality bounds the mean squared image distance by
 Kush, Nikolov, and Tang~\cite{KNT21}, and, independently, Andoni and
 Cheikhi~\cite{AC21}, showed how to construct efficient NNS data
 structures from embeddings into $\ell_2$ or $\ell_1$ with bounded
-average distortion. Plugging in Theorem~\ref{thm:two} into Kush et al.'s
+average distortion. Plugging Theorem~\ref{thm:two} into Kush et al.'s
 results, which are quantitatively stronger than Andoni and Cheikhi's,
-gives an NNS data structure with similar preprocessing time, space,
-and query complexity as the one in Theorem~\ref{thm:nns}, but with the
-weaker approximation $O(\log(d) \log^2(\log d)/\varepsilon^2)$.
+gives an NNS data structure with preprocessing time, space, and query
+complexity similar to those of the data structure in
+Theorem~\ref{thm:nns}, but with the weaker approximation
+$O(\log(d) \log^2(\log d)/\varepsilon^2)$.
 
 We observe that, instead of going through the reduction of Kush et
 al., we can directly use the odd map from Theorem~\ref{thm:sphere} to
 construct a simple NNS data structure with the parameters in
 Theorem~\ref{thm:nns}. The data structure, similarly to the ones
-in~\cite{spectral,daher,AC21,KNT21}, is a randomzied decision tree
+in~\cite{spectral,daher,AC21,KNT21}, is a randomized decision tree
 with two kinds of nodes: ball nodes, at which we remove dataset points
 inside a ball, only storing its center, and recurse on the remaining
 points; cut nodes, at which we split the dataset points into two
@@ -639,13 +640,13 @@ For the algorithm we use the proximal version. In either case
  \eu{F(v)}^2\ge 3/8\qquad(\forall v\in S_X).
 \end{equation}
 Indeed \(\nrm{W_t(v)}\le M_t(v)\), by Lemma~\ref{lem:flow} or the
-definition of the proximal operator. We can then plug in $y = W_t(v)$
+definition of the proximal operator. We can then plug $y = W_t(v)$
 into the minimization defining $M_{t/4}(v)$, and get
 \[
  M_{t/4}(v)-M_t(v)\le \frac{2\eu{v-W_t(v)}^2}{t}.
 \]
 We can now sum these inequalities over $t = t_j$, $0 \le j \le J$, and
-the left hand side telescopes to
+the left-hand side telescopes to
 \[
   M_{1/4}(v) - M_{t_J}(v) \le 2\|F(v)\|_2^2.  
 \]
@@ -654,7 +655,7 @@ Since
 \[
   M_{1/4}(v)\ge \nrm{v} + \min_{r\ge0}(2r^2-r) = \nrm{v} - \frac18.
 \]
-For $t_J$ we can plug in $y = 0$ into the minimization and get
+For $t_J$ we can plug $y = 0$ into the minimization and get
 $M_{t_J}(v) \le \eu{v}^2/(2t_J)$. Since, for \(v\in S_X\),
 we have \(\eu v^2\le d\) by~\eqref{eq:position}, we get 
 \[
@@ -665,7 +666,7 @@ we have \(\eu v^2\le d\) by~\eqref{eq:position}, we get
 This proves~\eqref{eq:energy}.
 
 For the proximal version one can also get an upper bound on
-$\|F(v)\|_2$ in a similar way. Plug in $y = W_t(v)$
+$\|F(v)\|_2$ in a similar way. Plug $y = W_t(v)$
 into the minimization defining $M_{4t}(v)$,
 to get \(M_t(v)-M_{4t}(v)\ge(3/8)\eu{G_t(v)}^2\).
 Then a similar argument to the above gives \(\eu{F(v)}^2\le(8/3)\nrm{v}\).
