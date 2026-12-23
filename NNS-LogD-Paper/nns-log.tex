@@ -388,42 +388,6 @@ contained in the unit ball of \(X\) is the Euclidean unit ball.
 We write \(\nrm{\cdot}\) for the given norm in these coordinates and
 \(\eu{\cdot}\) for the Euclidean norm.
 
-\subsection{How a Random Center Gives Separation}\label{sec:center}
-We use the following elementary fact both to construct the embedding
-and to partition the data. All expectations and probabilities over a set
-use independent uniform samples, with replacement.
-
-\begin{lemma}[Random center]\label{lem:center}
-Let \(B\) be an odd map from a vector space to a Hilbert space.
-For \(x,y,z\) sampled uniformly and independently from \(P\), put \(U=B(x-z)\) and
-\(V=B(x-z)-B(y-z)\). Then
-\begin{equation}\label{eq:center}
- \E\eu V^2\ge\E\eu U^2,\qquad
- \Pr[\eu V\ge 2t/3]\ge\tfrac13\Pr[\eu U\ge t]\quad(t>0).
-\end{equation}
-\end{lemma}
-\begin{proof}
-  Write \(u=B(x-z),\ v=B(z-y),\ w=B(y-x)\). Notice that any cyclic
-  permutation of the triple $v,u,w$ has the same distribution as the
-  original triple: we call this property ``cyclic symmetry''.
-  By oddness \(V=u+v\).
-Cyclic symmetry and the identity
-\[
- \eu{u+v}^2+\eu{v+w}^2+\eu{w+u}^2
- =\eu u^2+\eu v^2+\eu w^2+\eu{u+v+w}^2
-\]
-give the first inequality. For the second, if \(\eu u\ge t\), then at least
-one of the three sums has length at least \(2t/3\), since
-\(2u=(u+v)+(w+u)-(v+w)\). Use the union bound and cyclic symmetry.
-\end{proof}
-
-If \(\eu{B(v)}^2=\nrm v\), the first inequality gives a center \(z\in P\)
-for which the mean squared distance under \(x\mapsto B(x-z)\) is at
-least \(\E_{x,y}\nrm{x-y}\). For each \(t>0\), the second gives a center
-for which the fraction of pairs at image distance at least \(2t/3\) is
-at least \(\tfrac13\Pr_{x,y}[\nrm{x-y}\ge t^2]\). The centers may differ.
-The algorithm can sample a center and test the resulting partition directly.
-
 \subsection{The Gradient Flow Construction}
 Since we assumed that $X$ is in John position, by John's theorem~\cite{J48}, we have
 \begin{equation}\label{eq:position}
@@ -742,8 +706,46 @@ For larger \(t\), nonexpansiveness of the proximal operator
 \(\eu{G_t(x)-G_t(y)}\le 2\eu{x-y}/\sqrt t=1/\sqrt t\).
 Summing the squares over the remaining geometric sequence yields
 \(\eu{\Phi(x)-\Phi(y)}=O(1/\sqrt d)\), although
-\(\|x-y\|_\infty=1/2\). Lemma~\ref{lem:center} bypasses the need to
-separate every such pair.
+\(\|x-y\|_\infty=1/2\). For our applications, separation on average
+suffices. We show next that if we choose a random data point as the
+origin, oddness guarantees that the expected squared distance between
+two images is at least the expected squared length of one image.
+
+\subsection{How a Random Center Gives Separation}\label{sec:center}
+We use the following elementary fact both to construct the embedding
+and to partition the data. All expectations and probabilities over a set
+use independent uniform samples, with replacement.
+
+\begin{lemma}[Random center]\label{lem:center}
+Let \(B\) be an odd map from a vector space to a Hilbert space.
+For \(x,y,z\) sampled uniformly and independently from \(P\), put \(U=B(x-z)\) and
+\(V=B(x-z)-B(y-z)\). Then
+\begin{equation}\label{eq:center}
+ \E\eu V^2\ge\E\eu U^2,\qquad
+ \Pr[\eu V\ge 2t/3]\ge\tfrac13\Pr[\eu U\ge t]\quad(t>0).
+\end{equation}
+\end{lemma}
+\begin{proof}
+  Write \(u=B(x-z),\ v=B(z-y),\ w=B(y-x)\). Notice that any cyclic
+  permutation of the triple $v,u,w$ has the same distribution as the
+  original triple: we call this property ``cyclic symmetry''.
+  By oddness \(V=u+v\).
+Cyclic symmetry and the identity
+\[
+ \eu{u+v}^2+\eu{v+w}^2+\eu{w+u}^2
+ =\eu u^2+\eu v^2+\eu w^2+\eu{u+v+w}^2
+\]
+give the first inequality. For the second, if \(\eu u\ge t\), then at least
+one of the three sums has length at least \(2t/3\), since
+\(2u=(u+v)+(w+u)-(v+w)\). Use the union bound and cyclic symmetry.
+\end{proof}
+
+If \(\eu{B(v)}^2=\nrm v\), the first inequality gives a center \(z\in P\)
+for which the mean squared distance under \(x\mapsto B(x-z)\) is at
+least \(\E_{x,y}\nrm{x-y}\). For each \(t>0\), the second gives a center
+for which the fraction of pairs at image distance at least \(2t/3\) is
+at least \(\tfrac13\Pr_{x,y}[\nrm{x-y}\ge t^2]\). The centers may differ.
+The algorithm can sample a center and test the resulting partition directly.
 
 \subsection{The  Average Distortion Embedding}\label{sec:oneblock}
 Use the proximal construction and let \(P\) have at least two points.
