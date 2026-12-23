@@ -318,7 +318,7 @@ the model of Section~\ref{sec:model}.
 \paragraph{Naor's expander lower bound.}
 Naor~\cite[Section~1, Lemma~49 and Remark~51]{Naor21} proved that the order
 \(\sqrt{\log d}\) is optimal even for finite data and an unrestricted Hilbert
-target. We recall his argument to explain the dependence on
+target space. We recall his argument to explain the dependence on
 \(d\) in Theorem~\ref{thm:two}. Take a bounded-degree expander \(G\) on \(d\)
 vertices with graph distance \(\dist_G\). The map
 \(v\mapsto(\dist_G(v,w))_{w\in V(G)}\) embeds \(G\) isometrically into
@@ -794,29 +794,56 @@ for the exhaustive search.
 
 \section{Balanced Partitions and Near Neighbor Search}\label{sec:nns}
 
-We state the reduction for an odd map
+Suppose we have an odd map
 \(\varphi:S_X\to S_{\ell_2^k}\) satisfying, for some \(D\ge1\),
 \begin{equation}\label{eq:assumption}
  \eu{\varphi(u)-\varphi(v)}\le D\sqrt{\nrm{u-v}},
  \qquad u,v\in S_X.
 \end{equation}
 In John position, the map of Section~\ref{sec:sphproof} satisfies
-\eqref{eq:assumption} with \(D=4\sqrt{J+1}\).
-We first compare with the general framework of~\cite{KNT21}.
-The direct construction in Section~\ref{sec:direct} needs only a bounded
-extension of the sphere map and a single random center at a time.
+\eqref{eq:assumption} with \(D=4\sqrt{J+1} = O(\sqrt{\log d})\). In
+this section, we show that the existence of such a map that can be
+efficiently evaluated implies an NNS data structure. 
 
-\subsection{What follows from the reduction of Kush et al.}\label{sec:kush}
+
+\begin{theorem}[Balanced search trees]\label{thm:tree}
+  Let $\varphi:S_X \to S_{\ell_2^k}$ be odd and
+  satisfy~\eqref{eq:assumption}. For \(0<\varepsilon\le1\) and \(r>0\)
+  there is a randomized \((c,r)\)-NNS data structure with
+\[
+ c=O(D^2/\varepsilon^2),\qquad
+ O(n^\varepsilon)\ \text{trees of depth } O(\log(n)).
+\]
+In exact arithmetic, if \(U\) bounds the cost of evaluating the bounded
+map below, computing a distance and processing \(k\) coordinates, and
+\(W\) bounds the space for a node test and one point, the costs are
+\[
+ \begin{array}{c@{\qquad}c@{\qquad}c}
+ \text{Expected preprocessing time}&\text{Space}&\text{Worst-case query time}\\[2pt]
+ O(n^{1+\varepsilon}\log(n)U)&O(n^{1+\varepsilon}W)&
+ O(n^\varepsilon\log(n)U).
+ \end{array}
+\]
+For the map of Section~\ref{sec:sphproof} we give worst-case bit bounds
+in Section~\ref{sec:computing}.
+\end{theorem}
+
+
+We first compare with the general framework of~\cite{KNT21}.
+Then we give a direct simple proof of Theorem~\ref{thm:tree} in  Sections~\ref{sec:direct}--\ref{sec:analysis}.
+
+\subsection{The Reduction of Kush et al.}\label{sec:kush}
 Let \(\metric=X^{1/2}\) be the \(1/2\)-snowflake of \(X\), with distance
 \(\dm(x,y)=\sqrt{\nrm{x-y}}\). A \((c',\sqrt r)\)-NNS data structure
 for \(X^{1/2}\) solves \(((c')^2,r)\)-NNS in \(X\).
-For first-moment average distortion at most \(D_1\) in \(X^{1/2}\),
+For average distortion at most \(D_1\) in \(X^{1/2}\),
 Theorem~5 of~\cite{KNT21} gives
 \[
  c'\lesssim\frac{D_1(1+\log D_1)}{\varepsilon}.
 \]
-The theorem is stated for an \(\ell_1\) target. The same approximation
-for Euclidean targets follows from their Theorem~17 and Lemmas~16 and~10.
+The theorem is stated for an \(\ell_1\) target space. The same approximation
+for a Euclidean target space follows from their Theorem~17 and Lemmas~16 and~10\footnote{All references to Kush et al.\ use
+the numbering of the full version (\href{https://arxiv.org/pdf/2105.04712}{arXiv:2105.04712}).}.
 If maps on subsets can be built in time \(T\) and stored and evaluated in
 \(\poly(d)\) space and time, the bounds stated in their Theorem~5 are
 \[
@@ -831,13 +858,15 @@ Here \(\Delta\ge\sqrt r\) bounds the data diameter in \(\dm\), and
 child~\cite[Lemma~10]{KNT21}. These bounds use the computational
 assumptions of~\cite{KNT21}.
 
-Here we can obtain both ordinary and weak average distortion \(O(D)\)
-directly. Extend \(\varphi\) by \(B(0)=0\) and
-\(B(v)=\sqrt{\nrm v}\,\varphi(v/\nrm v)\) for \(v\ne0\).
-For \(a=\nrm v\ge a'=\nrm w>0\), the forward H\"older estimate
-in~\cite[Eq.~(9)]{KNT21}\footnote{All references to Kush et al.\ use
-the numbering of the full version (\href{https://arxiv.org/pdf/2105.04712}{arXiv:2105.04712}).}
-with \(p=\omega=1/2\) gives
+The loss of a $(1 + \log D_1)$ factor in \cite{KNT21} is due to the
+construction of an embedding with weak average distortion
+$O(D_1(1+\log D_1))$ from one with average distortion
+$D_1$~\cite[Definition 6 and Theorem 17]{KNT21}.  Using an odd
+$\varphi$ as in \eqref{eq:assumption}, we can obtain both average and
+weak average distortion \(O(D)\) directly. Extend \(\varphi\) by
+\(B(0)=0\) and \(B(v)=\sqrt{\nrm v}\,\varphi(v/\nrm v)\) for
+\(v\ne0\).  For \(a=\nrm v\ge a'=\nrm w>0\), the forward H\"older
+estimate in~\cite[Eq.~(9)]{KNT21} with \(p=\omega=1/2\) gives
 \[
  \eu{B(v)-B(w)}\le \sqrt a-\sqrt{a'}+
  D\sqrt{a'\nrm{v/a-w/a'}}
@@ -848,15 +877,10 @@ The bound holds also at zero. By Lemma~\ref{lem:center},
  \Pr_{x,y,z}\!\left[\eu{B(x-z)-B(y-z)}\ge 2t/3\right]
  \ge \tfrac13\Pr_{x,y}[\dm(x,y)\ge t] .
 \]
-Integrating over \(t\) and choosing a good center gives the claimed
-first-moment result. The map of Theorem~\ref{thm:sphere} thus gives
-\(O(\sqrt{\log(d)})\) average distortion in \(O(d\log(d))\)
-coordinates.
-
-For weak average distortion~\cite[Definition~6]{KNT21},
+To get an embedding with weak average distortion $O(D)$,
 choose \(t\) maximizing \(t\Pr[\dm(x,y)\ge t]\), then choose a center
-giving the displayed tail bound at this \(t\). This preserves a constant
-fraction of the weak first moment before Lipschitz rescaling.
+giving the displayed tail bound at this \(t\). An embedding with
+average distortion $O(D)$ follows similarly.
 All choices can be made by enumerating centers and pairs in exact arithmetic.
 
 Thus the generic theorem gives \(O(D(1+\log D)/\varepsilon)\) in
@@ -869,30 +893,9 @@ of~\cite{KNT21} with the weak average distortion estimate gives
 \(O(D/\varepsilon)\) in \(\dm\), or \(O(D^2/\varepsilon^2)\) in the norm.
 This already gives the approximation in Theorem~\ref{thm:nns}.
 The direct construction below achieves the same approximation with
-tree depth \(O(\log(2n))\) independent of \(\Delta/\sqrt r\).
+tree depth \(O(\log(n))\) independent of \(\Delta/\sqrt r\).
 
-\subsection{From a sphere map to a bounded map}\label{sec:direct}
-
-\begin{theorem}[Balanced search trees]\label{thm:tree}
-Assume~\eqref{eq:assumption}. For \(0<\varepsilon\le1\) and \(r>0\)
-there is a randomized \((c,r)\)-NNS data structure with
-\[
- c=O(D^2/\varepsilon^2),\qquad
- O(n^\varepsilon)\ \text{trees of depth } O(\log(2n)).
-\]
-In exact arithmetic, if \(U\) bounds the cost of evaluating the bounded
-map below, computing a distance and processing \(k\) coordinates, and
-\(W\) bounds the space for a node test and one point, the costs are
-\[
- \begin{array}{c@{\qquad}c@{\qquad}c}
- \text{Expected preprocessing time}&\text{Space}&\text{Worst-case query time}\\[2pt]
- O(n^{1+\varepsilon}\log(2n)U)&O(n^{1+\varepsilon}W)&
- O(n^\varepsilon\log(2n)U).
- \end{array}
-\]
-For the map of Section~\ref{sec:sphproof} we give worst-case bit bounds
-in Section~\ref{sec:computing}.
-\end{theorem}
+\subsection{From a Sphere Map to a Bounded Map}\label{sec:direct}
 
 To prove the theorem we need a family of odd maps \(B_R:X\to\ell_2^k\)
 such that
@@ -902,19 +905,18 @@ such that
  \eu{B_R(v)-B_R(w)}&\le H\sqrt{\nrm{v-w}/R},\qquad H=O(D).
  \label{eq:close}
 \end{align}
-Simply normalizing \(v=x-z\) to norm one could separate two arbitrarily
-close points on opposite sides of \(z\). We therefore scale \(v\) by
-\(1/R\) and project \(v/R\) radially onto the unit ball,
+We define the following map, which projects $v/R$ radially onto the
+unit ball of the norm $\nrm{\cdot}$:
 \[
- C_R(v)=\frac{v}{\max\{R,\nrm v\}} .
+ C_R(v)= \frac{v}{\max\{R,\nrm{v}\}} .
 \]
-It is \(2/R\)-Lipschitz in the input norm. Indeed if
+$C_R$ is \(2/R\)-Lipschitz in $\nrm{\cdot}$. Indeed if
 \(a=\max\{R,\nrm v\}\ge b=\max\{R,\nrm w\}\), then
 \(\nrm{v/a-w/b}\le(\nrm{v-w}+a-b)/a\).
 Thus one choice satisfying~\eqref{eq:unit}--\eqref{eq:close} is
-\(B_R=B\circ C_R\), with \(H=\sqrt{2}+2D\).
+\(B_R=B\circ C_R\), where $B$ is as in the section above. This gives us \(H=\sqrt{2}+2D\).
 
-For our construction, the map \(\Phi\) of~\eqref{eq:phi} gives the
+The map \(\Phi\) of~\eqref{eq:phi} gives the
 alternative choice
 \begin{equation}\label{eq:searchmaps}
  B_R(v)=\Phi(C_R(v)),\qquad H=6\sqrt{J+1} .
@@ -923,19 +925,17 @@ The bound on \(H\) follows from~\eqref{eq:modulus} and the Lipschitz
 bound for \(C_R\). If \(\nrm v\ge R\), then \(C_R(v)=v/\nrm v\in S_X\),
 so \(\eu{B_R(v)}=1\).
 
-\subsection{A random affine hyperplane}\label{sec:hyperplane}
-A random translation will give us average squared separation.
-A hyperplane turns this separation into a binary partition. We use a
-random offset because the images lie in a ball and the center \(z\) maps
-to zero. A normal vector with independent random signs will make the
-cut easy to implement. For general results on random hyperplanes
+\subsection{A Random Shifted Hyperplane Cut}\label{sec:hyperplane}
+
+Our data structure is based on random partitions given by a random
+shifted hyperplane. For general results on random hyperplanes
 with uniform offsets, see Dirksen and Mendelson~\cite{DM21}.
 Here a short moment estimate suffices.
 
 \begin{lemma}\label{lem:cut}
 Choose \(\sigma\in\{-1,1\}^k\) uniformly and \(t\) independently and
 uniformly in \([-8,8]\). Set
-\(h(a)=\ind_{\{\ip{\sigma}a>t\}}\). For \(\eu a,\eu b\le1\),
+\(h(a)=\ind{\{\ip{\sigma}a>t\}}\). For \(\eu a,\eu b\le1\),
 \[
  \frac{\eu{a-b}}{48}\le\Pr[h(a)\ne h(b)]
  \le \frac{\eu{a-b}}{16}.
@@ -943,36 +943,46 @@ uniformly in \([-8,8]\). Set
 \end{lemma}
 \begin{proof}
 Write \(A=\ip{\sigma}a,\ B=\ip{\sigma}b,\ Z=A-B\), and \(s=\eu{a-b}\).
-Conditional on \(\sigma\), the probability is the length of the interval
-between \(A\) and \(B\) intersected with \([-8,8]\), divided by \(16\).
+Let $L$ be the length of the interval between $A$ and $B$ intersected
+with $[-8,8]$.
+Conditional on \(\sigma\), the probability above equals $L/16$, so
+$\Pr[h(a) \neq h(b)] = \E[L]/16$.
+
 We have \(\E Z^2=s^2\) and \(\E Z^4\le3s^4\) by expansion.
 H\"older's inequality gives \(\E|Z|\ge s/\sqrt3\), while
-Cauchy--Schwarz gives \(\E|Z|\le s\). Since
-\(\Pr[\max\{|A|,|B|\}>8]\le2/64\), clipping reduces the expected length
-by at most \(s\sqrt{2/64}\), again by Cauchy--Schwarz.
-Now \(1/\sqrt3-\sqrt{2/64}>1/3\).
+Cauchy--Schwarz gives \(\E|Z|\le s\). Since $L \le |Z|$ always, $\E L
+\le s.$ In the other direction, since
+\(\Pr[\max\{|A|,|B|\}>8]\le2/64\) (by Chebyshev), Cauchy-Schwarz implies
+\[
+  \E[|Z| - L] \le \E[|Z|\ind\{\max\{|A|,|B|\}>8\}]
+  \le \E[|Z|^2]^{1/2} \Pr[\max\{|A|,|B|\}>8]^{1/2}
+  \le s\sqrt{2/64}.
+\]
+Thus $\E L \ge s(1/\sqrt3 - \sqrt{2/64}) > s/3$.
 \end{proof}
 
 
-\subsection{Sampling a ball or a balanced split}\label{sec:trial}
-At a node containing \(S\subseteq P\), a split is \emph{balanced}
+\subsection{Sampling a Ball or a Balanced Cut}\label{sec:trial}
+At a node containing \(S\subseteq P\), a cut is \emph{balanced}
 if each part has at least \(\beta |S|\) points. Fix
 \begin{equation}\label{eq:params}
  \beta=2^{-13},\qquad a_0=2^{-12},\qquad
  \xi=\varepsilon\beta a_0,\qquad R=r(H/\xi)^2.
 \end{equation}
 We may round \(H\) up by a constant factor. Write \(B(z,R)\) for
-the closed ball in the input norm and put
+the closed ball in the norm $\nrm{\cdot}$ and put
 \(c=1+R/r=1+(H/\xi)^2=O(D^2/\varepsilon^2)\).
 
-A trial draws a uniform \(z\in S\). If \(|B(z,R)\cap S|\ge|S|/2\),
+A trial draws a uniform center \(z\in S\). If \(|B(z,R)\cap S|\ge|S|/2\),
 accept a ball node. Otherwise draw the hyperplane of Lemma~\ref{lem:cut}
-and split by the bit
+and cut by the bit
 \begin{equation}\label{eq:bit}
- \chi(x)=\ind_{\{\ip{\sigma}{B_R(x-z)}>t\}} .
+ \chi(x)=\ind{\{\ip{\sigma}{B_R(x-z)}>t\}} .
 \end{equation}
-Accept this hash node if the split is balanced. On rejection repeat
-the entire trial with fresh randomness, including a new center.
+Accept this hash node if the cut is balanced, i.e., if
+$\{x \in S: \chi(x) = b\}$ has at least $\beta|S|$ points for each
+$b \in \{0,1\}$. On rejection repeat the entire trial with fresh
+randomness, including a new center.
 
 \begin{lemma}\label{lem:accept}
 A trial is accepted with probability at least \(a_0\).
@@ -982,36 +992,36 @@ the probability that the accepted node is a hash node separating
 \end{lemma}
 \begin{proof}
 Imagine sampling the hyperplane even when the ball test succeeds.
-This gives a proposed split for every \(z\), and a balanced proposal
+This gives a proposed cut for every \(z\), and a balanced proposal
 always implies acceptance of the trial. If the probability of a ball
 node is at least \(1/2\), the acceptance claim follows. Otherwise
 independent uniform \(x,z\in S\) satisfy \(\Pr[\nrm{x-z}>R]\ge1/4\).
 By~\eqref{eq:unit} and Lemma~\ref{lem:center}, for independent
 uniform \(x,y,z\in S\) we get
-\begin{equation}\label{eq:splitsep}
+\begin{equation}\label{eq:cutsep}
  \E\eu{B_R(x-z)-B_R(y-z)}^2\ge\E\eu{B_R(x-z)}^2\ge1/4 .
 \end{equation}
 We will use only a lower bound of \(1/16\) on the left, allowing
 for the change of coordinates and rounding below.
 
-Write \(t_1\) for the fraction of ones in the proposed split.
-Given the split, two independent points separate with probability
+Write \(t_1 = |\{x \in S: \chi(x) = 1\}|/|S|\) for the proposed cut.
+Given the cut, two independent points in $S$ separate with probability
 \(2t_1(1-t_1)\). Since image distances are at most two, the mean
 distance is at least half the mean squared distance. Lemma~\ref{lem:cut}
 therefore gives
-\[
- \E[2t_1(1-t_1)]\ge\frac{1}{48\cdot2\cdot16}>\frac1{2048}.
-\]
-An unbalanced split has \(2t_1(1-t_1)\le2\beta=1/4096\), so the
-probability of balance is at least \(1/4096=a_0\).
+\(
+ \E[2t_1(1-t_1)]\ge 1/({48\cdot2\cdot16})>1/{2048}.
+\)
+An unbalanced cut has \(2t_1(1-t_1)\le2\beta=1/4096\), so the
+probability the cut is balanced is at least \(1/4096=a_0\).
 
 For the second assertion,~\eqref{eq:close} gives image distance at
 most \(H\sqrt{r/R}=\xi\) for the near pair, for every center.
-Even a bound \(3\xi\) gives separation probability at most \(3\xi/16\)
-before conditioning. The event that a trial accepts a separating
-hash is contained in this separation event. Divide by the probability
+This gives separation probability at most \(\xi/16\)
+before conditioning on the trial being accepted, and even $3\xi/16$
+suffices for us. Divide by the probability
 of accepting \emph{either} type of node to bound the probability
-for the first accepted trial by \(3\xi/(16a_0)\le\varepsilon\beta/4\).
+for the first accepted trial by \(\xi/(16a_0)\le\varepsilon\beta/4\).
 \end{proof}
 
 The order of conditioning matters. Conditioning on failure of the
@@ -1026,11 +1036,8 @@ least half the points.
 \label{alg:tree}
 \begin{algorithmic}[1]
 \Function{Build}{$S$}
- \If{$S=\varnothing$}
-   \State \Return \(\Fail\)
- \EndIf
- \If{$|S|=1$}
-   \State \Return a leaf storing the only point in \(S\)
+ \If{$|S|\le 1$}
+   \State \Return a leaf storing the point in \(S\) if there is one
  \EndIf
  \Loop
    \State Draw \(z\) uniformly from \(S\) and set \(C\gets S\cap B(z,R)\)
@@ -1038,7 +1045,7 @@ least half the points.
      \State \Return a ball node with center \(z\) and child \(\Build(S\setminus C)\)
    \EndIf
    \State Sample the hyperplane in Lemma~\ref{lem:cut} and form \(\chi\) by~\eqref{eq:bit}
-   \State \(S_i\gets\{x\in S:\chi(x)=i\}\) for \(i=0,1\)
+   \State \(S_b\gets\{x\in S:\chi(x)=b\}\) for \(b=0,1\)
    \If{$\min\{|S_0|,|S_1|\}\ge\beta|S|$}
      \State \Return a hash node storing \(\chi\) with children \(\Build(S_0),\Build(S_1)\)
    \EndIf
@@ -1046,11 +1053,8 @@ least half the points.
 \EndFunction
 \Statex
 \Function{Query}{$v,q$}
- \If{$v=\Fail$}
-    \State \Return failure
- \EndIf
- \If{\(v\) is a leaf storing \(x\)}
-    \State \Return \(x\) if \(\nrm{q-x}\le R+r\), and failure otherwise
+ \If{$v$ is a leaf}
+    \State \Return any \(x\) stored in $v$ if \(\nrm{q-x}\le R+r\), and failure otherwise
  \EndIf
  \If{\(v\) is a ball node with center \(z\) and child \(w\)}
    \If{$\nrm{q-z}\le R+r$}
@@ -1063,7 +1067,7 @@ least half the points.
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Analysis of the tree}\label{sec:analysis}
+\subsection{Analysis of the Tree}\label{sec:analysis}
 We complete the proof of Theorem~\ref{thm:tree}. Build the children
 in Algorithm~\ref{alg:tree} independently. Fix a query \(q\) and a
 witness \(x^*\) with \(\nrm{x^*-q}\le r\). At a ball node, removing
@@ -1089,13 +1093,13 @@ Search \(5\cdot2^{\lceil\varepsilon\lceil\log_2 n\rceil\rceil}\)
 independent trees and return the first answer. This is \(O(n^\varepsilon)\)
 trees, and the probability all fail is at most \(e^{-5}<0.01\).
 Every child shrinks by a constant fraction, so each path has length
-\(O(\log(2n))\). Every leaf or ball node accounts for at least one
+\(O(\log(n))\). Every leaf or ball node accounts for at least one
 distinct point. There are fewer branching nodes than terminal nodes,
 giving \(O(n)\) nodes per tree, counting also empty children.
 Trials take \(O(sU)\) time and the expected number per node is
 constant. At any depth the sets being processed are disjoint. Thus
-one tree costs \(O(n\log(2n)U)\) expected time, uses \(O(nW)\)
-space and takes \(O(\log(2n)U)\) worst-case time to query.
+one tree costs \(O(n\log(n)U)\) expected time, uses \(O(nW)\)
+space and takes \(O(\log(n)U)\) worst-case time to query.
 
 %\subsection{Application to general norms}\label{sec:apply}
 Combining~\eqref{eq:searchmaps} and~\eqref{eq:params} gives
@@ -1114,7 +1118,7 @@ We now drop the assumption that \(X\) is in John position. We show how to
 choose coordinates using only approximate norm values on a finite list
 of vectors.
 
-\subsection{Input model}
+\subsection{Input Model}
 We use the finite encoding convention of~\cite[Section~1.2]{KNT21}
 and specify the precision needed by the algorithms. The coordinates of
 data and queries, \(r>0\), and \(0<\varepsilon\le1\) are rationals with
@@ -1132,8 +1136,7 @@ approximation to \(\nrm v\) of additive error at most \(2^{-b}\)
 in time polynomial in \(d,b\), and the encoding length of \(v\).
 We count this time. The oracle is shared by all nodes. If supplied
 by a program, its description is stored once in addition to the
-data structure. A table of distances between the data points would
-be insufficient for the optimization and query algorithms.
+data structure. %A table of distances between the data points would be insufficient for the optimization and query algorithms.
 
 The search algorithm knows \(r\), and only needs additive accuracy.
 For Theorem~\ref{thm:two} alone we assume that if the data diameter
@@ -1156,7 +1159,7 @@ Thus \(\nrm{x_1-x_2}\le b_{12}\le2\nrm{x_1-x_2}\), and
 The first inequality follows by summing the triangle inequality for
 \(x_1,x,x_2\) over \(x\in P\).
 
-\subsection{Rounding a finite list of directions}\label{sec:rounding}
+\subsection{Rounding a Finite List of Directions}\label{sec:rounding}
 We keep the bound \(\nrm v\le\eu v\) for every \(v\). The reverse
 bound in~\eqref{eq:position} enters the construction only in the
 estimate of \(M_{t_J}\) in the proof of~\eqref{eq:energy}.
@@ -1169,7 +1172,7 @@ put \(u=v/\nrm v\). Then
 \]
 Thus \(\eu{F(u)}^2\ge3/8\) and \(\eu{\Phi(u)}=1\) in each such direction.
 
-Both~\eqref{eq:score} and~\eqref{eq:splitsep} bound averages over the data.
+Both~\eqref{eq:score} and~\eqref{eq:cutsep} bound averages over the data.
 For the embedding, it suffices that the reverse bound hold for differences
 accounting for a constant fraction of the mean distance. For search,
 suppose the ball test succeeds with probability less than \(1/2\).
@@ -1225,7 +1228,7 @@ Dropping just their contributions on the right of~\eqref{eq:score}
 gives the lower bound \((3/8)(63/64)\mu\ge\mu/3\).
 The continuity estimate still holds everywhere.
 
-\subsection{Only a linear number of directions per trial}\label{sec:star}
+\subsection{Only a Linear Number of Directions per Trial}\label{sec:star}
 Listing all differences at a search node would undo the saving in
 preprocessing time. Instead, for each trial choose a second point
 \(a\) uniformly in \(S\), independently of \(z\) and the hyperplane.
@@ -1276,7 +1279,7 @@ encoded input. The estimates below show how much accuracy each
 decision requires. In particular the separation argument uses oddness
 only for the exact map.
 
-\subsection{Minimization from approximate values}
+\subsection{Minimization from Approximate Values}
 We use the Yudin--Nemirovski theorem~\cite{YN76} in the form given by
 Gr\"otschel, Lov\'asz, and Schrijver~\cite[Corollary~4.3.12]{GLS93}.
 All complexity bounds below count the bit lengths of rational parameters.
@@ -1317,7 +1320,7 @@ witness whose last coordinate is at most \(w+\xi\). Its value is at most
 \(w+(1+L)\xi\le\min G+\epsilon\), as required.
 \end{proof}
 
-\subsection{Computing the general-norm maps}\label{sec:genbits}
+\subsection{Computing the Maps}\label{sec:genbits}
 At any sampled time \(t=t_j\), minimize \(\Psi_{t,v}\) from
 \eqref{eq:scaled} on \([-\sqrt t,\sqrt t]^d\).
 The minimizer lies there by Lemma~\ref{lem:moreau}.
@@ -1364,7 +1367,7 @@ variance identity. The total cost is \(n^2\poly(d)\).
 The stored map needs just the basis, center, and scale. This proves
 the polynomial-time assertion of Theorem~\ref{thm:two}.
 
-\subsection{Implementing the search tree}\label{sec:bits}
+\subsection{Implementing the Search Tree}\label{sec:bits}
 We give the changes to Algorithm~\ref{alg:tree}. Use rational upper
 bounds within a factor of two for \(H\) in~\eqref{eq:searchmaps}.
 Thus \(R\) in~\eqref{eq:params} is rational with polynomial bit length.
@@ -1412,7 +1415,7 @@ by \(16\), so Lemma~\ref{lem:cut} still applies.
 In the case where ball nodes occur with probability below \(1/2\),
 the root mean squared separation after rounding is at least
 \(1/\sqrt{12}-2\eta\ge1/4\), by~\eqref{eq:roundedsep} or
-\eqref{eq:splitsep} and the triangle inequality in \(L_2\).
+\eqref{eq:cutsep} and the triangle inequality in \(L_2\).
 For the near pair the distance is at most \(\xi+2\eta\le3\xi\).
 These are precisely the two estimates used in Lemma~\ref{lem:accept}.
 
@@ -1441,11 +1444,11 @@ the basis when needed, the signs and the threshold. A node requires
 \(\poly(d)\) bits, including pointers, and takes \(\poly(d)\) time
 to query. Failure leaves terminate disjoint subsets, so there are still
 \(O(n)\) nodes per tree. Storing the lists during construction adds
-at most \(O(n\log(2n))\) point indices per tree. Hence the worst-case
+at most \(O(n\log(n))\) point indices per tree. Hence the worst-case
 preprocessing time and query time are, respectively,
 \[
- n^{1+\varepsilon}\log(2n)\log(2/\varepsilon)\poly(d)
- \quad\text{and}\quad n^\varepsilon\log(2n)\poly(d).
+ n^{1+\varepsilon}\log(n)\log(2/\varepsilon)\poly(d)
+ \quad\text{and}\quad n^\varepsilon\log(n)\poly(d).
 \]
 The expected preprocessing time omits the factor \(\log(2/\varepsilon)\).
 Both logarithms are polynomial in \(d\) under the encoding assumptions
